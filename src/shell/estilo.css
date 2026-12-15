@@ -1,0 +1,339 @@
+/* Visual provisório e neutro: a identidade do LaGames será definida depois do core
+   (docs/PLANO.md, seção 8). Tudo o que é cor ou medida passa por estas variáveis. */
+:root {
+  --fundo: #14121f;
+  --superficie: #1f1c30;
+  --superficie-forte: #2a2640;
+  --borda: #3a3555;
+  --texto: #f3f1fa;
+  --texto-suave: #a9a3c2;
+  --destaque: #7c5cff;
+  --destaque-texto: #ffffff;
+  --raio: 14px;
+  --espaco: 16px;
+
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+  -webkit-tap-highlight-color: transparent;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+/* ---------- Estrutura das telas ---------- */
+
+.tela {
+  max-width: 640px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: calc(env(safe-area-inset-top) + var(--espaco)) var(--espaco)
+    calc(env(safe-area-inset-bottom) + var(--espaco));
+}
+
+.tela-topo,
+.catalogo-topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.catalogo-topo {
+  justify-content: space-between;
+}
+
+.tela-topo h1 {
+  font-size: 1.3rem;
+}
+
+.marca {
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.tela-conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco);
+}
+
+.botao-voltar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--superficie);
+  font-size: 1.2rem;
+}
+
+/* ---------- Botões ---------- */
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao-principal {
+  background: var(--destaque);
+  color: var(--destaque-texto);
+}
+
+.botao:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---------- Catálogo ---------- */
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filtro {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.filtro[aria-checked='true'] {
+  background: var(--texto);
+  border-color: var(--texto);
+  color: var(--fundo);
+}
+
+.lista-jogos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cartao-jogo {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.cartao-jogo:active {
+  background: var(--superficie-forte);
+}
+
+.cartao-emoji {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: var(--superficie-forte);
+  font-size: 1.8rem;
+}
+
+.cartao-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cartao-nome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.cartao-descricao {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.cartao-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 4px;
+}
+
+.etiqueta {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--superficie-forte);
+  color: var(--texto-suave);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.selos {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.selo {
+  padding: 2px 8px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+
+.jogadores {
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+}
+
+.vazio,
+.aviso {
+  color: var(--texto-suave);
+  text-align: center;
+  padding: 12px;
+}
+
+/* ---------- Abrir jogo ---------- */
+
+.apresentacao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 8px 0;
+}
+
+.apresentacao-emoji {
+  font-size: 3.5rem;
+}
+
+.pergunta {
+  font-size: 1.2rem;
+  text-align: center;
+  margin-top: 8px;
+}
+
+.opcoes-modo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.opcao-modo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.opcao-modo:active {
+  border-color: var(--destaque);
+}
+
+.opcao-titulo {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.opcao-descricao {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+/* ---------- Entrar em sala ---------- */
+
+.entrar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding-top: 24px;
+}
+
+.entrar label {
+  color: var(--texto-suave);
+}
+
+.campo-codigo {
+  width: 100%;
+  max-width: 240px;
+  padding: 12px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-size: 2.4rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.4em;
+  /* Compensa o espaço que o letter-spacing deixa após o último dígito. */
+  text-indent: 0.4em;
+  text-align: center;
+}
+
+.campo-codigo:focus {
+  outline: 2px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+/* ---------- Jogo em andamento ---------- */
+
+/* O shell desconta notch e barra de gestos: o jogo pode usar o espaço inteiro sem
+   se preocupar com isso (contrato em src/core/jogo.ts). */
+.espaco-do-jogo {
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+.carregando {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--texto-suave);
+}

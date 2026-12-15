@@ -1,0 +1,79 @@
+import { useEffect, useState } from 'react';
+import { filtrarCatalogo } from '../core/catalogo';
+import { MODOS, TODOS_OS_MODOS, textoJogadores, type Modo } from '../core/jogo';
+import { linkPara } from '../core/rotas';
+import { Selos } from './Selos';
+
+type Filtro = Modo | 'todos';
+
+const CHAVE_FILTRO = 'lagames:filtro';
+
+/** Lembra o filtro enquanto a aba estiver aberta (sobrevive a abrir e fechar um jogo). */
+function lerFiltroSalvo(): Filtro {
+  const salvo = sessionStorage.getItem(CHAVE_FILTRO);
+  return salvo === 'um-aparelho' || salvo === 'varios-aparelhos' ? salvo : 'todos';
+}
+
+export function Catalogo() {
+  const [filtro, setFiltro] = useState<Filtro>(lerFiltroSalvo);
+  useEffect(() => sessionStorage.setItem(CHAVE_FILTRO, filtro), [filtro]);
+
+  const jogos = filtrarCatalogo(filtro === 'todos' ? undefined : filtro);
+  const opcoes: { valor: Filtro; texto: string }[] = [
+    { valor: 'todos', texto: 'Todos' },
+    ...TODOS_OS_MODOS.map((modo) => ({ valor: modo, texto: `${MODOS[modo].emoji} ${MODOS[modo].nome}` })),
+  ];
+
+  return (
+    <div className="tela">
+      <header className="catalogo-topo">
+        <h1 className="marca">LaGames</h1>
+        <a className="botao botao-principal" href={linkPara({ tela: 'entrar' })}>
+          Entrar em sala
+        </a>
+      </header>
+
+      <main className="tela-conteudo">
+        <div className="filtros" role="radiogroup" aria-label="Filtrar jogos">
+          {opcoes.map(({ valor, texto }) => (
+            <button
+              key={valor}
+              type="button"
+              role="radio"
+              aria-checked={filtro === valor}
+              className="filtro"
+              onClick={() => setFiltro(valor)}
+            >
+              {texto}
+            </button>
+          ))}
+        </div>
+
+        <ul className="lista-jogos">
+          {jogos.map((jogo) => (
+            <li key={jogo.id}>
+              <a className="cartao-jogo" href={linkPara({ tela: 'jogo', id: jogo.id })}>
+                <span className="cartao-emoji" aria-hidden>
+                  {jogo.emoji}
+                </span>
+                <span className="cartao-texto">
+                  <span className="cartao-nome">
+                    {jogo.nome}
+                    {!jogo.carregar && <span className="etiqueta">Em breve</span>}
+                  </span>
+                  <span className="cartao-descricao">{jogo.descricao}</span>
+                  <span className="cartao-rodape">
+                    <Selos jogo={jogo} />
+                    <span className="jogadores">{textoJogadores(jogo.jogadores)}</span>
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        {jogos.length === 0 && <p className="vazio">Nenhum jogo neste filtro ainda.</p>}
+      </main>
+    </div>
+  );
+}
