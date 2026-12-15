@@ -8,12 +8,14 @@ import type { Modo } from './jogo';
  *   #/entrar               entrar numa sala com código
  *   #/jogo/:id             abre um jogo (pergunta o modo, se houver dois)
  *   #/jogo/:id/um          joga em um celular
- *   #/jogo/:id/varios      joga em vários celulares
+ *   #/jogo/:id/varios      cria uma sala para jogar em vários celulares
+ *   #/sala/:codigo         dentro de uma sala online
  */
 export type Rota =
   | { tela: 'catalogo' }
   | { tela: 'entrar' }
-  | { tela: 'jogo'; id: string; modo?: Modo };
+  | { tela: 'jogo'; id: string; modo?: Modo }
+  | { tela: 'sala'; codigo: string };
 
 const MODO_NA_URL: Record<Modo, string> = {
   'um-aparelho': 'um',
@@ -37,6 +39,7 @@ export function lerRota(hash: string): Rota {
   const [tela, id, modo] = hash.replace(/^#\/?/, '').split('/');
   if (tela === 'entrar') return { tela: 'entrar' };
   if (tela === 'jogo' && id) return { tela: 'jogo', id: decodificar(id), modo: lerModo(modo) };
+  if (tela === 'sala' && id) return { tela: 'sala', codigo: decodificar(id) };
   return { tela: 'catalogo' };
 }
 
@@ -50,6 +53,8 @@ export function linkPara(rota: Rota): string {
       const base = `#/jogo/${encodeURIComponent(rota.id)}`;
       return rota.modo ? `${base}/${MODO_NA_URL[rota.modo]}` : base;
     }
+    case 'sala':
+      return `#/sala/${encodeURIComponent(rota.codigo)}`;
   }
 }
 

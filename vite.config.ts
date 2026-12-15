@@ -5,10 +5,15 @@ import { VitePWA } from 'vite-plugin-pwa';
 const COR_DE_FUNDO = '#14121f';
 
 export default defineConfig({
+  server: {
+    // Em `npm run dev`, a API (e o WebSocket das salas) vem do Worker local: `npm run dev:worker`.
+    proxy: { '/api': { target: 'http://localhost:8787', ws: true } },
+  },
   plugins: [
     react(),
     VitePWA({
-      // Versão nova publicada → o app se atualiza sozinho na próxima abertura.
+      // Versão nova publicada → o service worker novo assume e o app recarrega,
+      // nunca no meio de um jogo (ver src/core/atualizacao.ts).
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'icone.svg', 'apple-touch-icon-180x180.png'],
       manifest: {

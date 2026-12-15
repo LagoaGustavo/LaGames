@@ -1,6 +1,11 @@
-import { StrictMode, type ComponentType } from 'react';
+import { Component, StrictMode, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { Kit, ModuloDoJogo } from './jogo';
+import type { EstadoDaSala, Kit, ModuloDoJogo, Sala } from './jogo';
+
+/** O estado atual da sala; re-renderiza o componente a cada mudança. */
+export function useSala<Visao>(sala: Sala<Visao>): EstadoDaSala<Visao> {
+  return useSyncExternalStore(sala.assinar, () => sala.atual);
+}
 
 /**
  * Atalho para jogos feitos em React: transforma um componente num
@@ -14,7 +19,9 @@ export function comReact(Jogo: ComponentType<{ kit: Kit }>): ModuloDoJogo {
       const raiz = createRoot(espaco);
       raiz.render(
         <StrictMode>
-          <Jogo kit={kit} />
+          <RedeDeSeguranca sair={kit.sair}>
+            <Jogo kit={kit} />
+          </RedeDeSeguranca>
         </StrictMode>,
       );
       // Adiado: o shell desmonta o jogo durante a própria atualização do React,
@@ -22,4 +29,34 @@ export function comReact(Jogo: ComponentType<{ kit: Kit }>): ModuloDoJogo {
       return () => queueMicrotask(() => raiz.unmount());
     },
   };
+}
+
+/** Se o jogo quebrar, mostra uma saída em vez de uma tela em branco. */
+class RedeDeSeguranca extends Component<{ sair: () => void; children: ReactNode }, { quebrou: boolean }> {
+  state = { quebrou: false };
+
+  static getDerivedStateFromError() {
+    return { quebrou: true };
+  }
+
+  componentDidCatch(erro: unknown) {
+    console.error('O jogo quebrou:', erro);
+  }
+
+  render() {
+    if (!this.state.quebrou) return this.props.children;
+    return (
+      <div className="tela">
+        <main className="tela-conteudo">
+          <p className="aviso">O jogo encontrou um erro e precisou parar.</p>
+          <button className="botao botao-principal" type="button" onClick={() => window.location.reload()}>
+            Tentar de novo
+          </button>
+          <button className="botao" type="button" onClick={this.props.sair}>
+            Sair do jogo
+          </button>
+        </main>
+      </div>
+    );
+  }
 }

@@ -284,40 +284,108 @@ p {
   font-size: 0.9rem;
 }
 
-/* ---------- Entrar em sala ---------- */
+/* ---------- Formulários (nome, código da sala) ---------- */
 
-.entrar {
+.formulario {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  padding-top: 24px;
+  padding-top: 16px;
 }
 
-.entrar label {
+.formulario label {
   color: var(--texto-suave);
 }
 
-.campo-codigo {
+.campo {
   width: 100%;
-  max-width: 240px;
-  padding: 12px;
+  max-width: 320px;
+  padding: 12px 14px;
   border: 1px solid var(--borda);
   border-radius: var(--raio);
   background: var(--superficie);
   color: var(--texto);
   font: inherit;
+  font-size: 1.2rem;
+  text-align: center;
+}
+
+.campo:focus {
+  outline: 2px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+.explicacao {
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+.aviso-erro {
+  color: #ff8a8a;
+}
+
+.campo-codigo {
+  max-width: 240px;
+  padding: 12px;
   font-size: 2.4rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.4em;
   /* Compensa o espaço que o letter-spacing deixa após o último dígito. */
   text-indent: 0.4em;
-  text-align: center;
 }
 
-.campo-codigo:focus {
-  outline: 2px solid var(--destaque);
-  outline-offset: 2px;
+/* ---------- Voltar para a sala (catálogo) ---------- */
+
+.voltar-sala {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--destaque);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.voltar-sala-link {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px;
+}
+
+.voltar-sala-titulo {
+  font-weight: 700;
+}
+
+.voltar-sala-detalhe {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.voltar-sala-fechar {
+  width: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--texto-suave);
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+/* ---------- Sala: aviso de reconexão por cima do jogo ---------- */
+
+.faixa-reconectando {
+  position: fixed;
+  z-index: 10;
+  top: calc(env(safe-area-inset-top) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #ffb547;
+  color: #1a1400;
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 /* ---------- Jogo em andamento ---------- */

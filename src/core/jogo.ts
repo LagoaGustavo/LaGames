@@ -11,6 +11,8 @@
  * de ./react.tsx.
  */
 
+import type { Jogador, MotivoDoFechamento } from './sala/contrato';
+
 /** Como um jogo pode ser jogado (ver docs/PLANO.md, seção 2). */
 export type Modo = 'um-aparelho' | 'varios-aparelhos';
 
@@ -24,13 +26,46 @@ export const TODOS_OS_MODOS = Object.keys(MODOS) as Modo[];
 
 /**
  * Serviços que o LaGames oferece ao jogo enquanto ele está na tela.
- * Cresce a cada fase (salvar partida, sala online...).
+ * Cresce a cada fase (salvar partida na Fase 2...).
  */
 export interface Kit {
   /** Em qual modo o grupo escolheu jogar. */
   modo: Modo;
-  /** Fecha o jogo e volta para o catálogo. */
+  /** Fecha o jogo e volta para o catálogo. Numa sala, também sai dela neste aparelho. */
   sair: () => void;
+  /** A sala online, já conectada. Só existe no modo vários aparelhos. */
+  sala?: Sala;
+}
+
+/* ------------------------------------------------------------------ Sala online */
+
+export type StatusDaSala = 'conectando' | 'conectado' | 'reconectando' | 'encerrada';
+
+/** O que o jogo enxerga da sala num instante. Imutável: cada mudança gera um objeto novo. */
+export interface EstadoDaSala<Visao = unknown> {
+  status: StatusDaSala;
+  /** Meu id de jogador (`null` até entrar). */
+  eu: string | null;
+  /** Id do jogo da sala (`null` até o primeiro estado). */
+  jogo: string | null;
+  jogadores: readonly Jogador[];
+  /** O que as regras me deixam ver (`null` até o primeiro estado). */
+  visao: Visao | null;
+  /** Por que a sala acabou para este aparelho, quando `status` é 'encerrada'. */
+  fim: { motivo: MotivoDoFechamento; mensagem: string } | null;
+  /** Última ação recusada (ou enviada sem conexão), para o jogo mostrar. `em` muda a cada aviso. */
+  aviso: { mensagem: string; em: number } | null;
+}
+
+/** A sala online, entregue ao jogo em `kit.sala` (docs/fase-1-salas.md, seção 5). */
+export interface Sala<Visao = unknown> {
+  readonly codigo: string;
+  /** Estado atual; para jogos em React, use `useSala` de ./react.tsx. */
+  readonly atual: EstadoDaSala<Visao>;
+  /** Manda uma ação. Sem conexão, ela é descartada e vira um `aviso`. */
+  enviar(acao: unknown): void;
+  /** Avisa a cada mudança em `atual`. Devolve a função que cancela. */
+  assinar(aoMudar: () => void): () => void;
 }
 
 /** Desfaz tudo o que `montar` criou (eventos, timers, elementos). */

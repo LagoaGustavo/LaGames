@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { filtrarCatalogo } from '../core/catalogo';
 import { MODOS, TODOS_OS_MODOS, textoJogadores, type Modo } from '../core/jogo';
 import { linkPara } from '../core/rotas';
+import { esquecerUltimaSala, salvarIdentidade, ultimaSala } from '../net/identidade';
 import { Selos } from './Selos';
 
 type Filtro = Modo | 'todos';
@@ -14,9 +15,42 @@ function lerFiltroSalvo(): Filtro {
   return salvo === 'um-aparelho' || salvo === 'varios-aparelhos' ? salvo : 'todos';
 }
 
+/** Depois de fechar o app no meio de uma sala: um toque e volta para ela (docs/fase-1-salas.md, 1). */
+function VoltarParaSala() {
+  const [sala, setSala] = useState(ultimaSala);
+  if (!sala) return null;
+  return (
+    <div className="voltar-sala">
+      <a
+        className="voltar-sala-link"
+        href={linkPara({ tela: 'sala', codigo: sala.codigo })}
+        // Só este toque reaproveita o nome lembrado (retoma o lugar pelo nome). Um link
+        // da sala aberto em outra aba pergunta o nome, em vez de entrar sozinho.
+        onClick={() => salvarIdentidade(sala.codigo, sala.nome)}
+      >
+        <span className="voltar-sala-titulo">Voltar para a sala {sala.codigo}</span>
+        <span className="voltar-sala-detalhe">como {sala.nome}</span>
+      </a>
+      <button
+        className="voltar-sala-fechar"
+        type="button"
+        aria-label="Esquecer esta sala"
+        onClick={() => {
+          esquecerUltimaSala();
+          setSala(null);
+        }}
+      >
+        ×
+      </button>
+    </div>
+  );
+}
+
 export function Catalogo() {
   const [filtro, setFiltro] = useState<Filtro>(lerFiltroSalvo);
-  useEffect(() => sessionStorage.setItem(CHAVE_FILTRO, filtro), [filtro]);
+  useEffect(() => {
+    sessionStorage.setItem(CHAVE_FILTRO, filtro);
+  }, [filtro]);
 
   const jogos = filtrarCatalogo(filtro === 'todos' ? undefined : filtro);
   const opcoes: { valor: Filtro; texto: string }[] = [
@@ -34,6 +68,8 @@ export function Catalogo() {
       </header>
 
       <main className="tela-conteudo">
+        <VoltarParaSala />
+
         <div className="filtros" role="radiogroup" aria-label="Filtrar jogos">
           {opcoes.map(({ valor, texto }) => (
             <button

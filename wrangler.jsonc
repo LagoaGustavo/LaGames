@@ -1,6 +1,6 @@
 // Um único Cloudflare Worker serve o LaGames inteiro:
 //  - os arquivos do PWA (./dist), entregues direto pela Cloudflare;
-//  - /api/*, que passa pelo código em worker/ (as salas online moram aqui a partir da Fase 1).
+//  - /api/*, que passa pelo código em worker/ (salas online: docs/fase-1-salas.md).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "lagames",
@@ -10,5 +10,12 @@
     "directory": "./dist",
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
+  },
+  // Cada sala é um Durable Object (um por código), com armazenamento SQLite.
+  "durable_objects": {
+    "bindings": [{ "name": "SALAS", "class_name": "Sala" }]
+  },
+  "exports": {
+    "Sala": { "type": "durable-object", "storage": "sqlite" }
   }
 }

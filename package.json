@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:worker": "vite build && wrangler dev --port 8787",
+    "test": "vitest run",
     "checar": "tsc -p tsconfig.json && tsc -p worker/tsconfig.json",
-    "build": "npm run checar && vite build",
+    "build": "npm run checar && npm test && vite build",
     "previa": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "icones": "pwa-assets-generator",
@@ -24,6 +26,7 @@
     "typescript": "^7.0.2",
     "vite": "^8.4.3",
     "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
     "wrangler": "^4.173.1"
   },
   "allowScripts": {

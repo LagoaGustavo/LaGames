@@ -147,8 +147,10 @@ montar(espaço, kit) → desmontar()
   obriga a mexer no LaGames nem nos outros jogos.
 - **O espaço já desconta notch e barra de gestos:** o jogo pode desenhar até a borda sem
   se preocupar com o iPhone.
-- **O kit hoje** tem `modo` e `sair()`. Ele cresce a cada fase (sala online na Fase 1,
-  salvar partida na Fase 2).
+- **O kit hoje** tem `modo`, `sair()` e, no modo vários aparelhos, `sala` (já conectada;
+  ver [fase-1-salas.md](fase-1-salas.md), seção 5). Ganha salvar partida na Fase 2.
+- **Rede de segurança:** um jogo em React que quebra mostra uma saída ("Tentar de novo" /
+  "Sair do jogo"), nunca uma tela em branco. Um jogo quebrado não derruba o LaGames.
 
 ### 3.7 Voltar e sair ✅
 - **"←" e o botão voltar do celular** voltam uma tela, sempre pelo histórico.
@@ -157,8 +159,9 @@ montar(espaço, kit) → desmontar()
 
 ### 3.8 Atualizações do app ✅
 Quando uma versão nova é publicada, o app se atualiza sozinho: recarrega assim que a
-versão nova chega, **mas nunca no meio de um jogo**. Com um jogo na tela, espera a pessoa
-sair.
+versão nova chega, **mas nunca no meio de um jogo** (nem dentro de uma sala). Com um jogo
+na tela, espera a pessoa sair. A exceção é a sala avisar que o app está velho demais para
+as regras dela: aí ele se atualiza na hora.
 
 - **Por quê:** a versão nova apaga os arquivos da antiga, inclusive o código dos jogos.
   Uma aba esquecida na versão velha não conseguiria abrir nenhum jogo.
@@ -170,7 +173,8 @@ sair.
 | Peça | Escolha | Por quê | Status |
 |---|---|---|---|
 | Hospedagem | **Cloudflare** | Foi prática no projeto anterior; deploy simples; grátis no nosso volume. | ✅ |
-| Servidor e salas | **Cloudflare Worker + Durable Objects** | Um único Worker serve o app e as salas. Cada sala é um Durable Object: um "mini-servidor" com estado próprio e WebSocket, ideal para partidas em tempo real. Sem servidor para manter. | 🟡 |
+| Servidor e salas | **Cloudflare Worker + Durable Objects** | Um único Worker serve o app e as salas. Cada sala é um Durable Object: um "mini-servidor" com estado próprio e WebSocket, ideal para partidas em tempo real. Sem servidor para manter. Desenho: [fase-1-salas.md](fase-1-salas.md). | ✅ |
+| Testes | **Vitest** | Testa a lógica pura (motor das salas, regras dos jogos) sem navegador nem servidor. Roda em todo build. | ✅ |
 | Linguagem | **TypeScript** | Os contratos entre shell, jogos e servidor ficam explícitos e checados. A mesma lógica de jogo roda no navegador e no Worker. | ✅ |
 | Build | **Vite** | Rápido, padrão de mercado, plugin de PWA pronto. | ✅ |
 | Interface | **React** no shell e como padrão dos jogos; cada jogo pode usar outra coisa | Maior liberdade: ver 3.6. | ✅ |
@@ -183,8 +187,9 @@ sair.
 
 ## 5. Estrutura de pastas
 
-Já existem: `docs/PLANO.md`, `src/core`, `src/shell`, `src/games/*/manifest.ts`, `worker/`
-e `public/`. O resto chega com as fases.
+Já existem (Fases 0 e 1): `docs/`, `src/core` (com `sala/`), `src/net`, `src/shell`,
+`src/games/` (o Mural completo; os outros só com manifest), `worker/` e `public/`. O resto
+chega com as fases.
 
 ```
 LaGames/
@@ -195,7 +200,8 @@ LaGames/
   src/
     shell/                home, catálogo, telas comuns
     core/                 contrato de jogo, catálogo, rotas, atualização (e saves)
-    net/                  cliente das salas online — Fase 1
+    core/sala/            contrato e motor das salas (rodam no celular e no servidor)
+    net/                  conexão com as salas: WebSocket, identidade, API
     games/
       papelito/
         manifest.ts       cartão de identidade (leve)
@@ -219,8 +225,8 @@ Cada fase termina com algo **usável e publicado**.
 
 | Fase | Entrega | O que ela prova |
 |---|---|---|
-| **0 — Fundação** ✅ (falta o 1º deploy) | Shell do PWA no ar na Cloudflare: home, catálogo com filtro e selos de modo, jogos "Em breve", instalável. | O pipeline funciona de ponta a ponta. |
-| **1 — Salas online** | Motor de salas genérico + o **Mural** (app de teste) usando ele. | A parte mais difícil e arriscada funciona antes de qualquer jogo depender dela. |
+| **0 — Fundação** ✅ (no ar em lagames.lagames.workers.dev) | Shell do PWA no ar na Cloudflare: home, catálogo com filtro e selos de modo, jogos "Em breve", instalável. | O pipeline funciona de ponta a ponta. |
+| **1 — Salas online** 🟡 (pronta e testada com várias abas; falta o teste com 3 celulares reais) | Motor de salas genérico + o **Mural** (app de teste) usando ele. | A parte mais difícil e arriscada funciona antes de qualquer jogo depender dela. |
 | **2 — Papelito em um aparelho** | Papelito completo passando o celular, com save. | O contrato de jogo e a separação entre regras e tela funcionam. |
 | **3 — Papelito em vários aparelhos** | Papelito cada um no seu, sobre as salas da Fase 1. | As mesmas regras da Fase 2 rodando no servidor; visão por jogador. |
 | **Depois** | Novos jogos, um de cada vez (Sudoku, Truco, ...). A lista cresce sempre. | Adicionar um jogo é barato e não toca no shell. |
@@ -238,7 +244,19 @@ jogo de verdade chega uma fase mais tarde.
 ### 6.1 O Mural — app de teste das salas (Fase 1)
 
 Um app simples, feito para exercitar **tudo** o que o Papelito em vários aparelhos vai
-precisar. Aparece no catálogo como **"🧪 Mural (teste)"**.
+precisar.
+
+✅ **O Mural é um jogo como os outros:** uma pasta em `src/games/mural/`, com manifest e o
+mesmo contrato, e só o modo 📲 Vários celulares. Se ele precisar de algo que um jogo comum
+não tem, o contrato está errado, e é melhor descobrir agora do que no Papelito.
+
+✅ **Visível no site publicado como "🧪 Mural (teste)".** O site ainda não tem público, e o
+objetivo do Mural é ser testado em celulares de verdade. Ele sai do catálogo quando o
+Papelito em vários aparelhos estiver pronto (Fase 3).
+
+✅ **Identidade do jogador por aba, não por navegador.** Duas abas do mesmo navegador
+precisam ser dois jogadores diferentes; é assim que a sala é testada sem três celulares.
+No celular isso não muda nada: cada aparelho já é uma pessoa.
 
 | No Mural | O que isso testa | Onde o Papelito vai usar |
 |---|---|---|

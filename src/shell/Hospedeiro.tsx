@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Desmontar, Manifesto, Modo } from '../core/jogo';
-import { sairParaCatalogo } from '../core/rotas';
+import type { Desmontar, Kit, Manifesto } from '../core/jogo';
 import { Tela } from './Tela';
 
 type Situacao = 'carregando' | 'jogando' | 'erro';
@@ -8,8 +7,11 @@ type Situacao = 'carregando' | 'jogando' | 'erro';
 /**
  * Baixa o código do jogo, entrega a ele um espaço na tela e o kit,
  * e desmonta tudo ao sair. O shell nunca toca no que o jogo desenha.
+ *
+ * `kit` precisa ser estável (mesmo objeto entre renderizações): trocar o kit
+ * remonta o jogo.
  */
-export function Hospedeiro({ jogo, modo, carregar }: { jogo: Manifesto; modo: Modo; carregar: NonNullable<Manifesto['carregar']> }) {
+export function Hospedeiro({ jogo, kit, carregar }: { jogo: Manifesto; kit: Kit; carregar: NonNullable<Manifesto['carregar']> }) {
   const espaco = useRef<HTMLDivElement>(null);
   const [situacao, setSituacao] = useState<Situacao>('carregando');
 
@@ -20,7 +22,7 @@ export function Hospedeiro({ jogo, modo, carregar }: { jogo: Manifesto; modo: Mo
     carregar()
       .then(({ default: modulo }) => {
         if (cancelado || !espaco.current) return;
-        desmontar = modulo.montar(espaco.current, { modo, sair: sairParaCatalogo });
+        desmontar = modulo.montar(espaco.current, kit);
         setSituacao('jogando');
       })
       .catch((erro: unknown) => {
@@ -32,7 +34,7 @@ export function Hospedeiro({ jogo, modo, carregar }: { jogo: Manifesto; modo: Mo
       cancelado = true;
       desmontar?.();
     };
-  }, [jogo.id, modo, carregar]);
+  }, [jogo.id, kit, carregar]);
 
   if (situacao === 'erro') {
     return (

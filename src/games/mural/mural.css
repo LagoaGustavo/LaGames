@@ -1,0 +1,177 @@
+/* Estilo do Mural. Usa as variáveis de cor do shell (src/shell/estilo.css). */
+
+/* Altura fixa na tela (já sem notch e barra de gestos, que o shell desconta):
+   só a lista de recados rola, e o campo de escrever fica sempre visível embaixo. */
+.mural {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 640px;
+  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.mural-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mural-rotulo {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+}
+
+.mural-codigo {
+  margin: 0;
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  font-variant-numeric: tabular-nums;
+}
+
+.mural-sair,
+.mural-botao {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mural-sair {
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.mural-botao {
+  background: var(--destaque);
+  color: var(--destaque-texto);
+}
+
+.mural-botao:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.mural-pessoas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mural-pessoas li {
+  padding: 4px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.mural-pessoas .on span {
+  color: #5ce08a;
+}
+
+.mural-pessoas .off {
+  color: var(--texto-suave);
+}
+
+.mural-vez {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.mural-vez p {
+  margin: 0;
+}
+
+.mural-recados {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.mural-recado {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 85%;
+  padding: 8px 12px;
+  border-radius: var(--raio);
+  background: var(--superficie);
+  overflow-wrap: anywhere;
+}
+
+.mural-recado.meu {
+  align-self: flex-end;
+  background: var(--superficie-forte);
+}
+
+.mural-recado.secreto {
+  border: 1px dashed #ffb547;
+}
+
+.mural-autor {
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+}
+
+.mural-vazio {
+  color: var(--texto-suave);
+  text-align: center;
+  padding: 24px 0;
+}
+
+.mural-aviso {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--raio);
+  background: #3a1d24;
+  color: #ffb3b3;
+  text-align: center;
+}
+
+.mural-form {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mural-form select,
+.mural-form input {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+}
+
+.mural-linha {
+  display: flex;
+  gap: 8px;
+}
+
+.mural-linha input {
+  flex: 1;
+  min-width: 0;
+}

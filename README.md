@@ -9,14 +9,21 @@ Precisa do [Node.js](https://nodejs.org) (LTS).
 
 ```bash
 npm install
-npm run dev       # desenvolvimento, com recarga automática: http://localhost:5173
 npm run previa    # build + Worker local, igual à Cloudflare: http://localhost:8787
+```
+
+Para desenvolver com recarga automática, rode os dois juntos (dois terminais):
+
+```bash
+npm run dev:worker   # o Worker local (salas online), porta 8787
+npm run dev          # o app, http://localhost:5173 (repassa /api para o Worker)
 ```
 
 | Comando | O que faz |
 |---|---|
+| `npm test` | Testes da lógica pura (motor das salas, regras dos jogos) |
 | `npm run checar` | Checa os tipos do app e do Worker |
-| `npm run build` | Checa e gera o app em `dist/` |
+| `npm run build` | Checa, testa e gera o app em `dist/` |
 | `npm run deploy` | Build + publica na Cloudflare (precisa de `npx wrangler login` uma vez) |
 | `npm run icones` | Regera os ícones do PWA a partir de `public/icone.svg` |
 | `npm run tipos-worker` | Regera `worker-configuration.d.ts` após mudar o `wrangler.jsonc` |
@@ -25,13 +32,17 @@ npm run previa    # build + Worker local, igual à Cloudflare: http://localhost:
 
 ```
 src/
-  core/      contrato de jogo, catálogo, rotas (não sabe nada de jogo específico)
-  shell/     telas do LaGames: catálogo, entrar em sala, abrir jogo
+  core/      contrato de jogo, catálogo, rotas, atualização (não sabe nada de jogo específico)
+    sala/    contrato e motor das salas online (roda no celular e no servidor)
+  net/       conexão com as salas: WebSocket, identidade, API
+  shell/     telas do LaGames: catálogo, entrar em sala, abrir jogo, sala
   games/     um jogo por pasta
-worker/      Cloudflare Worker: /api/* (salas online a partir da Fase 1)
+worker/      Cloudflare Worker: /api/* e o Durable Object de cada sala
 public/      ícones do PWA
-docs/        plano e regras dos jogos
+docs/        plano, desenhos técnicos e regras dos jogos
 ```
+
+Desenho das salas online: [docs/fase-1-salas.md](docs/fase-1-salas.md).
 
 ## Adicionando um jogo
 
@@ -76,3 +87,27 @@ docs/        plano e regras dos jogos
      },
    } satisfies ModuloDoJogo;
    ```
+
+### Jogo com vários celulares
+
+Exemplo completo: o Mural, em `src/games/mural/`.
+
+1. No manifest, declare o modo `'varios-aparelhos'`.
+2. Escreva as regras em `src/games/<id>/regras.ts`, funções puras que rodam no servidor:
+
+   ```ts
+   import { AcaoInvalida, definirRegras } from '../../core/sala/contrato';
+
+   export const regrasDoMeuJogo = definirRegras<Estado, Acao, Visao>({
+     inicial: () => ({ ... }),
+     lerAcao: (entrada) => { /* valide o que veio da rede; lance AcaoInvalida */ },
+     aplicar: (estado, acao, ctx) => { /* novo estado; lance AcaoInvalida para recusar */ },
+     visao: (estado, para) => { /* só o que o jogador `para` pode ver */ },
+   });
+   ```
+
+3. Registre as regras no servidor, com uma linha em `worker/jogos.ts`.
+4. No jogo, use `kit.sala`: `useSala(kit.sala)` dá o estado atual (jogadores, visão,
+   conexão) e `kit.sala.enviar(acao)` manda uma ação.
+5. Mudou o formato das ações ou da visão de um jogo já publicado? Aumente `PROTOCOLO` em
+   `src/core/sala/contrato.ts`: celulares antigos se atualizam e salas antigas são encerradas.

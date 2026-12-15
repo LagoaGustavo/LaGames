@@ -1,8 +1,11 @@
 import { useEffect } from 'react';
 import { buscarJogo } from '../core/catalogo';
-import { MODOS, modosDoJogo, textoJogadores, type Manifesto, type Modo } from '../core/jogo';
-import { irPara, linkPara } from '../core/rotas';
+import { MODOS, modosDoJogo, textoJogadores, type Kit, type Manifesto, type Modo } from '../core/jogo';
+import { irPara, linkPara, sairParaCatalogo } from '../core/rotas';
+import { criarSala } from '../net/api';
+import { salvarIdentidade } from '../net/identidade';
 import { Hospedeiro } from './Hospedeiro';
+import { PedirNome } from './PedirNome';
 import { Selos } from './Selos';
 import { Tela } from './Tela';
 
@@ -11,7 +14,7 @@ import { Tela } from './Tela';
  *   não lançado ainda → página "Em breve"
  *   suporta só um modo → vai direto para ele
  *   suporta os dois   → pergunta "Um celular ou vários?"
- *   vários celulares  → cria sala (Fase 1)
+ *   vários celulares  → pede o nome e cria a sala (docs/fase-1-salas.md, 1)
  */
 export function AbrirJogo({ id, modo }: { id: string; modo?: Modo }) {
   const jogo = buscarJogo(id);
@@ -39,15 +42,29 @@ export function AbrirJogo({ id, modo }: { id: string; modo?: Modo }) {
   if (!jogo.carregar) return <EmBreve jogo={jogo} />;
   if (!modoValido) return modos.length > 1 ? <EscolherModo jogo={jogo} /> : null;
 
-  if (modo === 'varios-aparelhos') {
-    return (
-      <Tela titulo={jogo.nome}>
-        <p className="aviso">As salas online chegam na próxima versão. Por enquanto, jogue em um celular.</p>
-      </Tela>
-    );
+  if (modo === 'varios-aparelhos') return <CriarSala jogo={jogo} />;
+
+  return <Hospedeiro jogo={jogo} kit={KIT_UM_APARELHO} carregar={jogo.carregar} />;
+}
+
+const KIT_UM_APARELHO: Kit = { modo: 'um-aparelho', sair: sairParaCatalogo };
+
+/** Vários celulares: pede o nome, cria a sala e entra nela. */
+function CriarSala({ jogo }: { jogo: Manifesto }) {
+  async function criar(nome: string) {
+    const codigo = await criarSala(jogo.id);
+    salvarIdentidade(codigo, nome);
+    // Substitui esta tela: o "voltar" de dentro da sala não volta para cá.
+    irPara({ tela: 'sala', codigo }, { substituir: true });
   }
 
-  return <Hospedeiro jogo={jogo} modo={modo} carregar={jogo.carregar} />;
+  return (
+    <Tela titulo={jogo.nome}>
+      <Apresentacao jogo={jogo} />
+      <p className="explicacao">Você cria a sala e recebe um código. Os outros entram com ele, cada um no seu celular.</p>
+      <PedirNome textoDoBotao="Criar sala" confirmar={criar} />
+    </Tela>
+  );
 }
 
 function Apresentacao({ jogo }: { jogo: Manifesto }) {
