@@ -118,15 +118,38 @@ p {
 
 /* ---------- Catálogo ---------- */
 
+/* Sempre numa linha. Quando os nomes completos não cabem (tela estreita ou letra
+   grande no celular), os filtros passam para nomes curtos. A medida é em "em",
+   então acompanha o tamanho da letra. O "…" é só a última defesa. */
 .filtros {
+  container: filtros / inline-size;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
+}
+
+.rotulo-curto {
+  display: none;
+}
+
+/* Os nomes completos precisam de ~20,7em (medido); a folga cobre emojis mais largos no Android. */
+@container filtros (max-width: 21.5em) {
+  .rotulo-completo {
+    display: none;
+  }
+  .rotulo-curto {
+    display: inline;
+  }
 }
 
 .filtro {
+  flex: 1 1 auto;
+  min-width: 0;
   min-height: 36px;
-  padding: 0 12px;
+  padding: 0 8px;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   border: 1px solid var(--borda);
   border-radius: 999px;
   background: transparent;

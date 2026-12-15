@@ -53,9 +53,14 @@ export function Catalogo() {
   }, [filtro]);
 
   const jogos = filtrarCatalogo(filtro === 'todos' ? undefined : filtro);
-  const opcoes: { valor: Filtro; texto: string }[] = [
-    { valor: 'todos', texto: 'Todos' },
-    ...TODOS_OS_MODOS.map((modo) => ({ valor: modo, texto: `${MODOS[modo].emoji} ${MODOS[modo].nome}` })),
+  // Nome curto para quando o completo não cabe numa linha (tela estreita ou letra grande).
+  const opcoes: { valor: Filtro; texto: string; curto: string }[] = [
+    { valor: 'todos', texto: 'Todos', curto: 'Todos' },
+    ...TODOS_OS_MODOS.map((modo) => ({
+      valor: modo,
+      texto: `${MODOS[modo].emoji} ${MODOS[modo].nome}`,
+      curto: `${MODOS[modo].emoji} ${MODOS[modo].curto}`,
+    })),
   ];
 
   return (
@@ -71,16 +76,18 @@ export function Catalogo() {
         <VoltarParaSala />
 
         <div className="filtros" role="radiogroup" aria-label="Filtrar jogos">
-          {opcoes.map(({ valor, texto }) => (
+          {opcoes.map(({ valor, texto, curto }) => (
             <button
               key={valor}
               type="button"
               role="radio"
               aria-checked={filtro === valor}
+              aria-label={texto}
               className="filtro"
               onClick={() => setFiltro(valor)}
             >
-              {texto}
+              <span className="rotulo-completo">{texto}</span>
+              <span className="rotulo-curto">{curto}</span>
             </button>
           ))}
         </div>

@@ -16,9 +16,9 @@ import type { Jogador, MotivoDoFechamento } from './sala/contrato';
 /** Como um jogo pode ser jogado (ver docs/PLANO.md, seção 2). */
 export type Modo = 'um-aparelho' | 'varios-aparelhos';
 
-export const MODOS: Record<Modo, { nome: string; emoji: string }> = {
-  'um-aparelho': { nome: 'Um celular', emoji: '📱' },
-  'varios-aparelhos': { nome: 'Vários celulares', emoji: '📲' },
+export const MODOS: Record<Modo, { nome: string; curto: string; emoji: string }> = {
+  'um-aparelho': { nome: 'Um celular', curto: 'Um', emoji: '📱' },
+  'varios-aparelhos': { nome: 'Vários celulares', curto: 'Vários', emoji: '📲' },
 };
 
 /** Ordem fixa de exibição dos modos. */
