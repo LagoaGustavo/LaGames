@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { filtrarCatalogo } from '../core/catalogo';
+import { buscarJogo, filtrarCatalogo } from '../core/catalogo';
+import { apagarSave, savesGuardados } from '../core/saves';
 import { MODOS, TODOS_OS_MODOS, textoJogadores, type Modo } from '../core/jogo';
 import { linkPara } from '../core/rotas';
 import { esquecerUltimaSala, salvarIdentidade, ultimaSala } from '../net/identidade';
@@ -46,6 +47,42 @@ function VoltarParaSala() {
   );
 }
 
+/** Partidas salvas (modo um aparelho): um toque e o jogo continua de onde parou. */
+function ContinuarPartidas() {
+  const [saves, setSaves] = useState(savesGuardados);
+  const visiveis = saves.filter((save) => buscarJogo(save.jogo)?.carregar);
+  if (visiveis.length === 0) return null;
+  return (
+    <>
+      {visiveis.map((save) => {
+        const jogo = buscarJogo(save.jogo)!;
+        return (
+          <div className="voltar-sala" key={save.jogo}>
+            <a className="voltar-sala-link" href={linkPara({ tela: 'jogo', id: save.jogo, modo: save.modo })}>
+              <span className="voltar-sala-titulo">
+                {jogo.emoji} Continuar partida
+              </span>
+              <span className="voltar-sala-detalhe">{save.resumo}</span>
+            </a>
+            <button
+              className="voltar-sala-fechar"
+              type="button"
+              aria-label="Apagar a partida salva"
+              onClick={() => {
+                if (!window.confirm(`Apagar a partida salva de ${jogo.nome}?`)) return;
+                apagarSave(save.jogo);
+                setSaves(savesGuardados());
+              }}
+            >
+              ×
+            </button>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
 export function Catalogo() {
   const [filtro, setFiltro] = useState<Filtro>(lerFiltroSalvo);
   useEffect(() => {
@@ -74,6 +111,7 @@ export function Catalogo() {
 
       <main className="tela-conteudo">
         <VoltarParaSala />
+        <ContinuarPartidas />
 
         <div className="filtros" role="radiogroup" aria-label="Filtrar jogos">
           {opcoes.map(({ valor, texto, curto }) => (

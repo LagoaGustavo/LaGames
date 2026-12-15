@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { buscarJogo } from '../core/catalogo';
 import { MODOS, modosDoJogo, textoJogadores, type Kit, type Manifesto, type Modo } from '../core/jogo';
-import { irPara, linkPara, sairParaCatalogo } from '../core/rotas';
+import { capturarVoltar, irPara, linkPara, sairParaCatalogo } from '../core/rotas';
+import { saveDoJogo } from '../core/saves';
 import { criarSala } from '../net/api';
 import { salvarIdentidade } from '../net/identidade';
 import { Hospedeiro } from './Hospedeiro';
@@ -18,7 +19,8 @@ import { Tela } from './Tela';
  */
 export function AbrirJogo({ id, modo }: { id: string; modo?: Modo }) {
   const jogo = buscarJogo(id);
-  const modos = jogo ? modosDoJogo(jogo) : [];
+  // Só os modos já prontos (os "em breve" aparecem no catálogo, mas não abrem).
+  const modos = jogo ? modosDoJogo(jogo).filter((m) => !jogo.emBreve?.includes(m)) : [];
   const lancado = Boolean(jogo?.carregar);
 
   // Modo ausente ou inválido na URL: escolhe sozinho quando só existe um.
@@ -44,10 +46,19 @@ export function AbrirJogo({ id, modo }: { id: string; modo?: Modo }) {
 
   if (modo === 'varios-aparelhos') return <CriarSala jogo={jogo} />;
 
-  return <Hospedeiro jogo={jogo} kit={KIT_UM_APARELHO} carregar={jogo.carregar} />;
+  return <Hospedeiro jogo={jogo} kit={kitUmAparelho(jogo.id)} carregar={jogo.carregar} />;
 }
 
-const KIT_UM_APARELHO: Kit = { modo: 'um-aparelho', sair: sairParaCatalogo };
+/** Um kit por jogo, criado uma vez (o kit precisa ser estável: trocá-lo remonta o jogo). */
+const kits = new Map<string, Kit>();
+function kitUmAparelho(jogo: string): Kit {
+  let kit = kits.get(jogo);
+  if (!kit) {
+    kit = { modo: 'um-aparelho', sair: sairParaCatalogo, aoVoltar: capturarVoltar, save: saveDoJogo(jogo, 'um-aparelho') };
+    kits.set(jogo, kit);
+  }
+  return kit;
+}
 
 /** Vários celulares: pede o nome, cria a sala e entra nela. */
 function CriarSala({ jogo }: { jogo: Manifesto }) {
@@ -95,7 +106,9 @@ function EscolherModo({ jogo }: { jogo: Manifesto }) {
       <Apresentacao jogo={jogo} />
       <h2 className="pergunta">Um celular ou vários?</h2>
       <div className="opcoes-modo">
-        {modosDoJogo(jogo).map((modo) => (
+        {modosDoJogo(jogo)
+          .filter((modo) => !jogo.emBreve?.includes(modo))
+          .map((modo) => (
           <a key={modo} className="opcao-modo" href={linkPara({ tela: 'jogo', id: jogo.id, modo })}>
             <span className="opcao-titulo">
               {MODOS[modo].emoji} {MODOS[modo].nome}

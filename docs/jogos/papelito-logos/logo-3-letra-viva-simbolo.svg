@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Papelito</title>
+  <!--
+    Papelito - simbolo "letra viva"
+    Um P montado com 4 tiras de papel, uma por time:
+      coral   #FF5A5F  (quadrado)   haste
+      amarelo #FFC83D  (estrela)    tira de cima
+      menta   #2EDDB0  (circulo)    curva de cima do bojo
+      azul    #4F8DFF  (triangulo)  curva de baixo do bojo
+    Orelhas dobradas = papel. Tracos de voz = a letra fala (o jogo e falar, mimicar, fazer som).
+  -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3B2D8F"/>
+      <stop offset="1" stop-color="#21195A"/>
+    </linearGradient>
+    <linearGradient id="gCoral" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF6B6E"/>
+      <stop offset="1" stop-color="#EE4352"/>
+    </linearGradient>
+    <linearGradient id="gAmarelo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD866"/>
+      <stop offset="1" stop-color="#FFBA2E"/>
+    </linearGradient>
+    <linearGradient id="gMenta" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22D1A3"/>
+      <stop offset="1" stop-color="#45EBC2"/>
+    </linearGradient>
+    <linearGradient id="gAzul" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6AA6FF"/>
+      <stop offset="1" stop-color="#3F7CF2"/>
+    </linearGradient>
+  </defs>
+
+  <!-- fundo: azulejo indigo arredondado (destaca do #14121f) -->
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+
+  <!-- P de tiras de papel, levemente inclinado (a letra "danca") -->
+  <g transform="translate(246 270) rotate(-6) scale(0.92) translate(-280 -258)">
+    <!-- azul: metade de baixo do bojo (por baixo da haste e da menta) -->
+    <path d="M150 256H300A40 40 0 0 0 339.13 207.68L417.38 191.05A120 120 0 0 1 300 336H150Z" fill="#0A0720" opacity="0.35" transform="translate(5 9)"/>
+    <path d="M150 256H300A40 40 0 0 0 339.13 207.68L417.38 191.05A120 120 0 0 1 300 336H150Z" fill="url(#gAzul)"/>
+    <path d="M356.6 259L369.6 281.5L343.6 281.5Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" opacity="0.45"/>
+
+    <!-- menta: metade de cima do bojo -->
+    <path d="M282 96H300A120 120 0 0 1 420 216H340A40 40 0 0 0 300 176H282Z" fill="#0A0720" opacity="0.35" transform="translate(5 9)"/>
+    <path d="M282 96H300A120 120 0 0 1 420 216H340A40 40 0 0 0 300 176H282Z" fill="url(#gMenta)"/>
+    <circle cx="356.6" cy="159.4" r="13" fill="#FFFFFF" opacity="0.45"/>
+
+    <!-- coral: haste, com orelha dobrada embaixo -->
+    <path d="M140 140H220V384L184 420H140Z" fill="#0A0720" opacity="0.35" transform="translate(5 9)"/>
+    <path d="M140 140H220V384L184 420H140Z" fill="url(#gCoral)"/>
+    <rect x="167" y="300" width="26" height="26" rx="4" fill="#FFFFFF" opacity="0.45"/>
+    <path d="M220 384L184 420L184 384Z" fill="#0A0720" opacity="0.25" transform="translate(-3 4)"/>
+    <path d="M220 384L184 420L184 384Z" fill="#FFD2CF"/>
+
+    <!-- amarelo: tira de cima, por cima de tudo, com orelha dobrada -->
+    <path d="M176 96H322L312 176H140V132Z" fill="#0A0720" opacity="0.35" transform="translate(5 9)"/>
+    <path d="M176 96H322L312 176H140V132Z" fill="url(#gAmarelo)"/>
+    <path d="M250 121L254.1 131.3L265.2 132.1L256.7 139.2L259.4 149.9L250 144L240.6 149.9L243.3 139.2L234.8 132.1L245.9 131.3Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" opacity="0.55"/>
+    <path d="M176 96L140 132H176Z" fill="#0A0720" opacity="0.2" transform="translate(4 4)"/>
+    <path d="M176 96L140 132H176Z" fill="#FFF2C8"/>
+
+    <!-- a letra fala: tracos de voz saindo do bojo -->
+    <g fill="none" stroke-linecap="round" stroke-width="16">
+      <path d="M355.4 78.8L366.7 51M410 117L432.3 96.9M442.3 175.2L471.1 166.9" stroke="#0A0720" stroke-opacity="0.35" transform="translate(5 9)"/>
+      <path d="M355.4 78.8L366.7 51M410 117L432.3 96.9M442.3 175.2L471.1 166.9" stroke="#FFF2C8"/>
+    </g>
+  </g>
+</svg>

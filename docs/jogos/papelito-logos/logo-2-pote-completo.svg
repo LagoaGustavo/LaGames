@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 800" width="900" height="800">
+  <title>Papelito - logo completo (o pote)</title>
+  <!-- Feito para fundo escuro (ex.: #14121f). Fundo transparente. Letras desenhadas como tracos (sem fonte). -->
+  <defs>
+    <radialGradient id="brilho" cx="256" cy="200" r="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffd76a" stop-opacity="0.55"/>
+      <stop offset="0.45" stop-color="#ff9a5a" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#ff9a5a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="corpo" x1="104" y1="0" x2="408" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff9ee"/>
+      <stop offset="0.45" stop-color="#fff1d8"/>
+      <stop offset="1" stop-color="#f1cf98"/>
+    </linearGradient>
+    <linearGradient id="boca" x1="0" y1="229" x2="0" y2="267" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#12062f"/>
+      <stop offset="1" stop-color="#3a1a7a"/>
+    </linearGradient>
+    <radialGradient id="raio" cx="256" cy="240" r="205" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe9a8" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- SIMBOLO: o pote com papeizinhos saltando -->
+  <g transform="translate(168.4 -30) scale(1.1)">
+  <!-- brilho e raios saindo do pote -->
+  <circle cx="256" cy="200" r="210" fill="url(#brilho)"/>
+  <path d="M256 240 L-71 197 L-60 146 Z M256 240 L-22 63 L17 13 Z M256 240 L94 -47 L140 -69 Z M256 240 L236 -89 L299 -87 Z M256 240 L388 -63 L433 -38 Z M256 240 L503 21 L540 73 Z M256 240 L575 157 L584 208 Z" fill="url(#raio)"/>
+
+  <!-- confete: os 4 simbolos dos times -->
+  <path d="M84 84 l7.6 15.4 17 2.5 -12.3 12 2.9 16.9 -15.2 -8 -15.2 8 2.9 -16.9 -12.3 -12 17 -2.5 z" fill="#ffc935"/>
+  <path d="M430 64 l16 28 h-32 z" fill="#2fd8a0" stroke="#2fd8a0" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="456" cy="272" r="12" fill="#3fb2ff"/>
+  <rect x="52" y="250" width="22" height="22" rx="4" fill="#ff5470" transform="rotate(18 63 261)"/>
+
+  <!-- borda de tras do pote + boca -->
+  <ellipse cx="256" cy="250" rx="114" ry="30" fill="#f6dcb0"/>
+  <ellipse cx="256" cy="248" rx="95" ry="19" fill="url(#boca)"/>
+
+  <!-- papeizinhos saltando do pote (canto dobrado + rabisco da palavra secreta) -->
+  <g transform="translate(262 250) rotate(7) scale(0.82)">
+    <path d="M-44 -30 H26 L50 -6 V24 Q50 30 44 30 H-44 Q-50 30 -50 24 V-24 Q-50 -30 -44 -30 Z" fill="#ff8a9c"/>
+    <path d="M26 -30 V-10 Q26 -6 30 -6 H50 Z" fill="#d93a57" stroke="#d93a57" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M-34 2 q7 -10 14 0 t14 0 t14 0 t14 0" fill="none" stroke="#d93a57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(156 160) rotate(-26) scale(1)">
+    <path d="M-44 -30 H26 L50 -6 V24 Q50 30 44 30 H-44 Q-50 30 -50 24 V-24 Q-50 -30 -44 -30 Z" fill="#ff6f86"/>
+    <path d="M26 -30 V-10 Q26 -6 30 -6 H50 Z" fill="#c92f4c" stroke="#c92f4c" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M-34 2 q7 -10 14 0 t14 0 t14 0 t14 0" fill="none" stroke="#c92f4c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(246 88) rotate(-7) scale(1)">
+    <path d="M-44 -30 H26 L50 -6 V24 Q50 30 44 30 H-44 Q-50 30 -50 24 V-24 Q-50 -30 -44 -30 Z" fill="#ffd23f"/>
+    <path d="M26 -30 V-10 Q26 -6 30 -6 H50 Z" fill="#d99a00" stroke="#d99a00" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M-34 2 q7 -10 14 0 t14 0 t14 0 t14 0" fill="none" stroke="#d99a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(336 118) rotate(15) scale(1)">
+    <path d="M-44 -30 H26 L50 -6 V24 Q50 30 44 30 H-44 Q-50 30 -50 24 V-24 Q-50 -30 -44 -30 Z" fill="#3fe0a8"/>
+    <path d="M26 -30 V-10 Q26 -6 30 -6 H50 Z" fill="#139a6c" stroke="#139a6c" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M-34 2 q7 -10 14 0 t14 0 t14 0 t14 0" fill="none" stroke="#139a6c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(390 194) rotate(36) scale(1)">
+    <path d="M-44 -30 H26 L50 -6 V24 Q50 30 44 30 H-44 Q-50 30 -50 24 V-24 Q-50 -30 -44 -30 Z" fill="#55bfff"/>
+    <path d="M26 -30 V-10 Q26 -6 30 -6 H50 Z" fill="#1f7fd0" stroke="#1f7fd0" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M-34 2 q7 -10 14 0 t14 0 t14 0 t14 0" fill="none" stroke="#1f7fd0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- sombra no chao -->
+  <ellipse cx="256" cy="468" rx="128" ry="13" fill="#000000" fill-opacity="0.35"/>
+
+  <!-- corpo do pote -->
+  <path d="M153 250 A103 23 0 0 0 359 250 C362 292 408 302 408 362 C408 426 378 462 322 462 L190 462 C134 462 104 426 104 362 C104 302 150 292 153 250 Z" fill="url(#corpo)"/>
+  <!-- rotulo com os simbolos dos times -->
+  <path d="M112 338 Q256 358 400 338 L402 396 Q256 416 110 396 Z" fill="#2b1172"/>
+  <rect x="148" y="357" width="28" height="28" rx="4" fill="#ff5470"/>
+  <circle cx="222" cy="372" r="15" fill="#3fb2ff"/>
+  <path d="M290 356 l16 28 h-32 z" fill="#2fd8a0" stroke="#2fd8a0" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M354 354 l5.6 11.4 12.6 1.8 -9.1 8.9 2.1 12.5 -11.2 -5.9 -11.2 5.9 2.1 -12.5 -9.1 -8.9 12.6 -1.8 z" fill="#ffc935"/>
+  <!-- brilhos da ceramica -->
+  <path d="M136 306 Q124 318 120 328" fill="none" stroke="#ffffff" stroke-opacity="0.95" stroke-width="11" stroke-linecap="round"/>
+  <path d="M126 416 Q136 436 158 448" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="9" stroke-linecap="round"/>
+
+  <!-- labio da frente do pote -->
+  <path d="M142 250 A114 30 0 0 0 370 250 L351 248 A95 19 0 0 1 161 248 Z" fill="#ffe7bd"/>
+  </g>
+
+  <!-- PALAVRA: "Papelito" em tracos arredondados, sombra de cada letra na cor de um time -->
+  <g transform="translate(15 410)">
+    <g fill="none" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="translate(0 -6) rotate(-5 80 215)">
+        <path d="M40 287 V141 H84 A42 42 0 0 1 84 225 H40" transform="translate(4 10)" stroke="#ff5c76"/>
+        <path d="M40 287 V141 H84 A42 42 0 0 1 84 225 H40" stroke="#fff3dd"/>
+      </g>
+      <g transform="translate(0 4) rotate(4 202 245)">
+        <path d="M244 203 V287 M244 245 A42 42 0 1 1 244 244.9" transform="translate(4 10)" stroke="#ffc935"/>
+        <path d="M244 203 V287 M244 245 A42 42 0 1 1 244 244.9" stroke="#fff3dd"/>
+      </g>
+      <g transform="translate(0 -4) rotate(-3 320 270)">
+        <path d="M290 203 V351 M290 245 A42 42 0 1 1 290 245.1" transform="translate(4 10)" stroke="#2fd8a0"/>
+        <path d="M290 203 V351 M290 245 A42 42 0 1 1 290 245.1" stroke="#fff3dd"/>
+      </g>
+      <g transform="translate(0 5) rotate(5 460 245)">
+        <path d="M418 245 H502 A42 42 0 1 0 492 272" transform="translate(4 10)" stroke="#3fb2ff"/>
+        <path d="M418 245 H502 A42 42 0 1 0 492 272" stroke="#fff3dd"/>
+      </g>
+      <g transform="translate(0 -5) rotate(-3 552 215)">
+        <path d="M546 135 V262 Q546 287 570 287" transform="translate(4 10)" stroke="#ff5c76"/>
+        <path d="M546 135 V262 Q546 287 570 287" stroke="#fff3dd"/>
+      </g>
+      <g transform="translate(0 3) rotate(3 608 245)">
+        <path d="M608 203 V287" transform="translate(4 10)" stroke="#ffc935"/>
+        <path d="M608 203 V287" stroke="#fff3dd"/>
+        <g transform="translate(614 148) rotate(-16) scale(0.52)" stroke="none">
+          <path transform="translate(10 26)" d="M-44 -30 H26 L50 -6 V24 Q50 30 44 30 H-44 Q-50 30 -50 24 V-24 Q-50 -30 -44 -30 Z" fill="#000000" fill-opacity="0.4"/>
+          <path d="M-44 -30 H26 L50 -6 V24 Q50 30 44 30 H-44 Q-50 30 -50 24 V-24 Q-50 -30 -44 -30 Z" fill="#ffd23f"/>
+          <path d="M26 -30 V-10 Q26 -6 30 -6 H50 Z" fill="#d99a00" stroke="#d99a00" stroke-width="4" stroke-linejoin="round"/>
+        </g>
+      </g>
+      <g transform="translate(0 -4) rotate(-4 670 225)">
+        <path d="M670 160 V262 Q670 287 694 287 M646 205 H700" transform="translate(4 10)" stroke="#2fd8a0"/>
+        <path d="M670 160 V262 Q670 287 694 287 M646 205 H700" stroke="#fff3dd"/>
+      </g>
+      <g transform="translate(0 4) rotate(5 778 245)">
+        <path d="M778 203 A42 42 0 1 1 777.9 203" transform="translate(4 10)" stroke="#3fb2ff"/>
+        <path d="M778 203 A42 42 0 1 1 777.9 203" stroke="#fff3dd"/>
+      </g>
+    </g>
+  </g>
+</svg>

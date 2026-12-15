@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 810" width="1040" height="810">
+  <title>Papelito</title>
+  <!--
+    Papelito - assinatura empilhada (tela inicial no celular, em pe).
+    Em cima: o P de tiras de papel (4 cores de time). Embaixo: "Papelito" desenhado
+    a mao com tracos arredondados (sem fonte), com sombra de papel indigo e o pingo
+    do i em estrela. Feito para fundo escuro (#14121f); fundo transparente.
+  -->
+  <defs>
+    <linearGradient id="gCoral" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF6B6E"/>
+      <stop offset="1" stop-color="#EE4352"/>
+    </linearGradient>
+    <linearGradient id="gAmarelo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD866"/>
+      <stop offset="1" stop-color="#FFBA2E"/>
+    </linearGradient>
+    <linearGradient id="gMenta" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22D1A3"/>
+      <stop offset="1" stop-color="#45EBC2"/>
+    </linearGradient>
+    <linearGradient id="gAzul" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6AA6FF"/>
+      <stop offset="1" stop-color="#3F7CF2"/>
+    </linearGradient>
+  </defs>
+
+  <!-- simbolo: P de tiras de papel -->
+  <g transform="translate(517 262) rotate(-6) translate(-280 -258)">
+    <!-- azul: metade de baixo do bojo -->
+    <path d="M150 256H300A40 40 0 0 0 339.13 207.68L417.38 191.05A120 120 0 0 1 300 336H150Z" fill="#0A0720" opacity="0.35" transform="translate(5 9)"/>
+    <path d="M150 256H300A40 40 0 0 0 339.13 207.68L417.38 191.05A120 120 0 0 1 300 336H150Z" fill="url(#gAzul)"/>
+    <path d="M356.6 259L369.6 281.5L343.6 281.5Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" opacity="0.45"/>
+
+    <!-- menta: metade de cima do bojo -->
+    <path d="M282 96H300A120 120 0 0 1 420 216H340A40 40 0 0 0 300 176H282Z" fill="#0A0720" opacity="0.35" transform="translate(5 9)"/>
+    <path d="M282 96H300A120 120 0 0 1 420 216H340A40 40 0 0 0 300 176H282Z" fill="url(#gMenta)"/>
+    <circle cx="356.6" cy="159.4" r="13" fill="#FFFFFF" opacity="0.45"/>
+
+    <!-- coral: haste, com orelha dobrada embaixo -->
+    <path d="M140 140H220V384L184 420H140Z" fill="#0A0720" opacity="0.35" transform="translate(5 9)"/>
+    <path d="M140 140H220V384L184 420H140Z" fill="url(#gCoral)"/>
+    <rect x="167" y="300" width="26" height="26" rx="4" fill="#FFFFFF" opacity="0.45"/>
+    <path d="M220 384L184 420L184 384Z" fill="#0A0720" opacity="0.25" transform="translate(-3 4)"/>
+    <path d="M220 384L184 420L184 384Z" fill="#FFD2CF"/>
+
+    <!-- amarelo: tira de cima, por cima de tudo, com orelha dobrada -->
+    <path d="M176 96H322L312 176H140V132Z" fill="#0A0720" opacity="0.35" transform="translate(5 9)"/>
+    <path d="M176 96H322L312 176H140V132Z" fill="url(#gAmarelo)"/>
+    <path d="M250 121L254.1 131.3L265.2 132.1L256.7 139.2L259.4 149.9L250 144L240.6 149.9L243.3 139.2L234.8 132.1L245.9 131.3Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" opacity="0.55"/>
+    <path d="M176 96L140 132H176Z" fill="#0A0720" opacity="0.2" transform="translate(4 4)"/>
+    <path d="M176 96L140 132H176Z" fill="#FFF2C8"/>
+
+    <!-- a letra fala: tracos de voz saindo do bojo -->
+    <g fill="none" stroke-linecap="round" stroke-width="16">
+      <path d="M355.4 78.8L366.7 51M410 117L432.3 96.9M442.3 175.2L471.1 166.9" stroke="#0A0720" stroke-opacity="0.35" transform="translate(5 9)"/>
+      <path d="M355.4 78.8L366.7 51M410 117L432.3 96.9M442.3 175.2L471.1 166.9" stroke="#FFF2C8"/>
+    </g>
+  </g>
+
+  <!-- palavra "Papelito" desenhada a mao (tracos), sem fonte; cada letra levemente inclinada -->
+  <g transform="translate(45 700)">
+    <g fill="none" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+      <!-- sombra de papel (camada de baixo) -->
+      <g stroke="#3B2D8F" transform="translate(5 7)">
+        <path d="M17 -17V-171H59A50 50 0 0 1 59 -71H17" transform="rotate(-5 72 -64)"/>
+        <path d="M257 -111V-17M257 -64A47 47 0 1 1 163 -64A47 47 0 1 1 257 -64" transform="translate(0 -4) rotate(3 210 -64)"/>
+        <path d="M309 -111V50M309 -64A47 47 0 1 1 403 -64A47 47 0 1 1 309 -64" transform="translate(0 2) rotate(-2 356 -64)"/>
+        <path d="M457 -64H551A47 47 0 1 0 541 -35.1" transform="translate(0 -5) rotate(4 504 -64)"/>
+        <path d="M603 -171V-45A28 28 0 0 0 631 -17" transform="translate(0 2) rotate(-3 613 -64)"/>
+        <path d="M679 -111V-17" transform="translate(0 -3) rotate(3 679 -64)"/>
+        <path d="M756 -149V-45A28 28 0 0 0 784 -17M726 -111H796" transform="translate(0 3) rotate(-4 760 -64)"/>
+        <path d="M933 -64A47 47 0 1 1 839 -64A47 47 0 1 1 933 -64" transform="translate(0 -4) rotate(4 886 -64)"/>
+        <path d="M682.5 -199.8L686.6 -182.9L703.6 -179.3L688.9 -170.2L690.7 -152.9L677.5 -164.1L661.6 -157L668.2 -173.1L656.5 -186L673.8 -184.7Z" fill="#3B2D8F" stroke-width="7"/>
+      </g>
+      <!-- letras: P a p e l i t o -->
+      <g stroke="#FFF4DC">
+        <path d="M17 -17V-171H59A50 50 0 0 1 59 -71H17" transform="rotate(-5 72 -64)"/>
+        <path d="M257 -111V-17M257 -64A47 47 0 1 1 163 -64A47 47 0 1 1 257 -64" transform="translate(0 -4) rotate(3 210 -64)"/>
+        <path d="M309 -111V50M309 -64A47 47 0 1 1 403 -64A47 47 0 1 1 309 -64" transform="translate(0 2) rotate(-2 356 -64)"/>
+        <path d="M457 -64H551A47 47 0 1 0 541 -35.1" transform="translate(0 -5) rotate(4 504 -64)"/>
+        <path d="M603 -171V-45A28 28 0 0 0 631 -17" transform="translate(0 2) rotate(-3 613 -64)"/>
+        <path d="M679 -111V-17" transform="translate(0 -3) rotate(3 679 -64)"/>
+        <path d="M756 -149V-45A28 28 0 0 0 784 -17M726 -111H796" transform="translate(0 3) rotate(-4 760 -64)"/>
+        <path d="M933 -64A47 47 0 1 1 839 -64A47 47 0 1 1 933 -64" transform="translate(0 -4) rotate(4 886 -64)"/>
+      </g>
+      <!-- pingo do i: estrela amarela (simbolo de time) -->
+      <path d="M682.5 -199.8L686.6 -182.9L703.6 -179.3L688.9 -170.2L690.7 -152.9L677.5 -164.1L661.6 -157L668.2 -173.1L656.5 -186L673.8 -184.7Z" fill="#FFC83D" stroke="#FFC83D" stroke-width="7"/>
+    </g>
+  </g>
+</svg>

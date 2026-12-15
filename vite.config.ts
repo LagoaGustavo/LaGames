@@ -58,6 +58,9 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Além de js, css e html: as fontes e os SVGs dos jogos (o padrão não inclui),
+        // para o jogo funcionar offline com a sua identidade.
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         // /api/* é o servidor (salas online): nunca responder do cache offline.
         navigateFallbackDenylist: [/^\/api\//],
       },

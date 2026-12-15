@@ -10,5 +10,7 @@ export default definirJogo({
     'um-aparelho': 'Passa o celular: quem dá a dica segura o aparelho.',
     'varios-aparelhos': 'Cada um escreve suas palavras no próprio celular.',
   },
-  // Fase 2: carregar: () => import('./jogo'),
+  // Cada um no seu celular chega na Fase 3 (regras online no servidor).
+  emBreve: ['varios-aparelhos'],
+  carregar: () => import('./jogo'),
 });

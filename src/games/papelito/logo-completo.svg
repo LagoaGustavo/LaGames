@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1390 400" width="1390" height="400" role="img" aria-labelledby="pc-titulo">
+  <title id="pc-titulo">Papelito</title>
+  <defs>
+    <linearGradient id="pc-fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF5C8F"/>
+      <stop offset="0.55" stop-color="#E02A7E"/>
+      <stop offset="1" stop-color="#931767"/>
+    </linearGradient>
+    <radialGradient id="pc-brilho" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pc-papel" x1="0" y1="180" x2="0" y2="332" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFBF1"/>
+      <stop offset="1" stop-color="#FBE8C6"/>
+    </linearGradient>
+    <linearGradient id="pc-dobra" x1="392" y1="300" x2="354" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#DDB679"/>
+      <stop offset="1" stop-color="#FFF1D4"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ===== SIMBOLO (mesmo desenho do icone, 512 -> 320) ===== -->
+  <g transform="translate(40 40) scale(0.625)">
+    <rect width="512" height="512" rx="114" fill="url(#pc-fundo)"/>
+    <circle cx="256" cy="262" r="230" fill="url(#pc-brilho)"/>
+
+    <polygon transform="translate(112 112) rotate(-14)" points="0,-40 9.99,-13.75 38.04,-12.36 16.17,5.25 23.51,32.36 0,17 -23.51,32.36 -16.17,5.25 -38.04,-12.36 -9.99,-13.75" fill="#FFF5E1" stroke="#FFF5E1" stroke-width="22" stroke-linejoin="round"/>
+    <polygon transform="translate(112 112) rotate(-14)" points="0,-40 9.99,-13.75 38.04,-12.36 16.17,5.25 23.51,32.36 0,17 -23.51,32.36 -16.17,5.25 -38.04,-12.36 -9.99,-13.75" fill="#38D9A9" stroke="#38D9A9" stroke-width="8" stroke-linejoin="round"/>
+    <circle cx="406" cy="98" r="31" fill="#FFF5E1"/>
+    <circle cx="406" cy="98" r="24" fill="#FFD23F"/>
+    <polygon transform="translate(164 430) rotate(-16)" points="0,-30 25.98,15 -25.98,15" fill="#FFF5E1" stroke="#FFF5E1" stroke-width="23" stroke-linejoin="round"/>
+    <polygon transform="translate(164 430) rotate(-16)" points="0,-30 25.98,15 -25.98,15" fill="#FF5A4E" stroke="#FF5A4E" stroke-width="9" stroke-linejoin="round"/>
+    <rect x="-27" y="-27" width="54" height="54" rx="11" transform="translate(414 404) rotate(18)" fill="#FFF5E1"/>
+    <rect x="-20" y="-20" width="40" height="40" rx="7" transform="translate(414 404) rotate(18)" fill="#3E9BFF"/>
+    <circle cx="468" cy="300" r="7" fill="#FFF5E1" opacity="0.75"/>
+    <circle cx="50" cy="318" r="6" fill="#FFF5E1" opacity="0.6"/>
+    <circle cx="296" cy="72" r="5" fill="#FFF5E1" opacity="0.6"/>
+
+    <g transform="translate(262 258) rotate(-9) scale(1.08) translate(-262 -258)">
+      <g transform="translate(9 17)" fill="#5E0B3E" opacity="0.5">
+        <path d="M102 186 Q262 176 420 186 L422 262 L352 328 Q228 334 104 326 L112 314 L99 302 L110 289 L97 276 L109 262 L98 249 L111 236 L100 223 L110 210 L99 198 Z"/>
+        <path d="M422 262 Q388 248 355 257 Q344 292 352 328 Z"/>
+      </g>
+      <path d="M102 186 Q262 176 420 186 L422 262 L352 328 Q228 334 104 326 L112 314 L99 302 L110 289 L97 276 L109 262 L98 249 L111 236 L100 223 L110 210 L99 198 Z" fill="url(#pc-papel)" stroke="#F4DDB2" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M232 183 L220 250 L244 330" fill="none" stroke="#EFD9AE" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M220 250 L120 262" fill="none" stroke="#F3E1BE" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M136 228 C158 214 176 240 198 228 C220 216 238 240 262 228 C284 216 302 238 326 226" fill="none" stroke="#2F55E8" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M136 276 C156 263 172 287 192 276 C212 265 228 287 250 276" fill="none" stroke="#2F55E8" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M422 262 Q388 248 355 257 Q344 292 352 328 Z" fill="url(#pc-dobra)" stroke="#D9B074" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M421 263 L353 327" fill="none" stroke="#C99A5B" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+    </g>
+  </g>
+
+  <!-- ===== PALAVRA "Papelito" desenhada em tracos (sem fonte) ===== -->
+  <g transform="translate(433 10)">
+    <!-- camada de relevo (sombra magenta) -->
+    <g transform="translate(5 12)" fill="none" stroke="#E0307E" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+      <path transform="rotate(-5 40 180)" d="M0 253 V107 H36 A42 42 0 0 1 36 191 H0"/>
+      <path transform="translate(0 -5) rotate(4 178 211)" d="M220 211 A42 42 0 1 0 136 211 A42 42 0 1 0 220 211 M220 169 V253"/>
+      <path transform="translate(0 3) rotate(-3 318 230)" d="M276 169 V315 M360 211 A42 42 0 1 0 276 211 A42 42 0 1 0 360 211"/>
+      <path transform="translate(0 -6) rotate(5 458 211)" d="M416 211 H500 A42 42 0 1 0 487.7 240.7"/>
+      <path transform="rotate(-4 571 180)" d="M556 104 V222 Q556 253 586 253"/>
+      <g transform="translate(0 -3) rotate(4 640 190)">
+        <path d="M640 169 V253"/>
+        <polygon transform="translate(640 112) rotate(10)" points="0,-26 6.76,-9.30 24.73,-8.03 10.94,3.55 15.28,21.03 0,11.5 -15.28,21.03 -10.94,3.55 -24.73,-8.03 -6.76,-9.30" fill="#E0307E" stroke-width="6"/>
+      </g>
+      <path transform="translate(0 3) rotate(-5 735 190)" d="M722 118 V224 Q722 253 752 253 M692 169 H758"/>
+      <path transform="translate(0 -5) rotate(4 852 211)" d="M894 211 A42 42 0 1 0 810 211 A42 42 0 1 0 894 211"/>
+    </g>
+    <!-- camada da frente (cor de papel) -->
+    <g fill="none" stroke="#FFF5E1" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+      <path transform="rotate(-5 40 180)" d="M0 253 V107 H36 A42 42 0 0 1 36 191 H0"/>
+      <path transform="translate(0 -5) rotate(4 178 211)" d="M220 211 A42 42 0 1 0 136 211 A42 42 0 1 0 220 211 M220 169 V253"/>
+      <path transform="translate(0 3) rotate(-3 318 230)" d="M276 169 V315 M360 211 A42 42 0 1 0 276 211 A42 42 0 1 0 360 211"/>
+      <path transform="translate(0 -6) rotate(5 458 211)" d="M416 211 H500 A42 42 0 1 0 487.7 240.7"/>
+      <path transform="rotate(-4 571 180)" d="M556 104 V222 Q556 253 586 253"/>
+      <g transform="translate(0 -3) rotate(4 640 190)">
+        <path d="M640 169 V253"/>
+        <polygon transform="translate(640 112) rotate(10)" points="0,-26 6.76,-9.30 24.73,-8.03 10.94,3.55 15.28,21.03 0,11.5 -15.28,21.03 -10.94,3.55 -24.73,-8.03 -6.76,-9.30" fill="#38D9A9" stroke="#38D9A9" stroke-width="6"/>
+      </g>
+      <path transform="translate(0 3) rotate(-5 735 190)" d="M722 118 V224 Q722 253 752 253 M692 169 H758"/>
+      <path transform="translate(0 -5) rotate(4 852 211)" d="M894 211 A42 42 0 1 0 810 211 A42 42 0 1 0 894 211"/>
+    </g>
+  </g>
+</svg>

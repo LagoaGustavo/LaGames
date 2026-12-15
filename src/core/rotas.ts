@@ -84,6 +84,11 @@ function aoMudarHash() {
   } else {
     profundidade = salva;
   }
+  conferirBase();
+}
+
+/** Chegou à primeira entrada (no caminho de "sair para o catálogo")? Confere onde está. */
+function conferirBase() {
   if (profundidade === 0 && aoChegarNaBase) {
     const callback = aoChegarNaBase;
     aoChegarNaBase = undefined;
@@ -95,8 +100,15 @@ function aoMudarHash() {
 export function iniciarHistorico() {
   const salva = profundidadeSalva();
   if (salva === undefined) window.history.replaceState({ profundidade: 0 }, '');
-  else profundidade = salva; // recarregou a página no meio da navegação
+  else if (naEntradaDeGuarda()) {
+    // Recarregou (ou a aba foi restaurada) em cima de uma guarda que nenhum jogo pediu
+    // ainda: desce para a entrada de baixo, senão o primeiro "voltar" não faria nada.
+    profundidade = salva - 1;
+    ignorarProximoPopstate = true;
+    window.history.back();
+  } else profundidade = salva; // recarregou a página no meio da navegação
   window.addEventListener('hashchange', aoMudarHash);
+  window.addEventListener('popstate', aoPopstate);
 }
 
 export function irPara(rota: Rota, { substituir = false } = {}) {
@@ -116,8 +128,94 @@ export function voltar() {
   else irPara({ tela: 'catalogo' }, { substituir: true }); // abriu direto por um link
 }
 
+/* ------------------------------------------------------------------------------
+ * Capturar o "voltar" do celular (kit.aoVoltar)
+ *
+ * Um jogo no meio da partida pode pedir que o voltar do celular chame uma função
+ * sua (o Papelito abre a pausa) em vez de sair. O LaGames empilha uma entrada de
+ * "guarda" com o mesmo endereço; o voltar consome a guarda e a função é chamada.
+ * A guarda é recolocada no PRÓXIMO TOQUE: o Chrome pula, no voltar, entradas
+ * empilhadas sem um gesto do usuário. O jogo nunca mexe no histórico.
+ * ---------------------------------------------------------------------------- */
+
+let guarda: { aoVoltar: () => void; base: number; pendente: boolean } | null = null;
+let ignorarProximoPopstate = false;
+
+function naEntradaDeGuarda(): boolean {
+  return (window.history.state as { guarda?: unknown } | null)?.guarda === true;
+}
+
+function empilharGuarda(base: number) {
+  profundidade = base + 1;
+  window.history.pushState({ profundidade, guarda: true }, '');
+}
+
+/** Recoloca a guarda consumida, dentro de um gesto do usuário. */
+function rearmarNoToque() {
+  if (guarda?.pendente) {
+    guarda.pendente = false;
+    empilharGuarda(guarda.base);
+  }
+}
+
+function aoPopstate() {
+  const salva = profundidadeSalva();
+  if (salva !== undefined) profundidade = salva;
+  conferirBase();
+
+  if (ignorarProximoPopstate) {
+    ignorarProximoPopstate = false;
+    // O jogo pediu a guarda de novo enquanto ela estava sendo tirada: volta para o lugar.
+    if (guarda && !guarda.pendente) empilharGuarda(guarda.base);
+    return;
+  }
+  if (!guarda) return;
+  if (guarda.pendente) {
+    // Voltou para a guarda pelo "avançar": ela já está de pé de novo, não rearmar no toque
+    // (empilharia uma segunda guarda e a profundidade deixaria de bater).
+    if (salva === guarda.base + 1 && naEntradaDeGuarda()) guarda.pendente = false;
+    return;
+  }
+  // Voltou da guarda para a entrada logo abaixo dela (mesmo endereço): é o "voltar" do celular.
+  if (salva === guarda.base && !naEntradaDeGuarda()) {
+    guarda.pendente = true;
+    guarda.aoVoltar();
+  }
+}
+
+/**
+ * Faz o "voltar" do celular chamar `aoVoltar` enquanto estiver ligado.
+ * Devolve a função que desliga (e tira a guarda do histórico).
+ */
+export function capturarVoltar(aoVoltar: () => void): () => void {
+  if (guarda) {
+    guarda.aoVoltar = aoVoltar; // já ligado: só troca a função
+  } else if (naEntradaDeGuarda()) {
+    // Já estamos numa guarda (recarregou a página, ou ligou de novo antes de sair dela): adota.
+    guarda = { aoVoltar, base: (profundidadeSalva() ?? 1) - 1, pendente: false };
+  } else {
+    guarda = { aoVoltar, base: profundidade, pendente: false };
+    empilharGuarda(profundidade);
+  }
+  window.addEventListener('click', rearmarNoToque, true);
+  window.addEventListener('pointerup', rearmarNoToque, true);
+  const esta = guarda;
+  return () => {
+    window.removeEventListener('click', rearmarNoToque, true);
+    window.removeEventListener('pointerup', rearmarNoToque, true);
+    if (guarda !== esta) return; // já foi desligada (por exemplo, ao sair para o catálogo)
+    guarda = null;
+    if (esta.pendente) return; // a guarda já tinha sido consumida pelo voltar
+    if (naEntradaDeGuarda() && profundidadeSalva() === esta.base + 1) {
+      ignorarProximoPopstate = true;
+      window.history.back();
+    }
+  };
+}
+
 /** Volta até o catálogo, desfazendo todo o caminho percorrido até aqui. */
 export function sairParaCatalogo() {
+  guarda = null; // a entrada de guarda vai junto no caminho de volta
   const garantirCatalogo = () => {
     if (lerRota(window.location.hash).tela !== 'catalogo') irPara({ tela: 'catalogo' }, { substituir: true });
   };

@@ -11,6 +11,7 @@
  * de ./react.tsx.
  */
 
+import type { SaveDoJogo } from './saves';
 import type { Jogador, MotivoDoFechamento } from './sala/contrato';
 
 /** Como um jogo pode ser jogado (ver docs/PLANO.md, seção 2). */
@@ -33,6 +34,13 @@ export interface Kit {
   modo: Modo;
   /** Fecha o jogo e volta para o catálogo. Numa sala, também sai dela neste aparelho. */
   sair: () => void;
+  /**
+   * Faz o "voltar" do celular chamar `aoVoltar` (ex.: abrir a pausa) em vez de
+   * sair do jogo. Devolve a função que desliga. Use só durante a partida.
+   */
+  aoVoltar: (aoVoltar: () => void) => () => void;
+  /** A partida salva deste jogo. Só existe no modo um aparelho. */
+  save?: SaveDoJogo;
   /** A sala online, já conectada. Só existe no modo vários aparelhos. */
   sala?: Sala;
 }
@@ -92,6 +100,8 @@ export interface Manifesto {
   jogadores: { min: number; max?: number };
   /** Modos suportados, com uma frase de como fica o jogo em cada um. */
   modos: Partial<Record<Modo, string>>;
+  /** Modos anunciados mas ainda não prontos: aparecem como "em breve". */
+  emBreve?: Modo[];
   /**
    * Baixa o código do jogo: sempre `() => import('./jogo')`, onde ./jogo
    * exporta um ModuloDoJogo como `default`. Assim o código do jogo vira um

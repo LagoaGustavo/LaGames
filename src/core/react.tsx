@@ -1,10 +1,16 @@
 import { Component, StrictMode, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { EstadoDaSala, Kit, ModuloDoJogo, Sala } from './jogo';
+import type { EstadoDaPartidaLocal, PartidaLocal } from './partida-local';
 
 /** O estado atual da sala; re-renderiza o componente a cada mudança. */
 export function useSala<Visao>(sala: Sala<Visao>): EstadoDaSala<Visao> {
   return useSyncExternalStore(sala.assinar, () => sala.atual);
+}
+
+/** O estado atual de uma partida local (modo um aparelho); re-renderiza a cada mudança. */
+export function usePartidaLocal<Estado>(partida: PartidaLocal<Estado>): EstadoDaPartidaLocal<Estado> {
+  return useSyncExternalStore(partida.assinar, () => partida.atual);
 }
 
 /**
