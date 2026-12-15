@@ -151,6 +151,7 @@ describe('contrato', () => {
       chave: '12345678',
     });
     expect(lerMensagemDoCelular('{"t":"acao","acao":{"tipo":"vez"}}')).toEqual({ t: 'acao', acao: { tipo: 'vez' } });
+    expect(lerMensagemDoCelular('{"t":"presenca","lixo":1}')).toEqual({ t: 'presenca' });
     expect(lerMensagemDoCelular('não é json')).toBeUndefined();
     expect(lerMensagemDoCelular('{"t":"entrar","protocolo":1,"nome":"Ana","chave":"curta"}')).toBeUndefined();
     expect(lerMensagemDoCelular('{"t":"acao"}')).toBeUndefined();

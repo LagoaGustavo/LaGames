@@ -111,8 +111,15 @@ export class Sala extends DurableObject<Env> {
       return this.transmitir(resultado.registro);
     }
 
-    // pedido.t === 'acao'
     if (!anexo.jogadorId) return this.enviarErro(ws, 'precisa-entrar', 'Entre na sala primeiro.');
+
+    if (pedido.t === 'presenca') {
+      // Sinal de vida que acorda a sala: renova e avisa todos de que esta pessoa está ● de novo.
+      ws.serializeAttachment({ ...anexo, desde: agora } satisfies Anexo);
+      return this.transmitir(registro);
+    }
+
+    // pedido.t === 'acao'
     const regras = regrasDe(registro.jogo);
     if (!regras) return this.enviarErro(ws, 'acao-invalida', 'Jogo indisponível.');
 

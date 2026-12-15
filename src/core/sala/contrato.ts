@@ -130,7 +130,12 @@ export function definirRegras<Estado, Acao, Visao>(regras: RegrasOnline<Estado, 
 
 export type MensagemDoCelular =
   | { t: 'entrar'; protocolo: number; nome: string; chave: string }
-  | { t: 'acao'; acao: unknown };
+  | { t: 'acao'; acao: unknown }
+  /**
+   * "Voltei" (o app voltou para a tela). O ping não acorda a sala, então sem
+   * isso os outros continuariam vendo esta pessoa como ○ até alguém agir.
+   */
+  | { t: 'presenca' };
 
 export interface InfoDaSala {
   codigo: string;
@@ -166,5 +171,6 @@ export function lerMensagemDoCelular(texto: string): MensagemDoCelular | undefin
     return { t: 'entrar', protocolo: m.protocolo, nome: m.nome, chave: m.chave };
   }
   if (m.t === 'acao' && 'acao' in m) return { t: 'acao', acao: m.acao };
+  if (m.t === 'presenca') return { t: 'presenca' };
   return undefined;
 }

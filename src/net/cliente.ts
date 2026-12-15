@@ -58,6 +58,8 @@ export class ClienteDaSala<Visao = unknown> implements Sala<Visao> {
   private timerPong: ReturnType<typeof setTimeout> | undefined;
   /** Quando a conexão atual começou a abrir. */
   private abertaEm = 0;
+  /** Último aviso de presença ("voltei"). */
+  private presencaEm = 0;
 
   constructor(opcoes: OpcoesDoCliente) {
     this.opcoes = opcoes;
@@ -214,6 +216,12 @@ export class ClienteDaSala<Visao = unknown> implements Sala<Visao> {
     const ws = this.socket;
     if (ws?.readyState === WebSocket.OPEN) {
       this.conferir(ws, PRAZO_AO_VOLTAR_MS);
+      // Avisa a sala que voltei: o ping sozinho não acorda a sala, e os outros (e eu
+      // mesmo) continuariam me vendo como ○. Uma vez só, mesmo que vários eventos cheguem juntos.
+      if (this.atual.eu && Date.now() - this.presencaEm > PRAZO_AO_VOLTAR_MS) {
+        this.presencaEm = Date.now();
+        ws.send(JSON.stringify({ t: 'presenca' }));
+      }
     } else if (!ws || Date.now() - this.abertaEm > PRAZO_AO_VOLTAR_MS) {
       // Esperando a próxima tentativa, ou uma conexão presa abrindo: tenta já.
       // (O prazo evita abrir duas vezes quando pageshow e visibilitychange chegam juntos.)

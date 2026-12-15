@@ -96,10 +96,11 @@ function Conectada({
     () => ({
       modo: 'varios-aparelhos',
       sala: cliente,
+      // Sai da sala, mas o "Voltar para a sala" continua no catálogo (com × para
+      // dispensar): quem saiu sem querer volta com um toque, retomando o lugar pelo nome.
       sair: () => {
         cliente.fechar();
         esquecerIdentidade(codigo);
-        esquecerUltimaSala(codigo);
         sairParaCatalogo();
       },
     }),

@@ -24,8 +24,9 @@ Catálogo → [Entrar em sala] → código 4821 → "Seu nome" → sala 4821
 Toda sala tem um endereço próprio: `#/sala/4821`. Abrir esse link leva direto para a sala
 (pedindo o nome, se preciso), o que já deixa pronto o "convidar por link" no futuro.
 
-**Sair:** o botão sair do jogo fecha a conexão, esquece a sala neste aparelho e volta ao
-catálogo. Para os outros, a pessoa aparece como desconectada (○).
+**Sair:** o botão sair do jogo fecha a conexão e volta ao catálogo. Para os outros, a pessoa
+aparece como desconectada (○). O "Voltar para a sala" continua no catálogo (com × para
+dispensar): quem saiu sem querer volta com um toque, retomando o lugar pelo nome.
 
 ## 2. Peças
 
@@ -94,6 +95,9 @@ códigos repetidos, **sem um registro central**:
   "zumbi" (bateria acabou, modo avião: nada avisa o servidor) deixa de contar depois de dois
   pings perdidos. O ● de um zumbi pode durar até a próxima vez que a sala acordar, o que é
   aceitável.
+- **Voltar a ficar ●.** O ping não acorda a sala. Por isso, quem desbloqueia o celular (e
+  a conexão ainda estava viva) manda um `presenca`, que acorda a sala e avisa todos na
+  hora. Sem isso, o ○ ficava preso até alguém agir (achado no teste com celular real).
 
 ### 3.4 Armazenamento
 Um registro por sala no armazenamento do Durable Object (SQLite, API `kv` síncrona):
@@ -123,6 +127,7 @@ continuam válidos.
 |---|---|---|
 | celular → sala | `{ t: 'entrar', protocolo, nome, chave }` | Primeira mensagem de toda conexão. |
 | celular → sala | `{ t: 'acao', acao }` | O jogador fez algo. |
+| celular → sala | `{ t: 'presenca' }` | Voltou para o app com a conexão viva: "estou aqui" (3.3). |
 | celular → sala | `ping` (texto) | A cada 25 s; resposta automática `pong`. |
 | sala → celular | `{ t: 'bem-vindo', jogadorId }` | Entrou. |
 | sala → celular | `{ t: 'estado', versao, sala, visao }` | A cada mudança, para cada um a **sua** visão. |
@@ -149,7 +154,7 @@ No `entrar`, a sala decide, nesta ordem:
 4. Senão → jogador novo (se a sala não estiver cheia).
 
 Para o "Voltar para a sala" da home, o aparelho guarda no **localStorage** só
-`{ codigo, nome }` da última sala (o nome como está na sala). É apagado no botão sair, ou
+`{ codigo, nome }` da última sala (o nome como está na sala). É apagado no × do cartão, ou
 quando a sala não existe mais. **Só o toque nesse botão** reaproveita o nome lembrado: um
 link da sala aberto em outra aba pergunta o nome, em vez de entrar sozinho como outra pessoa.
 
@@ -230,7 +235,7 @@ kit.sala.atual = {
 }
 ```
 
-- `kit.sair()` numa sala também fecha a conexão e esquece a sala neste aparelho.
+- `kit.sair()` numa sala também fecha a conexão (o "Voltar para a sala" continua no catálogo).
 - Quando a sala termina (`fim`), o shell tira o jogo da tela e mostra o motivo; o jogo não
   precisa tratar isso.
 - Enquanto reconecta, o shell mostra a faixa "Reconectando…" por cima do jogo.
@@ -314,6 +319,11 @@ O layout do Mural foi conferido com 30 recados no tamanho de celular.
 **Revisão de código** (4 lentes, cada achado verificado): entraram a sala de 6 horas (3.2),
 o descarte de salas de outra versão (3.2), a proteção contra bugs na visão (3.4), o prazo
 para abrir a conexão (4.3), a lista de recados de app de conversa (6) e ajustes menores.
+
+**Teste com celular real (Android + PC):** recados, recado secreto entre 3, fechar o app e
+voltar, e instalar na tela de início funcionaram. O teste achou duas coisas, já corrigidas:
+o ○ ficava preso depois de desbloquear o celular (agora o `presenca`, 3.3), e o Sair
+apagava o "Voltar para a sala" (agora ele fica).
 
 **Falta testar com celulares reais** (critério de pronto, seção 8): conexão perdida em modo
 avião, voltar do segundo plano, troca de Wi-Fi para 4G e um deploy com uma sala aberta.
