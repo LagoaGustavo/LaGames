@@ -1,10 +1,33 @@
+import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 const COR_DE_FUNDO = '#14121f';
 
+/**
+ * Versão mostrada no rodapé do catálogo: "v0.1.4 · d86d795".
+ *   0.1      → do package.json (muda à mão, por exemplo a cada fase)
+ *   4        → número de commits (cresce sozinho)
+ *   d86d795  → o commit exato; um "+" indica mudanças ainda não commitadas
+ */
+function versao(): string {
+  const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
+  const [maior, menor] = version.split('.');
+  const git = (comando: string) => execSync(`git ${comando}`, { encoding: 'utf8' }).trim();
+  try {
+    const sujo = git('status --porcelain') !== '' ? '+' : '';
+    return `v${maior}.${menor}.${git('rev-list --count HEAD')}${sujo} · ${git('rev-parse --short HEAD')}`;
+  } catch {
+    return `v${version}`; // sem git (ex.: build fora do repositório)
+  }
+}
+
 export default defineConfig({
+  define: {
+    __VERSAO__: JSON.stringify(versao()),
+  },
   server: {
     // Em `npm run dev`, a API (e o WebSocket das salas) vem do Worker local: `npm run dev:worker`.
     proxy: { '/api': { target: 'http://localhost:8787', ws: true } },

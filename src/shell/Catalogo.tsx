@@ -109,6 +109,8 @@ export function Catalogo() {
         </ul>
 
         {jogos.length === 0 && <p className="vazio">Nenhum jogo neste filtro ainda.</p>}
+
+        <footer className="versao">LaGames {__VERSAO__}</footer>
       </main>
     </div>
   );

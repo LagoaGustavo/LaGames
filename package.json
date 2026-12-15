@@ -7,7 +7,7 @@
     "dev": "vite",
     "dev:worker": "vite build && wrangler dev --port 8787",
     "test": "vitest run",
-    "checar": "tsc -p tsconfig.json && tsc -p worker/tsconfig.json",
+    "checar": "tsc -p tsconfig.json && tsc -p worker/tsconfig.json && tsc -p tsconfig.node.json",
     "build": "npm run checar && npm test && vite build",
     "previa": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
@@ -19,6 +19,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vite-pwa/assets-generator": "^2.0.0",
