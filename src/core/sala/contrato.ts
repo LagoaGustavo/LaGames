@@ -12,7 +12,16 @@
  * ou das ações/visões de algum jogo online: celulares com o app antigo são
  * avisados e se atualizam, em vez de conversar errado com o servidor novo.
  */
-export const PROTOCOLO = 1;
+export const PROTOCOLO = 2;
+
+/**
+ * Autor das ações que a própria sala aplica no relógio dela (ex.: o fim de um turno),
+ * sem ninguém tocar em nada. Nunca é o id de um jogador (esses são `j1`, `j2`...).
+ */
+export const AUTOR_DA_SALA = 'sala';
+
+/** A ação que a sala aplica quando chega o `prazo` pedido pelas regras. */
+export const ACAO_DO_PRAZO = { tipo: 'prazo' } as const;
 
 export const LIMITES = {
   jogadores: 16,
@@ -119,6 +128,14 @@ export interface RegrasOnline<Estado = unknown, Acao = unknown, Visao = unknown>
   aplicar(estado: Estado, acao: Acao, ctx: Contexto): Estado;
   /** O que o jogador `para` pode ver do estado (informação escondida fica de fora). */
   visao(estado: Estado, para: string, jogadores: readonly Jogador[]): Visao;
+  /**
+   * Opcional. Quando (relógio do servidor, ms) a sala deve aplicar sozinha a
+   * `ACAO_DO_PRAZO`, com o autor `AUTOR_DA_SALA` — por exemplo, o fim de um turno
+   * mesmo que o celular de quem joga tenha caído. `null`: nada agendado.
+   * As regras recebem a ação por `lerAcao`/`aplicar` como qualquer outra e devem
+   * conferir de novo se o prazo chegou (o alarme pode atrasar, nunca adiantar).
+   */
+  prazo?(estado: Estado): number | null;
 }
 
 /** Só ajuda o editor a checar as regras. Não faz nada em tempo de execução. */
@@ -152,7 +169,8 @@ export type CodigoDeErro =
 
 export type MensagemDaSala =
   | { t: 'bem-vindo'; jogadorId: string }
-  | { t: 'estado'; versao: number; sala: InfoDaSala; visao: unknown }
+  /** `agora`: relógio do servidor no envio, para o celular acertar o dele (cronômetros). */
+  | { t: 'estado'; versao: number; agora: number; sala: InfoDaSala; visao: unknown }
   | { t: 'erro'; codigo: CodigoDeErro; mensagem: string };
 
 /** Lê uma mensagem do celular; `undefined` se não for válida. Usado pelo servidor. */

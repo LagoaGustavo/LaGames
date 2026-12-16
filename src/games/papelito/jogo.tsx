@@ -1,22 +1,28 @@
 /**
- * Papelito — modo um aparelho (docs/fase-2-papelito.md).
+ * Papelito: modo um aparelho (docs/fase-2-papelito.md) e vários celulares
+ * (docs/fase-3-papelito.md).
  *
- * Liga as regras puras (regras.ts) a uma partida local salva a cada ação, e
- * escolhe a tela pela fase do estado. O "voltar" do celular abre a pausa; o app
- * saindo da tela no meio do turno pausa sozinho; todo toque destrava o som.
+ * Um celular: liga as regras puras (regras.ts) a uma partida local salva a cada ação.
+ * Vários celulares: as regras rodam na sala; cada celular recebe a sua visão e as
+ * mesmas telas a mostram, escolhidas pela fase e pelo papel de quem olha.
+ *
+ * Nos dois: escolhe a tela pela fase do estado. O "voltar" do celular abre a pausa; o app
+ * saindo da tela no meio do turno pausa sozinho (na sala, só o de quem dá a dica); todo
+ * toque destrava o som.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Kit } from '../../core/jogo';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { Kit, Sala } from '../../core/jogo';
 import { AUTOR_LOCAL, criarPartidaLocal, type PartidaLocal } from '../../core/partida-local';
-import { comReact, usePartidaLocal } from '../../core/react';
-import { liberarTela, manterTelaAcesa } from './componentes';
-import { resumoDoSave } from './consultas';
-import { Contexto, usePapelito, type ContextoDoPapelito } from './contexto';
+import { comReact, usePartidaLocal, useSala } from '../../core/react';
+import type { Jogador } from '../../core/sala/contrato';
+import { Simbolo, classeDoTime, liberarTela, manterTelaAcesa } from './componentes';
+import { NOMES_DOS_TIMES, resumoDoSave } from './consultas';
+import { Contexto, papelNaSala, usePapelito, type ContextoDoPapelito } from './contexto';
 import { registrarFontes } from './fontes';
 import logo from './logo-completo.svg';
 import { gravarPreferencias, lerPreferencias, movimentoReduzido, type Preferencias } from './preferencias';
-import { lerSave, regrasDoPapelito, type AcaoDoPapelito, type EstadoDoPapelito } from './regras';
-import { definirPreferenciasDeSom, definirVibracao, desligarSom, destravarSom } from './som';
+import { anfitriao, lerSave, ordemAtiva, quemDaADica, regrasDoPapelito, type AcaoDoPapelito, type EstadoDoPapelito, type VisaoDoPapelito } from './regras';
+import { definirPreferenciasDeSom, definirVibracao, desligarSom, destravarSom, tocar, vibrar } from './som';
 import { Pausa, Vitoria } from './telas/Final';
 import { Preparacao } from './telas/Preparacao';
 import { Resumo } from './telas/Resumo';
@@ -29,7 +35,88 @@ function valeSalvar(estado: EstadoDoPapelito): boolean {
   return estado.fase.tipo !== 'preparando' || estado.escreveram.length > 0;
 }
 
+const relogioDoCelular = () => Date.now();
+const NINGUEM: readonly Jogador[] = [];
+
 function Papelito({ kit }: { kit: Kit }) {
+  if (kit.sala) return <PapelitoNaSala kit={kit} sala={kit.sala as Sala<VisaoDoPapelito>} />;
+  return <PapelitoLocal kit={kit} />;
+}
+
+/* ------------------------------------------------------------------ Peças dos dois modos */
+
+/** Preferências deste aparelho (som, vibração, efeitos), aplicadas ao som na hora. */
+function usePreferenciasDoAparelho() {
+  const [preferencias, setPreferencias] = useState<Preferencias>(lerPreferencias);
+
+  useEffect(() => {
+    definirPreferenciasDeSom({ ligado: preferencias.som, tique: preferencias.tique, noSilencioso: preferencias.noSilencioso });
+    definirVibracao(preferencias.vibracao);
+  }, [preferencias]);
+
+  const mudarPreferencias = useCallback(
+    (mudanca: Partial<Preferencias>) =>
+      setPreferencias((atual) => {
+        const novas = { ...atual, ...mudanca };
+        gravarPreferencias(novas);
+        return novas;
+      }),
+    [],
+  );
+  return [preferencias, mudarPreferencias] as const;
+}
+
+/** Fontes; todo toque destrava o som; ao sair do Papelito, solta a tela e fecha o áudio. */
+function useAparelho() {
+  useEffect(() => registrarFontes(), []);
+
+  // Todo toque destrava o som (os navegadores só liberam áudio num gesto).
+  useEffect(() => {
+    const aoTocar = () => destravarSom();
+    window.addEventListener('pointerup', aoTocar, true);
+    window.addEventListener('keydown', aoTocar, true);
+    return () => {
+      window.removeEventListener('pointerup', aoTocar, true);
+      window.removeEventListener('keydown', aoTocar, true);
+    };
+  }, []);
+
+  // Saiu do Papelito: solta a tela e fecha o áudio (a música de outro app volta).
+  useEffect(
+    () => () => {
+      liberarTela();
+      desligarSom();
+    },
+    [],
+  );
+}
+
+/**
+ * O navegador solta a "tela acesa" quando o app sai da tela: pede de novo ao voltar e a
+ * cada toque (até a vitória, que libera a tela de propósito).
+ */
+function useReacenderTela(ligado: boolean, naVitoria: () => boolean) {
+  const vitoria = useRef(naVitoria);
+  useLayoutEffect(() => {
+    vitoria.current = naVitoria;
+  });
+  useEffect(() => {
+    if (!ligado) return;
+    const reacender = () => {
+      if (document.visibilityState === 'visible' && !vitoria.current()) void manterTelaAcesa();
+    };
+    document.addEventListener('visibilitychange', reacender);
+    window.addEventListener('pointerup', reacender, true);
+    return () => {
+      document.removeEventListener('visibilitychange', reacender);
+      window.removeEventListener('pointerup', reacender, true);
+    };
+  }, [ligado]);
+}
+
+/* ------------------------------------------------------------------ Um celular (Fase 2) */
+
+function PapelitoLocal({ kit }: { kit: Kit }) {
   // O save que existe ao abrir (validado: de outra versão ou corrompido, é descartado).
   const [{ salvo, descartouSave }] = useState(() => {
     const lido = kit.save?.ler() ?? null;
@@ -46,7 +133,8 @@ function Papelito({ kit }: { kit: Kit }) {
   const [descartou, setDescartou] = useState(descartouSave);
   const [jogando, setJogando] = useState(false);
   const [pausa, setPausa] = useState(false);
-  const [preferencias, setPreferencias] = useState<Preferencias>(lerPreferencias);
+  const [preferencias, mudarPreferencias] = usePreferenciasDoAparelho();
+  useAparelho();
 
   const criarPartida = useCallback(
     (retomar?: EstadoDoPapelito): PartidaLocal<EstadoDoPapelito> =>
@@ -63,24 +151,6 @@ function Papelito({ kit }: { kit: Kit }) {
 
   const [partida, setPartida] = useState(() => criarPartida(salvo ?? undefined));
   const { estado, aviso } = usePartidaLocal(partida);
-
-  useEffect(() => registrarFontes(), []);
-
-  useEffect(() => {
-    definirPreferenciasDeSom({ ligado: preferencias.som, tique: preferencias.tique, noSilencioso: preferencias.noSilencioso });
-    definirVibracao(preferencias.vibracao);
-  }, [preferencias]);
-
-  // Todo toque destrava o som (os navegadores só liberam áudio num gesto).
-  useEffect(() => {
-    const aoTocar = () => destravarSom();
-    window.addEventListener('pointerup', aoTocar, true);
-    window.addEventListener('keydown', aoTocar, true);
-    return () => {
-      window.removeEventListener('pointerup', aoTocar, true);
-      window.removeEventListener('keydown', aoTocar, true);
-    };
-  }, []);
 
   const enviar = useCallback(
     (acao: AcaoDoPapelito) => {
@@ -124,47 +194,26 @@ function Papelito({ kit }: { kit: Kit }) {
     return () => document.removeEventListener('visibilitychange', aoMudarVisibilidade);
   }, [partida]);
 
-  // O navegador solta a "tela acesa" quando o app sai da tela: pede de novo ao voltar e a
-  // cada toque (até a vitória, que libera a tela de propósito).
-  useEffect(() => {
-    if (!jogando) return;
-    const reacender = () => {
-      if (document.visibilityState === 'visible' && partida.atual.estado.fase.tipo !== 'vitoria') void manterTelaAcesa();
-    };
-    document.addEventListener('visibilitychange', reacender);
-    window.addEventListener('pointerup', reacender, true);
-    return () => {
-      document.removeEventListener('visibilitychange', reacender);
-      window.removeEventListener('pointerup', reacender, true);
-    };
-  }, [jogando, partida]);
-
-  // Saiu do Papelito: solta a tela e fecha o áudio (a música de outro app volta).
-  useEffect(
-    () => () => {
-      liberarTela();
-      desligarSom();
-    },
-    [],
-  );
+  useReacenderTela(jogando, () => partida.atual.estado.fase.tipo === 'vitoria');
 
   const contexto = useMemo<ContextoDoPapelito>(
     () => ({
       estado,
       enviar,
       preferencias,
-      mudarPreferencias: (mudanca) =>
-        setPreferencias((atual) => {
-          const novas = { ...atual, ...mudanca };
-          gravarPreferencias(novas);
-          return novas;
-        }),
+      mudarPreferencias,
       abrirPausa,
       pausado: pausa,
       sair: kit.sair,
       movimentoReduzido: movimentoReduzido(preferencias),
+      online: false,
+      eu: AUTOR_LOCAL,
+      anfitriao: null,
+      papel: 'dica',
+      sala: NINGUEM,
+      agora: relogioDoCelular,
     }),
-    [estado, enviar, preferencias, abrirPausa, pausa, kit.sair],
+    [estado, enviar, preferencias, mudarPreferencias, abrirPausa, pausa, kit.sair],
   );
 
   const comecar = (novo: boolean) => {
@@ -210,6 +259,259 @@ function Papelito({ kit }: { kit: Kit }) {
   );
 }
 
+/* ------------------------------------------------------------------ Vários celulares (Fase 3) */
+
+/**
+ * Ações que qualquer um toca e "o primeiro vale": se dois tocam juntos, o segundo é recusado
+ * pela sala ("Isso não vale agora."). Esse aviso não diz nada a quem tocou e é escondido.
+ */
+// tempoEsgotado também: o prazo da sala costuma encerrar o turno um instante antes dele chegar.
+const PRIMEIRO_TOQUE_VALE = new Set<AcaoDoPapelito['tipo']>(['comecar', 'entendi', 'seguir', 'proximaRodada', 'pausar', 'tempoEsgotado']);
+const RECUSA_POR_FASE = 'Isso não vale agora.';
+/** Depois de um alarme, outro só passado este tempo (voltar para a tela e reconectar chegam juntos). */
+const INTERVALO_ENTRE_ALARMES_MS = 5000;
+
+function PapelitoNaSala({ kit, sala }: { kit: Kit; sala: Sala<VisaoDoPapelito> }) {
+  const { status, eu: euNaSala, jogadores, visao, fim, aviso, ajusteDoRelogio } = useSala(sala);
+  const [preferencias, mudarPreferencias] = usePreferenciasDoAparelho();
+  useAparelho();
+  const [entrou, setEntrou] = useState(false);
+  const [pausa, setPausa] = useState(false);
+  const [alarme, setAlarme] = useState<number | null>(null);
+
+  const eu = euNaSala ?? visao?.eu ?? '';
+  const papel = visao ? papelNaSala(visao, eu) : 'assiste';
+  const dono = anfitriao(jogadores);
+
+  // O mais recente de tudo o que os eventos (visibilidade, voltar, timers) precisam ler na hora.
+  const ultimo = useRef({ visao, eu, papel, status, entrou, pausa });
+  const ajuste = useRef(ajusteDoRelogio);
+  useLayoutEffect(() => {
+    ultimo.current = { visao, eu, papel, status, entrou, pausa };
+    ajuste.current = ajusteDoRelogio;
+  });
+  // Estável: lê o ajuste na hora (as telas não precisam remontar quando ele muda um pouco).
+  const agora = useCallback(() => Date.now() + ajuste.current, []);
+
+  const ultimoEnvio = useRef<{ tipo: AcaoDoPapelito['tipo']; em: number } | null>(null);
+  const enviar = useCallback(
+    (acao: AcaoDoPapelito) => {
+      ultimoEnvio.current = { tipo: acao.tipo, em: Date.now() };
+      sala.enviar(acao);
+      return true; // a recusa chega depois, como aviso da sala
+    },
+    [sala],
+  );
+
+  // ⏸ e ≡: no meio do turno, qualquer participante pausa (para todos, decisão D).
+  const abrirPausa = useCallback(() => {
+    const { visao: v, papel: p } = ultimo.current;
+    if (v?.fase.tipo === 'turno' && p !== 'assiste') enviar({ tipo: 'pausar' });
+    setPausa(true);
+  }, [enviar]);
+
+  // O "voltar" do celular abre o menu; só pausa o turno no celular de quem dá a dica
+  // (um "voltar" sem querer de quem adivinha não para a partida de todos).
+  // Com o menu aberto, sai (a sala continua; o "Voltar para a sala" fica no catálogo).
+  const aoVoltar = useCallback(() => {
+    const { visao: v, papel: p, pausa: aberta } = ultimo.current;
+    if (aberta) return kit.sair();
+    if (v?.fase.tipo === 'turno' && p === 'dica') enviar({ tipo: 'pausar' });
+    setPausa(true);
+  }, [kit, enviar]);
+
+  const naVitoria = visao?.fase.tipo === 'vitoria';
+  useEffect(() => {
+    if (!entrou || naVitoria) return;
+    return kit.aoVoltar(aoVoltar);
+  }, [entrou, naVitoria, kit, aoVoltar]);
+
+  // Só o celular de quem dá a dica pausa sozinho ao sair da tela (seção 4).
+  useEffect(() => {
+    const aoMudarVisibilidade = () => {
+      const { visao: v, eu: quem } = ultimo.current;
+      if (document.visibilityState === 'hidden' && v?.fase.tipo === 'turno' && quemDaADica(v) === quem) enviar({ tipo: 'pausar' });
+    };
+    document.addEventListener('visibilitychange', aoMudarVisibilidade);
+    return () => document.removeEventListener('visibilitychange', aoMudarVisibilidade);
+  }, [enviar]);
+
+  useReacenderTela(entrou, () => ultimo.current.visao?.fase.tipo === 'vitoria');
+
+  /* --- Alarme "É a sua vez!" (seção 6): ao voltar para a tela, ao (re)conectar e ao entrar. */
+  const alarmeEm = useRef(0);
+  const conferirAlarme = useCallback(() => {
+    const { visao: v, eu: quem, entrou: dentro } = ultimo.current;
+    if (!dentro || !v || document.visibilityState !== 'visible') return;
+    if (v.fase.tipo !== 'chamada' || quemDaADica(v) !== quem) return;
+    if (Date.now() - alarmeEm.current < INTERVALO_ENTRE_ALARMES_MS) return;
+    alarmeEm.current = Date.now();
+    // Voltando para a tela, o áudio ainda está suspenso: pede para retomar (o som espera um pouco).
+    destravarSom();
+    tocar('alarme');
+    vibrar('alarme');
+    setAlarme(Date.now());
+  }, []);
+
+  useEffect(() => {
+    const aoVoltarParaTela = () => {
+      if (document.visibilityState === 'visible') conferirAlarme();
+    };
+    document.addEventListener('visibilitychange', aoVoltarParaTela);
+    return () => document.removeEventListener('visibilitychange', aoVoltarParaTela);
+  }, [conferirAlarme]);
+
+  const conectado = status === 'conectado';
+  useEffect(() => {
+    if (conectado) conferirAlarme();
+  }, [conectado, conferirAlarme]);
+
+  const minhaVezNaChamada = visao?.fase.tipo === 'chamada' && quemDaADica(visao) === eu;
+  useEffect(() => {
+    if (!minhaVezNaChamada) setAlarme(null);
+  }, [minhaVezNaChamada]);
+  const fecharAlarme = useCallback(() => setAlarme(null), []);
+
+  const contexto = useMemo<ContextoDoPapelito | null>(
+    () =>
+      visao && {
+        estado: visao,
+        enviar,
+        preferencias,
+        mudarPreferencias,
+        abrirPausa,
+        pausado: pausa,
+        sair: kit.sair,
+        movimentoReduzido: movimentoReduzido(preferencias),
+        online: true,
+        eu,
+        anfitriao: dono,
+        papel,
+        sala: jogadores,
+        agora,
+      },
+    [visao, enviar, preferencias, mudarPreferencias, abrirPausa, pausa, kit.sair, eu, dono, papel, jogadores, agora],
+  );
+
+  // O segundo toque de "o primeiro vale" (dois celulares tocaram Seguir juntos) não vira aviso.
+  // Decidido UMA vez, quando o aviso chega: senão um aviso escondido reapareceria depois,
+  // quando o último envio fosse de outro tipo (ex.: no começo do turno, por cima do ACERTOU).
+  const avisoEscondido = useMemo(() => {
+    const envio = ultimoEnvio.current;
+    return Boolean(aviso && aviso.mensagem === RECUSA_POR_FASE && envio && PRIMEIRO_TOQUE_VALE.has(envio.tipo) && aviso.em >= envio.em && aviso.em - envio.em < 4000);
+  }, [aviso]);
+  const avisoVisivel = aviso && !avisoEscondido ? aviso : null;
+
+  const movimento = movimentoReduzido(preferencias) ? 'reduzido' : 'completo';
+  const meuTime = visao?.jogadores.find((j) => j.id === eu)?.time;
+
+  if (status === 'encerrada' || !contexto) {
+    return (
+      <div className="pp" data-movimento={movimento}>
+        <div className="pp-sala">
+          <img src={logo} alt="Papelito" style={{ width: 'min(70vw, 360px)', height: 'auto' }} />
+          {status === 'encerrada' ? (
+            <>
+              <p className="pp-aviso">{fim?.mensagem ?? 'A sala acabou.'}</p>
+              <button type="button" className="pp-botao pp-botao-principal" onClick={kit.sair}>
+                Sair
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="pp-subtitulo" role="status">
+                Entrando na sala {sala.codigo}…
+              </p>
+              <button type="button" className="pp-link" onClick={kit.sair}>
+                Sair da sala
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (!entrou) {
+    const nome = jogadores.find((j) => j.id === eu)?.nome;
+    return (
+      <div className="pp" data-movimento={movimento} data-meu-time={meuTime}>
+        <div className="pp-sala">
+          <img src={logo} alt="Papelito" className="pp-entrar" style={{ width: 'min(88vw, 460px)', height: 'auto' }} />
+          <p className="pp-subtitulo">
+            Sala {sala.codigo}
+            {nome && ` · você é ${nome}`}
+          </p>
+          <p className="pp-subtitulo">Cada um no seu celular. Deixe o som ligado: ele avisa quando for a sua vez.</p>
+          <div style={{ display: 'grid', gap: 10, width: '100%', maxWidth: 420 }}>
+            <button
+              type="button"
+              className="pp-botao pp-botao-principal"
+              onClick={() => {
+                // O toque destrava o som e a tela acesa (os navegadores só liberam num gesto).
+                destravarSom();
+                void manterTelaAcesa();
+                ultimo.current = { ...ultimo.current, entrou: true };
+                setEntrou(true);
+                conferirAlarme();
+              }}
+            >
+              Entrar no jogo
+            </button>
+            <button type="button" className="pp-link" onClick={kit.sair}>
+              Sair da sala
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <Contexto.Provider value={contexto}>
+      <div className="pp" data-movimento={movimento} data-meu-time={meuTime}>
+        {status === 'conectando' && (
+          <p className="pp-faixa" role="status">
+            Conectando…
+          </p>
+        )}
+        <TelaDaFase />
+        {papel === 'assiste' && (
+          <p className="pp-faixa pp-faixa-baixo" role="status">
+            Você está assistindo esta partida; entra na revanche.
+          </p>
+        )}
+        {avisoVisivel && <AvisoTemporario key={avisoVisivel.em} mensagem={avisoVisivel.mensagem} />}
+        {alarme !== null && minhaVezNaChamada && <AlarmeDaVez key={alarme} fechar={fecharAlarme} />}
+        {pausa && <Pausa fechar={() => setPausa(false)} />}
+      </div>
+    </Contexto.Provider>
+  );
+}
+
+/** "É a sua vez!" bem grande, por cima de tudo, no celular de quem foi chamado. */
+function AlarmeDaVez({ fechar }: { fechar: () => void }) {
+  const { estado, eu } = usePapelito();
+  const time = ordemAtiva(estado)[estado.vez];
+  const nome = estado.jogadores.find((j) => j.id === eu)?.nome ?? '';
+  useEffect(() => {
+    const t = setTimeout(fechar, 4000);
+    return () => clearTimeout(t);
+  }, [fechar]);
+  return (
+    <div className={`pp-alarme pp-tomada ${classeDoTime(time)}`} role="alert" onClick={fechar}>
+      <Simbolo time={time} tamanho="5rem" />
+      <p className="pp-titulo pp-pula" style={{ fontSize: 'clamp(3rem, 15vw, 6rem)' }}>
+        É a sua vez!
+      </p>
+      <p className="pp-subtitulo" style={{ fontSize: '1.3rem' }}>
+        {nome}, você dá a dica pelo {NOMES_DOS_TIMES[time]}.
+      </p>
+      <p className="pp-subtitulo">Toque para continuar</p>
+    </div>
+  );
+}
+
 function TelaDaFase() {
   const { estado } = usePapelito();
   switch (estado.fase.tipo) {
@@ -220,7 +522,8 @@ function TelaDaFase() {
     case 'abertura':
       return <AberturaDaRodada />;
     case 'chamada':
-      return <Chamada key={`${estado.turnos.length}-${estado.fase.retomar ? 'r' : 'n'}`} />;
+      // Por quem é chamado também: na sala, passar a vez troca a pessoa na mesma chamada.
+      return <Chamada key={`${estado.turnos.length}-${estado.fase.retomar ? 'r' : 'n'}-${quemDaADica(estado)}`} />;
     case 'turno':
       return <Turno />;
     case 'resumo':

@@ -4,6 +4,8 @@
  * testadas em motor.test.ts sem precisar de servidor.
  */
 import {
+  ACAO_DO_PRAZO,
+  AUTOR_DA_SALA,
   AcaoInvalida,
   LIMITES,
   PROTOCOLO,
@@ -142,6 +144,60 @@ export function agir(
   }
 }
 
+/* ---------------------------------------------------------------- Relógio da sala */
+
+/**
+ * Quando as regras pedem para a sala agir sozinha (ms, relógio do servidor);
+ * `null` se não pedem nada. Uma regra que quebra ou devolve lixo conta como `null`.
+ */
+export function prazoDe(registro: RegistroDaSala, regras: RegrasOnline): number | null {
+  if (!regras.prazo) return null;
+  try {
+    const prazo = regras.prazo(registro.estado);
+    return typeof prazo === 'number' && Number.isFinite(prazo) ? prazo : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Se o prazo chegou, aplica a `ACAO_DO_PRAZO` em nome da sala, com a mesma
+ * conferência das visões de qualquer ação. `null`: nada a fazer (sem prazo, ou
+ * ainda não chegou). A ação da sala não conta como atividade: um jogo que
+ * reagenda o prazo para sempre não impede a limpeza de uma sala abandonada.
+ */
+export function aplicarPrazo(
+  registro: RegistroDaSala,
+  regras: RegrasOnline,
+  conectados: ReadonlySet<string>,
+  agora: number,
+  aleatorio: () => number,
+): ResultadoDeAgir | null {
+  const prazo = prazoDe(registro, regras);
+  if (prazo === null || agora < prazo) return null;
+  const resultado = agir(registro, regras, AUTOR_DA_SALA, ACAO_DO_PRAZO, conectados, agora, aleatorio);
+  if (!resultado.ok) return resultado;
+  return { ok: true, registro: { ...resultado.registro, ultimaAtividade: registro.ultimaAtividade } };
+}
+
+/**
+ * Quando armar o alarme (a sala tem um só): o menor entre o prazo do jogo e a
+ * próxima conferência de limpeza. Prazo vencido toca já, a não ser que seja o
+ * `prazoTentado` (o alarme acabou de tentar e a regra recusou ou não o mudou):
+ * esse fica de fora, senão o alarme tocaria sem parar.
+ */
+export function proximoAlarme(
+  registro: RegistroDaSala,
+  regras: RegrasOnline,
+  proximaLimpeza: number,
+  agora: number,
+  prazoTentado: number | null = null,
+): number {
+  const prazo = prazoDe(registro, regras);
+  if (prazo === null || (prazo === prazoTentado && prazo <= agora)) return proximaLimpeza;
+  return Math.min(Math.max(prazo, agora), proximaLimpeza);
+}
+
 /* ---------------------------------------------------------------- O que cada um vê */
 
 export function listaDeJogadores(registro: RegistroDaSala, conectados: ReadonlySet<string>): Jogador[] {
@@ -152,11 +208,18 @@ export function infoDaSala(registro: RegistroDaSala, jogadores: Jogador[]): Info
   return { codigo: registro.codigo, jogo: registro.jogo, jogadores };
 }
 
-/** A mensagem de estado para um jogador: só o que ele pode ver. */
-export function estadoPara(registro: RegistroDaSala, regras: RegrasOnline, jogadorId: string, jogadores: Jogador[]): MensagemDaSala {
+/** A mensagem de estado para um jogador: só o que ele pode ver. `agora`: relógio do servidor. */
+export function estadoPara(
+  registro: RegistroDaSala,
+  regras: RegrasOnline,
+  jogadorId: string,
+  jogadores: Jogador[],
+  agora: number,
+): MensagemDaSala {
   return {
     t: 'estado',
     versao: registro.versao,
+    agora,
     sala: infoDaSala(registro, jogadores),
     visao: regras.visao(registro.estado, jogadorId, jogadores),
   };

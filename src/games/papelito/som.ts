@@ -37,7 +37,8 @@ export type NomeDoSom =
   | 'roleta' // tique da roleta passando por uma fatia
   | 'roletaFim' // a roleta parou (estouro)
   | 'rufar' // rufar de tambor (~1,8 s)
-  | 'vitoria'; // explosão + fanfarra de vitória (~2,2 s)
+  | 'vitoria' // explosão + fanfarra de vitória (~2,2 s)
+  | 'alarme'; // "É a sua vez!" (vários celulares): campainha insistente (~1,3 s)
 
 export interface PreferenciasDeSom {
   ligado: boolean;
@@ -275,10 +276,11 @@ const PADROES_DE_VIBRACAO: Record<Parameters<typeof vibrar>[0], number | number[
   tempo: [300, 100, 300, 100, 600],
   vitoria: [80, 60, 80, 60, 200],
   curta: 15,
+  alarme: [250, 120, 250, 120, 250, 120, 500],
 };
 
 /** Vibração (só onde existir navigator.vibrate; no-op no iPhone). Padrões do design (seção 5.2). Respeita definirVibracao. */
-export function vibrar(padrao: 'acerto' | 'pular' | 'critico' | 'tempo' | 'vitoria' | 'curta'): void {
+export function vibrar(padrao: 'acerto' | 'pular' | 'critico' | 'tempo' | 'vitoria' | 'curta' | 'alarme'): void {
   if (!vibracaoLigada || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
   try {
     navigator.vibrate(PADROES_DE_VIBRACAO[padrao]);
@@ -1212,6 +1214,19 @@ function vitoria(mesa: Mesa, t: number): void {
   for (let i = 0; i < 4; i++) estalo(mesa, t + 0.7 + Math.random() * 0.9, 0.12 + Math.random() * 0.08);
 }
 
+/** "É a sua vez!": três rajadas de campainha (dois sinos alternando) e um "pa-PAM" no fim. */
+function alarme(mesa: Mesa, t: number): void {
+  for (let rajada = 0; rajada < 3; rajada++) {
+    const t0 = t + rajada * 0.34;
+    for (let k = 0; k < 4; k++) {
+      const n = k % 2 === 0 ? 19 : 24;
+      tom(mesa, { t: t0 + k * 0.06, dur: 0.07, freq: nota(n), forma: 'square', vol: 0.12, ataque: 0.002, filtro: { tipo: 'lowpass', freq: 4500 } });
+      sino(mesa, t0 + k * 0.06, nota(n), 0.12, 0.1);
+    }
+  }
+  sting(mesa, t + 1.05);
+}
+
 /** Todas as vozes, uma por nome (o Record garante que nenhum som ficou sem implementação). */
 const VOZES: Record<NomeDoSom, Voz> = {
   papel,
@@ -1235,4 +1250,5 @@ const VOZES: Record<NomeDoSom, Voz> = {
   roletaFim,
   rufar,
   vitoria,
+  alarme,
 };

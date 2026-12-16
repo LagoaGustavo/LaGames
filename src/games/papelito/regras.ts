@@ -4,8 +4,22 @@
  *
  * Tudo o que a tela mostra sai deste estado; a palavra nunca vive só na tela.
  * Relógio e sorteios vêm do contexto (ctx.agora, ctx.aleatorio).
+ *
+ * Dois modos (docs/fase-3-papelito.md, seção 3): com o autor `local` (um celular),
+ * quem segura o celular pode tudo e vê tudo. Com outro autor, a partida é online:
+ * cada ação confere quem a fez, e a visão esconde o que cada um não pode ver.
  */
-import { AcaoInvalida, definirRegras, limparNome, mesmoNome, nomeValido } from '../../core/sala/contrato';
+import { AUTOR_LOCAL } from '../../core/partida-local';
+import {
+  AUTOR_DA_SALA,
+  AcaoInvalida,
+  definirRegras,
+  limparNome,
+  mesmoNome,
+  nomeValido,
+  type Contexto,
+  type Jogador,
+} from '../../core/sala/contrato';
 
 /* ------------------------------------------------------------------ Tipos */
 
@@ -46,6 +60,8 @@ export interface Papelito {
   texto: string;
   /** Quem escreveu (mais de um quando pessoas diferentes escreveram a mesma palavra). */
   autores: string[];
+  /** Só na visão: quem olha não pode ver este papelito (texto '' e autores []). */
+  oculto?: true;
 }
 
 export interface Lance {
@@ -72,8 +88,11 @@ export type Fase =
   | { tipo: 'preparando' }
   | { tipo: 'roleta' }
   | { tipo: 'abertura' }
-  /** `retomar`: o turno foi pausado e continua com o tempo que restava. */
-  | { tipo: 'chamada'; retomar?: { restanteMs: number } }
+  /**
+   * `retomar`: o turno foi pausado e continua com o tempo que restava.
+   * `passados`: quem estava ausente e teve a vez passada (seção 6); a rotação os pula só desta vez.
+   */
+  | { tipo: 'chamada'; retomar?: { restanteMs: number }; passados?: string[] }
   /** `pulado`: a última palavra pulada, enquanto ainda dá para voltar para ela. */
   | { tipo: 'turno'; fimEm: number; pulado: string | null }
   | { tipo: 'resumo'; esvaziou: boolean }
@@ -104,6 +123,14 @@ export interface EstadoDoPapelito {
   proximoId: number;
 }
 
+/** O que cada celular recebe (seção 3.4): o estado, com o que a pessoa não pode ver escondido. */
+export interface VisaoDoPapelito extends EstadoDoPapelito {
+  /** Quem está olhando: id da sala ('j1'...), ou 'local' no modo um celular. */
+  eu: string;
+  /** Id do anfitrião (null no modo um celular). */
+  anfitriao: string | null;
+}
+
 export type AcaoDoPapelito =
   | { tipo: 'configurar'; tempo: Tempo; porPessoa: number; modo: 'normal' | 'tematico'; temas: string[] }
   | { tipo: 'escrever'; nome: string; time: Time; palavras: string[]; jogador?: string }
@@ -111,10 +138,16 @@ export type AcaoDoPapelito =
   | { tipo: 'comecar' }
   | { tipo: 'entendi' }
   | { tipo: 'comecarTurno' }
-  | { tipo: 'acertou' }
-  | { tipo: 'pular' }
-  | { tipo: 'voltar' }
+  /** `papelito`: o id da palavra na tela (no voltar, o da pulada). Toque atrasado é recusado. */
+  | { tipo: 'acertou'; papelito?: string }
+  | { tipo: 'pular'; papelito?: string }
+  | { tipo: 'voltar'; papelito?: string }
   | { tipo: 'tempoEsgotado' }
+  /** Só a sala, quando chega o `prazo` do turno (mesmo efeito do tempoEsgotado). */
+  | { tipo: 'prazo' }
+  /** Quem tem a vez está ausente: passa para o próximo do mesmo time (seção 6). */
+  /** `jogador`: quem a tela mostrava como ausente (um toque duplo não passa duas pessoas). */
+  | { tipo: 'passarVez'; jogador: string }
   | { tipo: 'pausar' }
   | { tipo: 'desmarcar'; papelito: string }
   | { tipo: 'seguir' }
@@ -166,9 +199,12 @@ export function timesEmJogo(jogadores: readonly JogadorDoPapelito[]): Time[] {
 /**
  * Rotação justa (regra 5): quem jogou menos vezes; empate: quem está há mais
  * tempo sem jogar (quem nunca jogou vem antes); empate: ordem de entrada.
+ * `passados`: quem teve a vez passada por estar ausente fica de fora desta escolha.
  */
-export function jogadorDaVez(estado: EstadoDoPapelito, time: Time, jaJogou: string[] = []): JogadorDoPapelito {
-  const doTime = estado.jogadores.filter((j) => j.time === time);
+export function jogadorDaVez(estado: EstadoDoPapelito, time: Time, jaJogou: string[] = [], passados: readonly string[] = []): JogadorDoPapelito {
+  const todos = estado.jogadores.filter((j) => j.time === time);
+  const presentes = todos.filter((j) => !passados.includes(j.id));
+  const doTime = presentes.length > 0 ? presentes : todos;
   const vezes = (id: string) => estado.turnos.filter((t) => t.jogador === id).length + jaJogou.filter((x) => x === id).length;
   const ultimaVez = (id: string) => {
     if (jaJogou.includes(id)) return Number.MAX_SAFE_INTEGER;
@@ -176,6 +212,22 @@ export function jogadorDaVez(estado: EstadoDoPapelito, time: Time, jaJogou: stri
     return -1;
   };
   return [...doTime].sort((a, b) => vezes(a.id) - vezes(b.id) || ultimaVez(a.id) - ultimaVez(b.id) || a.papel - b.papel)[0];
+}
+
+/**
+ * Quem dá a dica agora (chamada e turno) ou deu a do turno que acabou (resumo).
+ * `null` nas outras fases.
+ */
+export function quemDaADica(estado: EstadoDoPapelito): string | null {
+  const fase = estado.fase;
+  if (fase.tipo === 'chamada' && !fase.retomar) return jogadorDaVez(estado, ordemAtiva(estado)[estado.vez], [], fase.passados)?.id ?? null;
+  if (fase.tipo === 'chamada' || fase.tipo === 'turno' || fase.tipo === 'resumo') return turnoAtual(estado)?.jogador ?? null;
+  return null;
+}
+
+/** O anfitrião da sala: o primeiro presente (o criador é o primeiro da lista); sem ninguém, o primeiro. */
+export function anfitriao(jogadores: readonly Jogador[]): string | null {
+  return (jogadores.find((j) => j.conectado) ?? jogadores[0])?.id ?? null;
 }
 
 /** Pontos de cada time (acertos, em todas as rodadas). */
@@ -208,6 +260,13 @@ function listaDeTextos(valor: unknown, campo: string): string[] {
   return valor as string[];
 }
 
+/** Id opcional do papelito na tela (acertou, pular, voltar). */
+function idDaTela<T extends 'acertou' | 'pular' | 'voltar'>(tipo: T, papelito: unknown): { tipo: T; papelito?: string } {
+  if (papelito === undefined) return { tipo };
+  if (typeof papelito !== 'string') throw new AcaoInvalida('Papelito inválido.');
+  return { tipo, papelito };
+}
+
 function lerAcao(entrada: unknown): AcaoDoPapelito {
   const a = objeto(entrada);
   switch (a.tipo) {
@@ -218,9 +277,11 @@ function lerAcao(entrada: unknown): AcaoDoPapelito {
       return { tipo: 'configurar', tempo: a.tempo as Tempo, porPessoa: a.porPessoa as number, modo: a.modo, temas: listaDeTextos(a.temas ?? [], 'Temas') };
     }
     case 'escrever': {
-      if (typeof a.nome !== 'string' || !ehTime(a.time)) throw new AcaoInvalida('Jogador inválido.');
+      // Online o nome vem da sala, então pode faltar (no modo um celular, nome vazio é recusado depois).
+      const nome = a.nome ?? '';
+      if (typeof nome !== 'string' || !ehTime(a.time)) throw new AcaoInvalida('Jogador inválido.');
       if (a.jogador !== undefined && typeof a.jogador !== 'string') throw new AcaoInvalida('Jogador inválido.');
-      const acao: AcaoDoPapelito = { tipo: 'escrever', nome: a.nome, time: a.time, palavras: listaDeTextos(a.palavras, 'Papelitos') };
+      const acao: AcaoDoPapelito = { tipo: 'escrever', nome, time: a.time, palavras: listaDeTextos(a.palavras, 'Papelitos') };
       return typeof a.jogador === 'string' ? { ...acao, jogador: a.jogador } : acao;
     }
     case 'desmarcar':
@@ -231,14 +292,19 @@ function lerAcao(entrada: unknown): AcaoDoPapelito {
       if (a.formato !== undefined && ![1, 2, 3, 4].includes(a.formato as number)) throw new AcaoInvalida('Formato inválido.');
       return a.formato === undefined ? { tipo: 'empate', escolha: a.escolha } : { tipo: 'empate', escolha: a.escolha, formato: a.formato as Formato };
     }
+    case 'acertou':
+    case 'pular':
+    case 'voltar':
+      return idDaTela(a.tipo, a.papelito);
+    case 'passarVez':
+      if (typeof a.jogador !== 'string') throw new AcaoInvalida('Jogador inválido.');
+      return { tipo: 'passarVez', jogador: a.jogador };
     case 'fecharPote':
     case 'comecar':
     case 'entendi':
     case 'comecarTurno':
-    case 'acertou':
-    case 'pular':
-    case 'voltar':
     case 'tempoEsgotado':
+    case 'prazo':
     case 'pausar':
     case 'seguir':
     case 'proximaRodada':
@@ -286,7 +352,7 @@ function configurar(estado: EstadoDoPapelito, acao: Extract<AcaoDoPapelito, { ti
   return { ...estado, config: { tempo: acao.tempo, porPessoa: acao.porPessoa, modo: acao.modo, temas: acao.modo === 'tematico' ? temas : [] } };
 }
 
-function escrever(estado: EstadoDoPapelito, acao: Extract<AcaoDoPapelito, { tipo: 'escrever' }>): EstadoDoPapelito {
+function escrever(estado: EstadoDoPapelito, acao: Extract<AcaoDoPapelito, { tipo: 'escrever' }>, ctx: Contexto): EstadoDoPapelito {
   exigirFase(estado, 'preparando');
 
   const palavras = acao.palavras.map((p) => p.trim().replace(/\s+/g, ' '));
@@ -300,7 +366,20 @@ function escrever(estado: EstadoDoPapelito, acao: Extract<AcaoDoPapelito, { tipo
   let jogador: JogadorDoPapelito;
   let proximoId = estado.proximoId;
 
-  if (acao.jogador) {
+  if (ctx.autor !== AUTOR_LOCAL) {
+    // Online: quem escreve é o autor; o nome vem da sala e o time, da ação.
+    // Na revanche, a mesma pessoa escreve de novo com o mesmo id e time.
+    const existente = estado.jogadores.find((j) => j.id === ctx.autor);
+    if (existente) {
+      if (estado.escreveram.includes(existente.id)) throw new AcaoInvalida('Você já escreveu.');
+      jogador = existente;
+    } else {
+      const daSala = ctx.jogadores.find((j) => j.id === ctx.autor);
+      if (!daSala) throw new AcaoInvalida('Jogador não encontrado.');
+      jogador = { id: daSala.id, nome: daSala.nome, time: acao.time, papel: proximoPapel(estado.jogadores) };
+      jogadores = [...jogadores, jogador];
+    }
+  } else if (acao.jogador) {
     // Revanche: um jogador que já existe escreve de novo (mesmo nome, time e papel).
     const existente = estado.jogadores.find((j) => j.id === acao.jogador);
     if (!existente) throw new AcaoInvalida('Jogador não encontrado.');
@@ -378,7 +457,7 @@ function comecarTurno(estado: EstadoDoPapelito, agora: number): EstadoDoPapelito
     return { ...estado, fase: { tipo: 'turno', fimEm: agora + fase.retomar.restanteMs, pulado: null } };
   }
   const time = ordemAtiva(estado)[estado.vez];
-  const turno: Turno = { rodada: estado.rodada, time, jogador: jogadorDaVez(estado, time).id, lances: [] };
+  const turno: Turno = { rodada: estado.rodada, time, jogador: jogadorDaVez(estado, time, [], fase.passados).id, lances: [] };
   return {
     ...estado,
     fase: { tipo: 'turno', fimEm: agora + estado.config.tempo * 1000, pulado: null },
@@ -391,8 +470,14 @@ function comTurno(estado: EstadoDoPapelito, mudar: (turno: Turno) => Turno): Tur
   return [...estado.turnos.slice(0, -1), mudar(estado.turnos.at(-1)!)];
 }
 
-function acertou(estado: EstadoDoPapelito): EstadoDoPapelito {
+/** Toque atrasado: a palavra que a tela mostrava já não é a da vez. */
+function conferirPalavra(enviada: string | undefined, esperada: string | null | undefined) {
+  if (enviada !== undefined && enviada !== esperada) throw new AcaoInvalida('Essa palavra já passou.');
+}
+
+function acertou(estado: EstadoDoPapelito, naTela: string | undefined): EstadoDoPapelito {
   exigirFase(estado, 'turno');
+  conferirPalavra(naTela, estado.pote[0]);
   const [papelito, ...resto] = estado.pote;
   const turnos = comTurno(estado, (t) => ({ ...t, lances: [...t.lances, { papelito, resultado: 'acerto' }] }));
   if (resto.length === 0) return { ...estado, turnos, pote: [], fase: { tipo: 'resumo', esvaziou: true } };
@@ -400,8 +485,9 @@ function acertou(estado: EstadoDoPapelito): EstadoDoPapelito {
   return { ...estado, turnos, pote: resto, fase: { ...fase, pulado: null } };
 }
 
-function pular(estado: EstadoDoPapelito): EstadoDoPapelito {
+function pular(estado: EstadoDoPapelito, naTela: string | undefined): EstadoDoPapelito {
   const fase = exigirFase(estado, 'turno');
+  conferirPalavra(naTela, estado.pote[0]);
   const [papelito, ...resto] = estado.pote;
   return {
     ...estado,
@@ -411,8 +497,9 @@ function pular(estado: EstadoDoPapelito): EstadoDoPapelito {
   };
 }
 
-function voltar(estado: EstadoDoPapelito): EstadoDoPapelito {
+function voltar(estado: EstadoDoPapelito, naTela: string | undefined): EstadoDoPapelito {
   const fase = exigirFase(estado, 'turno');
+  conferirPalavra(naTela, fase.pulado);
   const pulado = fase.pulado;
   if (!pulado || estado.pote.at(-1) !== pulado) throw new AcaoInvalida('Não há pulo para desfazer.');
   // A palavra pulada volta para a tela; a que estava na tela volta para a fila (logo depois).
@@ -433,6 +520,65 @@ function tempoEsgotado(estado: EstadoDoPapelito, agora: number, aleatorio: () =>
   if (agora < fase.fimEm - TOLERANCIA_MS) throw new AcaoInvalida('O tempo ainda não acabou.');
   // A palavra da tela e as restantes voltam ao pote, reembaralhadas.
   return { ...estado, pote: embaralhar(estado.pote, aleatorio), fase: { tipo: 'resumo', esvaziou: false } };
+}
+
+/** A sala encerra o turno sozinha quando chega o prazo (fimEm + tolerância). */
+function prazoDoTurno(estado: EstadoDoPapelito): number | null {
+  return estado.fase.tipo === 'turno' ? estado.fase.fimEm + TOLERANCIA_MS : null;
+}
+
+function prazoChegou(estado: EstadoDoPapelito, agora: number, aleatorio: () => number): EstadoDoPapelito {
+  exigirFase(estado, 'turno');
+  if (agora < prazoDoTurno(estado)!) throw new AcaoInvalida('O tempo ainda não acabou.');
+  return tempoEsgotado(estado, agora, aleatorio);
+}
+
+/** Pelo menos tantos participantes para poder passar a vez (com o mínimo de 4, só esperando). */
+const MINIMO_PARA_PASSAR = 5;
+
+/**
+ * Por que a vez não pode ser passada agora (`null`: pode). As telas usam para mostrar o
+ * "Passar a vez" só quando ele vale; a ação `passarVez` recusa com a mesma mensagem.
+ * Serve também na visão (a chamada não esconde nada que a conta usa).
+ */
+export function motivoParaNaoPassarVez(estado: EstadoDoPapelito, sala: readonly Jogador[]): string | null {
+  if (estado.fase.tipo !== 'chamada') return 'Isso não vale agora.';
+  const atual = quemDaADica(estado)!;
+  const presente = (id: string) => sala.some((j) => j.id === id && j.conectado);
+  if (presente(atual)) return 'Quem tem a vez está na sala.';
+  if (estado.jogadores.length < MINIMO_PARA_PASSAR) return 'Com 4 jogadores, é preciso esperar.';
+  const time = ordemAtiva(estado)[estado.vez];
+  const doTime = estado.jogadores.filter((j) => j.time === time);
+  if (doTime.filter((j) => j.id !== atual && presente(j.id)).length < 2) return 'O time ficaria com menos de 2 pessoas: é preciso esperar.';
+  return null;
+}
+
+/**
+ * Quem tem a vez está ausente (○): a vez vai para o próximo do mesmo time, pela rotação justa.
+ * Quem foi passado não perde nada: continua com menos jogadas e é o primeiro da próxima vez.
+ */
+function passarVez(estado: EstadoDoPapelito, jogador: string, sala: readonly Jogador[], aleatorio: () => number): EstadoDoPapelito {
+  const fase = exigirFase(estado, 'chamada');
+  if (quemDaADica(estado) !== jogador) throw new AcaoInvalida('A vez já mudou.');
+  const motivo = motivoParaNaoPassarVez(estado, sala);
+  if (motivo) throw new AcaoInvalida(motivo);
+  const atual = quemDaADica(estado)!;
+  const time = ordemAtiva(estado)[estado.vez];
+  const doTime = estado.jogadores.filter((j) => j.time === time);
+  let passados = [...(fase.passados ?? []), atual];
+  // Todos do time já foram passados: recomeça a volta, pulando só quem saiu agora.
+  if (doTime.every((j) => passados.includes(j.id))) passados = [atual];
+  if (!fase.retomar) return { ...estado, fase: { ...fase, passados } };
+  // Turno pausado: o próximo continua o mesmo turno, com o tempo que restava. O pote é
+  // reembaralhado: quem saiu viu a ordem dele (e a palavra da tela) e agora vai adivinhar.
+  const semEsteTurno = { ...estado, turnos: estado.turnos.slice(0, -1) };
+  const proximo = jogadorDaVez(semEsteTurno, time, [], passados).id;
+  return {
+    ...estado,
+    pote: embaralhar(estado.pote, aleatorio),
+    turnos: comTurno(estado, (t) => ({ ...t, jogador: proximo })),
+    fase: { ...fase, passados },
+  };
 }
 
 function pausar(estado: EstadoDoPapelito, agora: number, aleatorio: () => number): EstadoDoPapelito {
@@ -522,6 +668,94 @@ function revanche(estado: EstadoDoPapelito): EstadoDoPapelito {
   };
 }
 
+/* ------------------------------------------------------------------ Quem pode (seção 3.1) */
+
+/** Recusa a ação se o autor não pode fazê-la. No modo um celular (`local`), pode tudo. */
+function conferirAutor(estado: EstadoDoPapelito, acao: AcaoDoPapelito, { autor, jogadores }: Contexto) {
+  if (acao.tipo === 'prazo') {
+    if (autor !== AUTOR_DA_SALA) throw new AcaoInvalida('Só a sala encerra o turno pelo prazo.');
+    return;
+  }
+  if (autor === AUTOR_LOCAL) return;
+  switch (acao.tipo) {
+    case 'configurar':
+    case 'fecharPote':
+    case 'revanche':
+      if (autor !== anfitriao(jogadores)) throw new AcaoInvalida('Só o anfitrião da sala pode fazer isso.');
+      return;
+    case 'escrever':
+      if (!jogadores.some((j) => j.id === autor)) throw new AcaoInvalida('Jogador não encontrado.');
+      return;
+  }
+  // Daqui em diante, só quem escreveu antes de fechar o pote; os outros da sala assistem.
+  if (!estado.jogadores.some((j) => j.id === autor)) throw new AcaoInvalida('Você está só assistindo esta partida.');
+  switch (acao.tipo) {
+    case 'comecarTurno':
+    case 'acertou':
+    case 'pular':
+    case 'voltar':
+    case 'tempoEsgotado':
+      if (estado.fase.tipo !== 'chamada' && estado.fase.tipo !== 'turno') throw new AcaoInvalida('Isso não vale agora.');
+      if (autor !== quemDaADica(estado)) throw new AcaoInvalida('Só quem dá a dica pode fazer isso.');
+      return;
+    case 'desmarcar':
+      if (estado.fase.tipo !== 'resumo') throw new AcaoInvalida('Isso não vale agora.');
+      if (autor !== quemDaADica(estado)) throw new AcaoInvalida('Só quem deu a dica pode desmarcar.');
+      return;
+  }
+}
+
+/* ------------------------------------------------------------------ Visão (seções 3.2 e 3.4) */
+
+function esconder(p: Papelito): Papelito {
+  return { id: p.id, texto: '', autores: [], oculto: true };
+}
+
+/** Quais papelitos `para` pode ler, sem contar a palavra da vez de quem dá a dica. */
+function podeLer(estado: EstadoDoPapelito, para: string): (p: Papelito) => boolean {
+  // Preparação: só as próprias palavras.
+  if (estado.fase.tipo === 'preparando') return (p) => p.autores.includes(para);
+  // Depois da rodada 1, todos conhecem todas ("elas vão voltar").
+  if (estado.rodada > 1) return () => true;
+  // Rodada 1: só as acertadas (foram ditas em voz alta). Uma desmarcada continua à mostra
+  // no resumo do turno dela (para refazer) e depois volta a ser segredo do pote.
+  const vistos = new Set<string>();
+  for (const turno of estado.turnos) for (const l of turno.lances) if (l.resultado === 'acerto') vistos.add(l.papelito);
+  if (estado.fase.tipo === 'resumo') for (const l of turnoAtual(estado)?.lances ?? []) if (l.resultado === 'desmarcado') vistos.add(l.papelito);
+  return (p) => vistos.has(p.id);
+}
+
+function visao(estado: EstadoDoPapelito, para: string, sala: readonly Jogador[]): VisaoDoPapelito {
+  if (para === AUTOR_LOCAL) return { ...estado, eu: para, anfitriao: null };
+  const quem = { eu: para, anfitriao: anfitriao(sala) };
+  const fase = estado.fase;
+
+  // Quem dá a dica, durante o turno: a palavra da tela e a pulada (para o Voltar), e a ordem do pote.
+  if (fase.tipo === 'turno' && turnoAtual(estado)?.jogador === para) {
+    const ler = podeLer(estado, para);
+    const daVez = new Set([estado.pote[0], fase.pulado]);
+    return { ...estado, ...quem, papelitos: estado.papelitos.map((p) => (ler(p) || daVez.has(p.id) ? p : esconder(p))) };
+  }
+
+  // Todos os outros (o time, os adversários, quem só assiste, e quem vai dar a dica antes de começar):
+  // o pote vira só uma contagem e somem a pulada e os pulos do turno em andamento.
+  // Mesmo conhecendo os textos, ligar um id à tela entregaria a palavra.
+  const ler = podeLer(estado, para);
+  const emAndamento = fase.tipo === 'turno' || (fase.tipo === 'chamada' && fase.retomar !== undefined);
+  const turnos =
+    emAndamento && estado.turnos.length > 0
+      ? comTurno(estado, (t) => ({ ...t, lances: t.lances.map((l) => (l.resultado === 'pulo' ? { ...l, papelito: '?' } : l)) }))
+      : estado.turnos;
+  return {
+    ...estado,
+    ...quem,
+    fase: fase.tipo === 'turno' ? { ...fase, pulado: null } : fase,
+    papelitos: estado.papelitos.map((p) => (ler(p) ? p : esconder(p))),
+    pote: estado.pote.map((_, i) => `?${i + 1}`),
+    turnos,
+  };
+}
+
 /* ------------------------------------------------------------------ Regras */
 
 export function estadoInicial(): EstadoDoPapelito {
@@ -543,15 +777,17 @@ export function estadoInicial(): EstadoDoPapelito {
   };
 }
 
-export const regrasDoPapelito = definirRegras<EstadoDoPapelito, AcaoDoPapelito, EstadoDoPapelito>({
+export const regrasDoPapelito = definirRegras<EstadoDoPapelito, AcaoDoPapelito, VisaoDoPapelito>({
   inicial: estadoInicial,
   lerAcao,
-  aplicar(estado, acao, { agora, aleatorio }) {
+  aplicar(estado, acao, ctx) {
+    conferirAutor(estado, acao, ctx);
+    const { agora, aleatorio } = ctx;
     switch (acao.tipo) {
       case 'configurar':
         return configurar(estado, acao);
       case 'escrever':
-        return escrever(estado, acao);
+        return escrever(estado, acao, ctx);
       case 'fecharPote':
         return fecharPote(estado, aleatorio);
       case 'comecar':
@@ -562,13 +798,17 @@ export const regrasDoPapelito = definirRegras<EstadoDoPapelito, AcaoDoPapelito, 
       case 'comecarTurno':
         return comecarTurno(estado, agora);
       case 'acertou':
-        return acertou(estado);
+        return acertou(estado, acao.papelito);
       case 'pular':
-        return pular(estado);
+        return pular(estado, acao.papelito);
       case 'voltar':
-        return voltar(estado);
+        return voltar(estado, acao.papelito);
       case 'tempoEsgotado':
         return tempoEsgotado(estado, agora, aleatorio);
+      case 'prazo':
+        return prazoChegou(estado, agora, aleatorio);
+      case 'passarVez':
+        return passarVez(estado, acao.jogador, ctx.jogadores, aleatorio);
       case 'pausar':
         return pausar(estado, agora, aleatorio);
       case 'desmarcar':
@@ -583,12 +823,11 @@ export const regrasDoPapelito = definirRegras<EstadoDoPapelito, AcaoDoPapelito, 
         return revanche(estado);
     }
   },
-  // Fase 2 (um aparelho): quem segura o celular vê tudo o que a tela decidir mostrar.
-  // Na Fase 3, a visão vai esconder a palavra e os papelitos de quem não deve vê-los.
-  visao: (estado) => estado,
+  visao,
+  prazo: prazoDoTurno,
 });
 
-/** Lê um save: só aceita um estado desta versão. */
+/** Lê um save (modo um celular): só aceita um estado desta versão (a da Fase 2 continua valendo). */
 export function lerSave(dados: unknown): EstadoDoPapelito | null {
   if (typeof dados !== 'object' || dados === null) return null;
   const estado = dados as Partial<EstadoDoPapelito>;

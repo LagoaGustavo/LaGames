@@ -3,12 +3,16 @@
  * time, nome, escrever os papelitos, jogar no pote e fechar o pote.
  * O que está sendo escrito vive só aqui (nunca vai para o estado nem para o save
  * antes de ir para o pote).
+ *
+ * Em vários celulares (docs/fase-3-papelito.md, seção 5), cada um no seu: (o anfitrião
+ * configura) → time → escrever → revisar → jogar no pote → esperando os outros. Sem
+ * "passe o celular" e sem pedir o nome (vem da sala). O anfitrião fecha o pote.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { LIMITES, mesmoNome, nomeValido } from '../../../core/sala/contrato';
 import { BotaoSegurar, Simbolo, classeDoTime, estiloDoJogador, tomDoPapel } from '../componentes';
 import { NOMES_DOS_TIMES } from '../consultas';
-import { usePapelito } from '../contexto';
+import { nomeNaSala, souAnfitriao, usePapelito } from '../contexto';
 import {
   MAX_TEMAS,
   MAX_TEXTO,
@@ -46,6 +50,12 @@ interface Rascunho {
 const RASCUNHO_VAZIO: Rascunho = { nome: '', palavras: [] };
 
 export function Preparacao() {
+  const { online } = usePapelito();
+  return online ? <PreparacaoNaSala /> : <PreparacaoLocal />;
+}
+
+/** Um celular: o celular passa de mão em mão. */
+function PreparacaoLocal() {
   const { estado } = usePapelito();
   const [etapa, setEtapa] = useState<Etapa>(() => (estado.escreveram.length > 0 || estado.jogadores.length > 0 ? 'passe' : 'config'));
   const [rascunho, setRascunho] = useState<Rascunho>(RASCUNHO_VAZIO);
@@ -323,11 +333,13 @@ function Passe({ sou, fechar }: { sou: (jogador?: JogadorDoPapelito) => void; fe
 
 /* ------------------------------------------------------------------ [5] Escolher time */
 
-function EscolherTime({ escolher, desistir }: { escolher: (time: Time) => void; desistir: () => void }) {
-  const { estado } = usePapelito();
-  const quantos = (time: Time) => estado.jogadores.filter((j) => j.time === time && estado.escreveram.includes(j.id)).length;
+function EscolherTime({ escolher, desistir, topo }: { escolher: (time: Time) => void; desistir?: () => void; topo?: ReactNode }) {
+  const { estado, online } = usePapelito();
+  const doTime = (time: Time) => estado.jogadores.filter((j) => j.time === time && estado.escreveram.includes(j.id));
+  const quantos = (time: Time) => doTime(time).length;
   return (
     <div className="pp-mao">
+      {topo}
       <h1 className="pp-titulo">Seu time</h1>
       <p className="pp-subtitulo">O time escolhido é definitivo.</p>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, flex: 1 }}>
@@ -338,13 +350,16 @@ function EscolherTime({ escolher, desistir }: { escolher: (time: Time) => void; 
               <Simbolo time={time} tamanho="3rem" />
               <span>{NOMES_DOS_TIMES[time]}</span>
               <small>{n === 0 ? 'ninguém ainda' : n === 1 ? 'tem 1 · precisa de mais 1' : `tem ${n}`}</small>
+              {online && n > 0 && <small style={{ overflowWrap: 'anywhere' }}>{doTime(time).map((j) => j.nome).join(', ')}</small>}
             </button>
           );
         })}
       </div>
-      <button type="button" className="pp-link" onClick={desistir}>
-        Desistir de escrever
-      </button>
+      {desistir && (
+        <button type="button" className="pp-link" onClick={desistir}>
+          Desistir de escrever
+        </button>
+      )}
     </div>
   );
 }
@@ -399,10 +414,26 @@ function Nome({ time, confirmar, desistir }: { time: Time; confirmar: (nome: str
 
 const CATEGORIAS = ['algo da cozinha', 'um bicho', 'alguém famoso', 'um filme', 'uma profissão', 'um esporte', 'um lugar', 'algo da praia', 'um personagem', 'uma comida', 'um objeto da casa', 'uma música', 'um meio de transporte', 'algo da escola'];
 
-function Escrever({ rascunho, concluir, desistir }: { rascunho: Rascunho; concluir: (palavras: string[]) => void; desistir: () => void }) {
-  const { estado } = usePapelito();
+/** A lista com `total` papelitos: corta o que sobra, completa com papelitos em branco. */
+function ajustarQuantidade(palavras: readonly string[], total: number): string[] {
+  return palavras.length >= total ? palavras.slice(0, total) : [...palavras, ...Array<string>(total - palavras.length).fill('')];
+}
+
+function Escrever({
+  rascunho,
+  concluir,
+  desistir,
+  rotuloDesistir = 'Desistir',
+}: {
+  rascunho: Rascunho;
+  concluir: (palavras: string[]) => void;
+  desistir?: () => void;
+  rotuloDesistir?: string;
+}) {
+  const { estado, online } = usePapelito();
   const total = papelitosPorPessoa(estado.config);
-  const [palavras, setPalavras] = useState<string[]>(() => (rascunho.palavras.length === total ? rascunho.palavras : Array(total).fill('')));
+  // Na sala, a quantidade pode ter mudado depois de escrever: guarda o que já foi escrito.
+  const [palavras, setPalavras] = useState<string[]>(() => ajustarQuantidade(rascunho.palavras, total));
   const [indice, setIndice] = useState(0);
   const [dica, setDica] = useState<string | null>(null);
   const campo = useRef<HTMLInputElement>(null);
@@ -417,6 +448,14 @@ function Escrever({ rascunho, concluir, desistir }: { rascunho: Rascunho; conclu
     setDica(null);
   }, [indice]);
 
+  // Na sala, o anfitrião pode mudar a quantidade enquanto os outros já escrevem (até alguém
+  // jogar no pote): a lista acompanha. No modo um celular, nunca muda aqui.
+  useEffect(() => {
+    if (palavras.length === total) return;
+    setPalavras((atuais) => ajustarQuantidade(atuais, total));
+    setIndice((i) => Math.min(i, total - 1));
+  }, [total, palavras.length]);
+
   const proximo = () => {
     if (!limpo || repetida) return;
     tocar('papel');
@@ -427,6 +466,11 @@ function Escrever({ rascunho, concluir, desistir }: { rascunho: Rascunho; conclu
   return (
     <div className="pp-mao">
       <p className="pp-subtitulo">
+        {online && rascunho.time && (
+          <span className={classeDoTime(rascunho.time)} style={{ color: 'var(--time)' }}>
+            <Simbolo time={rascunho.time} />{' '}
+          </span>
+        )}
         {rascunho.nome} · Papelito {indice + 1} de {total}
       </p>
       <form
@@ -470,10 +514,12 @@ function Escrever({ rascunho, concluir, desistir }: { rascunho: Rascunho; conclu
           <button type="button" className="pp-link" onClick={() => setIndice(indice - 1)}>
             ← Anterior
           </button>
-        ) : (
+        ) : desistir ? (
           <button type="button" className="pp-link" onClick={desistir}>
-            Desistir
+            {rotuloDesistir}
           </button>
+        ) : (
+          <span />
         )}
         {!tema && (
           <button type="button" className="pp-link" onClick={() => setDica(CATEGORIAS[Math.floor(Math.random() * CATEGORIAS.length)])}>
@@ -491,7 +537,7 @@ function Escrever({ rascunho, concluir, desistir }: { rascunho: Rascunho; conclu
 /* ------------------------------------------------------------------ [8] Jogar no pote */
 
 function JogarNoPote({ rascunho, editar, pronto }: { rascunho: Rascunho; editar: () => void; pronto: () => void }) {
-  const { estado, enviar } = usePapelito();
+  const { estado, enviar, online } = usePapelito();
   const papel = rascunho.jogador?.papel ?? proximoPapel(estado.jogadores);
   return (
     <div className="pp-mao">
@@ -511,7 +557,10 @@ function JogarNoPote({ rascunho, editar, pronto }: { rascunho: Rascunho; editar:
       <BotaoSegurar
         ms={1200}
         aoConfirmar={() => {
-          const aceito = enviar({ tipo: 'escrever', nome: rascunho.nome, time: rascunho.time!, palavras: rascunho.palavras, ...(rascunho.jogador && { jogador: rascunho.jogador.id }) });
+          // Na sala, o nome vem da sala e quem escreve é quem mandou (sem nome nem jogador).
+          const aceito = online
+            ? enviar({ tipo: 'escrever', nome: '', time: rascunho.time!, palavras: rascunho.palavras })
+            : enviar({ tipo: 'escrever', nome: rascunho.nome, time: rascunho.time!, palavras: rascunho.palavras, ...(rascunho.jogador && { jogador: rascunho.jogador.id }) });
           if (!aceito) return;
           rascunho.palavras.forEach((_, i) => setTimeout(() => tocar('plop'), i * 110));
           vibrar('curta');
@@ -574,6 +623,225 @@ function FecharPote({ voltar }: { voltar: () => void }) {
         >
           SEGURE PARA FECHAR O POTE
         </BotaoSegurar>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ Vários celulares */
+
+type EtapaNaSala = 'config' | 'temas' | 'time' | 'escrevendo' | 'revisar' | 'enviando' | 'fechar';
+
+/** Cada um no seu celular. Quem já jogou no pote espera os outros (e o anfitrião fecha). */
+function PreparacaoNaSala() {
+  const contexto = usePapelito();
+  const { estado, eu } = contexto;
+  const anfitriao = souAnfitriao(contexto);
+  // Na revanche, quem já jogou a partida anterior escreve de novo, no mesmo time.
+  const jaJogava = estado.jogadores.find((j) => j.id === eu);
+  const escrevi = estado.escreveram.includes(eu);
+  const ninguemEscreveu = estado.escreveram.length === 0;
+  const depoisDaConfig: EtapaNaSala = jaJogava ? 'escrevendo' : 'time';
+
+  const [etapa, setEtapa] = useState<EtapaNaSala>(() => (anfitriao && ninguemEscreveu ? 'config' : depoisDaConfig));
+  const [rascunho, setRascunho] = useState<Rascunho>(() => ({ nome: nomeNaSala(contexto, eu), time: jaJogava?.time, jogador: jaJogava, palavras: [] }));
+  const [config, setConfig] = useState<Configuracao>(estado.config);
+
+  if (escrevi) return <EsperandoOsOutros />;
+  // O anfitrião pode só organizar (e assistir): vê quem escreveu e fecha o pote sem escrever.
+  if (anfitriao && etapa === 'fechar') return <EsperandoOsOutros voltar={() => setEtapa(depoisDaConfig)} />;
+
+  // A configuração só muda até alguém jogar no pote, e só pelo anfitrião.
+  let atual = etapa;
+  if ((atual === 'config' || atual === 'temas') && (!anfitriao || !ninguemEscreveu)) atual = depoisDaConfig;
+  // A quantidade mudou depois de escrever: volta a escrever (a lista se ajusta).
+  if (atual === 'revisar' && rascunho.palavras.length !== papelitosPorPessoa(estado.config)) atual = 'escrevendo';
+
+  const topo = (
+    <ResumoDaConfig
+      mudar={anfitriao && ninguemEscreveu ? () => setEtapa('config') : undefined}
+      verPote={anfitriao && !ninguemEscreveu ? () => setEtapa('fechar') : undefined}
+    />
+  );
+
+  switch (atual) {
+    case 'config':
+      return <Configurar config={config} mudar={setConfig} avancar={(c) => setEtapa(c.modo === 'tematico' ? 'temas' : depoisDaConfig)} />;
+    case 'temas':
+      return <Temas config={config} mudar={setConfig} avancar={() => setEtapa(depoisDaConfig)} voltar={() => setEtapa('config')} />;
+    case 'time':
+      return (
+        <EscolherTime
+          topo={topo}
+          escolher={(time) => {
+            setRascunho((r) => ({ ...r, time }));
+            setEtapa('escrevendo');
+          }}
+        />
+      );
+    case 'escrevendo':
+      return (
+        <Escrever
+          rascunho={rascunho}
+          concluir={(palavras) => {
+            setRascunho((r) => ({ ...r, palavras }));
+            setEtapa('revisar');
+          }}
+          // Quem ainda não tem time pode trocar a escolha até jogar no pote.
+          desistir={jaJogava ? undefined : () => setEtapa('time')}
+          rotuloDesistir="Trocar de time"
+        />
+      );
+    case 'revisar':
+      return <JogarNoPote rascunho={rascunho} editar={() => setEtapa('escrevendo')} pronto={() => setEtapa('enviando')} />;
+    case 'enviando':
+      return <Enviando tentarDeNovo={() => setEtapa('revisar')} />;
+  }
+}
+
+/** A configuração escolhida pelo anfitrião (quem não é anfitrião não configura, só vê). */
+function ResumoDaConfig({ mudar, verPote }: { mudar?: () => void; verPote?: () => void }) {
+  const contexto = usePapelito();
+  const { config, escreveram } = contexto.estado;
+  const n = papelitosPorPessoa(config);
+  return (
+    <p className="pp-subtitulo">
+      ⏱ {config.tempo} s por turno · {n} papelitos por pessoa{config.modo === 'tematico' ? ` · temas: ${config.temas.join(', ')}` : ''}
+      {mudar ? (
+        <>
+          {' '}
+          <button type="button" className="pp-link" style={{ padding: 4 }} onClick={mudar}>
+            Mudar
+          </button>
+        </>
+      ) : (
+        !souAnfitriao(contexto) && escreveram.length === 0 && <> · {nomeNaSala(contexto, contexto.anfitriao)} (anfitrião) ainda pode mudar</>
+      )}
+      {verPote && (
+        <>
+          {' '}
+          <button type="button" className="pp-link" style={{ padding: 4 }} onClick={verPote}>
+            Ver quem já escreveu e fechar o pote
+          </button>
+        </>
+      )}
+    </p>
+  );
+}
+
+/** Mandou para o pote e a sala ainda não confirmou (se recusar, o aviso aparece e dá para tentar de novo). */
+function Enviando({ tentarDeNovo }: { tentarDeNovo: () => void }) {
+  const [demorou, setDemorou] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setDemorou(true), 5000);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div className="pp-sala">
+      <div className="pp-pula" style={{ fontSize: '4rem' }} aria-hidden>
+        🫙
+      </div>
+      <p className="pp-subtitulo" role="status">
+        {demorou ? 'Seus papelitos não entraram no pote.' : 'Jogando no pote…'}
+      </p>
+      {demorou && (
+        <button type="button" className="pp-botao pp-botao-principal" onClick={tentarDeNovo}>
+          Tentar de novo
+        </button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Esperando os outros: quem está na sala, com ✓ de quem já escreveu, o time de cada um e
+ * quem está ○. O anfitrião fecha o pote (segurando); os outros esperam por ele.
+ */
+function EsperandoOsOutros({ voltar }: { voltar?: () => void } = {}) {
+  const contexto = usePapelito();
+  const { estado, enviar, sala, eu, anfitriao } = contexto;
+  const fecha = souAnfitriao(contexto);
+  const pendencias = pendenciasParaFechar(estado);
+  const jogadores = estado.jogadores.filter((j) => estado.escreveram.includes(j.id));
+  const faltam = sala.filter((j) => !estado.escreveram.includes(j.id));
+
+  return (
+    <div className="pp-mao">
+      <h1 className="pp-titulo">Esperando os outros</h1>
+      {voltar && (
+        <p className="pp-subtitulo">
+          Você ainda não escreveu: se fechar o pote assim, só assiste a esta partida.{' '}
+          <button type="button" className="pp-link" style={{ padding: 4 }} onClick={voltar}>
+            Escrever meus papelitos
+          </button>
+        </p>
+      )}
+      <p className="pp-subtitulo">
+        {estado.escreveram.length} de {sala.length} já escreveram · {estado.papelitos.length} papelitos no pote
+      </p>
+      <ul className="pp-pessoas">
+        {sala.map((j) => {
+          const time = estado.jogadores.find((x) => x.id === j.id)?.time;
+          const escreveu = estado.escreveram.includes(j.id);
+          return (
+            <li key={j.id} className={classeDoTime(time)} data-ausente={!j.conectado}>
+              <span aria-label={j.conectado ? 'conectado' : 'desconectado'}>{j.conectado ? '●' : '○'}</span>
+              <span>
+                {j.nome}
+                {j.id === eu && ' (você)'}
+                {j.id === anfitriao && ' · anfitrião'}
+              </span>
+              {time && <Simbolo time={time} />}
+              <span>{escreveu ? '✓' : 'escrevendo…'}</span>
+            </li>
+          );
+        })}
+      </ul>
+
+      {fecha ? (
+        <>
+          <div style={{ display: 'grid', gap: 10 }}>
+            {TIMES.filter((t) => jogadores.some((j) => j.time === t)).map((time) => {
+              const doTime = jogadores.filter((j) => j.time === time);
+              return (
+                <div key={time} className={`pp-barra ${classeDoTime(time)}`} style={{ flexWrap: 'wrap', fontSize: '1rem' }}>
+                  <Simbolo time={time} />
+                  <span>{doTime.map((j) => j.nome).join(', ')}</span>
+                  {doTime.length < 2 && <small>falta mais 1</small>}
+                </div>
+              );
+            })}
+          </div>
+          {pendencias.length > 0 ? (
+            <p className="pp-aviso">
+              {pendencias.some((p) => p.startsWith('time:'))
+                ? 'Todo time precisa de pelo menos 2 pessoas: falta alguém escrever.'
+                : 'São precisos pelo menos 2 times.'}
+            </p>
+          ) : (
+            faltam.length > 0 && <p className="pp-subtitulo">Quem não escrever antes de fechar o pote só assiste (entra na revanche).</p>
+          )}
+          <div style={{ flex: 1 }} />
+          {pendencias.length === 0 && (
+            <BotaoSegurar
+              ms={1500}
+              aoConfirmar={() => {
+                enviar({ tipo: 'fecharPote' });
+                tocar('toc');
+                vibrar('curta');
+              }}
+            >
+              SEGURE PARA FECHAR O POTE
+            </BotaoSegurar>
+          )}
+        </>
+      ) : (
+        <>
+          <div style={{ flex: 1 }} />
+          <p className="pp-subtitulo" style={{ textAlign: 'center' }}>
+            Esperando {nomeNaSala(contexto, anfitriao)} (anfitrião) fechar o pote.
+          </p>
+        </>
       )}
     </div>
   );

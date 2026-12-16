@@ -63,6 +63,11 @@ export interface EstadoDaSala<Visao = unknown> {
   fim: { motivo: MotivoDoFechamento; mensagem: string } | null;
   /** Última ação recusada (ou enviada sem conexão), para o jogo mostrar. `em` muda a cada aviso. */
   aviso: { mensagem: string; em: number } | null;
+  /**
+   * Quanto somar ao `Date.now()` deste aparelho para chegar ao relógio do servidor
+   * (ms; 0 até o primeiro estado). Cronômetros: `Date.now() + ajusteDoRelogio`.
+   */
+  ajusteDoRelogio: number;
 }
 
 /** A sala online, entregue ao jogo em `kit.sala` (docs/fase-1-salas.md, seção 5). */

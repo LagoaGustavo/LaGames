@@ -228,7 +228,7 @@ Cada fase termina com algo **usável e publicado**.
 | **0 — Fundação** ✅ (no ar em lagames.lagames.workers.dev) | Shell do PWA no ar na Cloudflare: home, catálogo com filtro e selos de modo, jogos "Em breve", instalável. | O pipeline funciona de ponta a ponta. |
 | **1 — Salas online** ✅ (no ar; testada com celulares reais) | Motor de salas genérico + o **Mural** (app de teste) usando ele. | A parte mais difícil e arriscada funciona antes de qualquer jogo depender dela. |
 | **2 — Papelito em um aparelho** 🟡 (pronta e jogada de ponta a ponta no navegador; falta uma partida num celular real) | Papelito completo passando o celular, com save. | O contrato de jogo e a separação entre regras e tela funcionam. |
-| **3 — Papelito em vários aparelhos** | Papelito cada um no seu, sobre as salas da Fase 1. | As mesmas regras da Fase 2 rodando no servidor; visão por jogador. |
+| **3 — Papelito em vários aparelhos** 🟡 (pronta e jogada com 4 abas; falta o teste com celulares reais — [fase-3-papelito.md](fase-3-papelito.md)) | Papelito cada um no seu, sobre as salas da Fase 1. | As mesmas regras da Fase 2 rodando no servidor; visão por jogador. |
 | **Depois** | Novos jogos, um de cada vez (Sudoku, Truco, ...). A lista cresce sempre. | Adicionar um jogo é barato e não toca no shell. |
 
 ✅ **Foco atual: Papelito.** Os outros jogos aparecem no catálogo como "Em breve" só para

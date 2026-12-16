@@ -1,10 +1,11 @@
 /**
  * Vitória (design, tela 20) e pausa (tela 21).
+ * Em vários celulares: a revanche é do anfitrião; Sair deixa a sala (que continua).
  */
 import { useEffect, useState } from 'react';
 import { CORES_DOS_TIMES, Simbolo, classeDoTime, confete, liberarTela } from '../componentes';
 import { FORMATOS, NOMES_DOS_TIMES, classificacao, premios } from '../consultas';
-import { usePapelito } from '../contexto';
+import { nomeNaSala, souAnfitriao, usePapelito } from '../contexto';
 import { formatoDaRodada, type Fase } from '../regras';
 import { tocar, vibrar } from '../som';
 import { OpcoesDeSom } from './Preparacao';
@@ -12,7 +13,8 @@ import { OpcoesDeSom } from './Preparacao';
 /* ------------------------------------------------------------------ [20] Vitória */
 
 export function Vitoria() {
-  const { estado, enviar, sair, preferencias } = usePapelito();
+  const contexto = usePapelito();
+  const { estado, enviar, sair, preferencias, online, anfitriao } = contexto;
   const campeoes = (estado.fase as Extract<Fase, { tipo: 'vitoria' }>).campeoes;
   const ordem = [...classificacao(estado)].reverse(); // do último para o primeiro
   // Efeitos reduzidos: todos menos o campeão já aparecem; o campeão vem depois do rufar.
@@ -90,11 +92,15 @@ export function Vitoria() {
             ))}
           </div>
           <div style={{ display: 'grid', gap: 8, width: '100%', maxWidth: 420 }}>
-            <button type="button" className="pp-botao pp-botao-principal" onClick={() => enviar({ tipo: 'revanche' })}>
-              Revanche (mesmos times, palavras novas)
-            </button>
+            {souAnfitriao(contexto) ? (
+              <button type="button" className="pp-botao pp-botao-principal" onClick={() => enviar({ tipo: 'revanche' })}>
+                Revanche (mesmos times, palavras novas)
+              </button>
+            ) : (
+              <p className="pp-subtitulo">Revanche? Esperando {nomeNaSala(contexto, anfitriao)} (anfitrião) chamar.</p>
+            )}
             <button type="button" className="pp-botao" onClick={sair}>
-              Sair
+              {online ? 'Sair da sala' : 'Sair'}
             </button>
           </div>
         </>
@@ -105,15 +111,19 @@ export function Vitoria() {
 
 /* ------------------------------------------------------------------ [21] Pausa */
 
-export function Pausa({ fechar, encerrar }: { fechar: () => void; encerrar: () => void }) {
-  const { estado, sair, preferencias, mudarPreferencias } = usePapelito();
+/** `encerrar` só no modo um celular (na sala não existe encerrar a partida de todos). */
+export function Pausa({ fechar, encerrar }: { fechar: () => void; encerrar?: () => void }) {
+  const { estado, sair, preferencias, mudarPreferencias, online } = usePapelito();
   const [opcoes, setOpcoes] = useState(false);
   const emJogo = estado.rodada > 0 && estado.fase.tipo !== 'vitoria';
   const regra = emJogo ? FORMATOS[formatoDaRodada(estado)] : null;
+  // Na sala, o menu só é "pausa" quando o turno está parado (para todos).
+  const turnoParado = estado.fase.tipo === 'chamada' && estado.fase.retomar !== undefined;
 
   return (
-    <div className="pp-sobreposicao" role="dialog" aria-label="Partida pausada">
-      <h1 className="pp-titulo">Pausado</h1>
+    <div className="pp-sobreposicao" role="dialog" aria-label={online && !turnoParado ? 'Menu da partida' : 'Partida pausada'}>
+      <h1 className="pp-titulo">{online && !turnoParado ? 'Menu' : 'Pausado'}</h1>
+      {online && turnoParado && <p className="pp-subtitulo">O turno parou para todos. Quem dá a dica segura para continuar.</p>}
       {regra && (
         <p className="pp-subtitulo">
           {regra.nome} · Pode: {regra.pode} · Proibido: {regra.proibido}
@@ -127,17 +137,19 @@ export function Pausa({ fechar, encerrar }: { fechar: () => void; encerrar: () =
       </button>
       {opcoes && <OpcoesDeSom preferencias={preferencias} mudar={mudarPreferencias} vibraAqui={'vibrate' in navigator} />}
       <button type="button" className="pp-botao" onClick={sair}>
-        Sair (a partida fica salva)
+        {online ? 'Sair (a sala continua)' : 'Sair (a partida fica salva)'}
       </button>
-      <button
-        type="button"
-        className="pp-link"
-        onClick={() => {
-          if (window.confirm('Encerrar partida? O placar será apagado.')) encerrar();
-        }}
-      >
-        Encerrar partida
-      </button>
+      {encerrar && (
+        <button
+          type="button"
+          className="pp-link"
+          onClick={() => {
+            if (window.confirm('Encerrar partida? O placar será apagado.')) encerrar();
+          }}
+        >
+          Encerrar partida
+        </button>
+      )}
     </div>
   );
 }

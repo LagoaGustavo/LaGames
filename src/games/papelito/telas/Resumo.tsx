@@ -2,6 +2,9 @@
  * Depois do turno (design, telas 14, 15 e 16): primeiro o impacto (TEMPO! ou
  * ESVAZIOU!), depois o resumo: "+N", as palavras acertadas no papel de quem as
  * escreveu (com desmarcar), o placar e o VIROU!.
+ *
+ * Em vários celulares é igual para todos (o primeiro Seguir vale); só quem deu a dica
+ * desmarca (decisão B).
  */
 import { useEffect, useState } from 'react';
 import { CORES_DOS_TIMES, Placar, Simbolo, classeDoTime, confete, estiloDoPapelito } from '../componentes';
@@ -39,7 +42,8 @@ export function Resumo() {
 }
 
 function ConteudoDoResumo() {
-  const { estado, enviar } = usePapelito();
+  const { estado, enviar, papel } = usePapelito();
+  const desmarca = papel === 'dica';
   const fase = estado.fase as Extract<Fase, { tipo: 'resumo' }>;
   const turno = turnoAtual(estado)!;
   const quem = jogador(estado, turno.jogador)!;
@@ -81,7 +85,9 @@ function ConteudoDoResumo() {
 
       <div className="pp-lista-papelitos">
         {lances.map((l, i) => {
-          const p = papelito(estado, l.papelito)!;
+          const p = papelito(estado, l.papelito);
+          // Na sala, só aparece o que a visão mostra (as acertadas foram ditas em voz alta).
+          if (!p || p.oculto) return null;
           const desmarcado = l.resultado === 'desmarcado';
           return (
             <span key={l.papelito} className="pp-mini pp-entrar" data-desmarcado={desmarcado} style={{ ...estiloDoPapelito(estado, p), animationDelay: `${i * 100}ms` }}>
@@ -89,27 +95,31 @@ function ConteudoDoResumo() {
                 {p.texto}
                 <small>de {nomesDosAutores(estado, p)}</small>
               </span>
-              <button
-                type="button"
-                aria-label={desmarcado ? `Remarcar ${p.texto}` : `Desmarcar ${p.texto} (acerto por engano)`}
-                onClick={() => enviar({ tipo: 'desmarcar', papelito: l.papelito })}
-              >
-                {desmarcado ? '↺' : '✕'}
-              </button>
+              {desmarca && (
+                <button
+                  type="button"
+                  aria-label={desmarcado ? `Remarcar ${p.texto}` : `Desmarcar ${p.texto} (acerto por engano)`}
+                  onClick={() => enviar({ tipo: 'desmarcar', papelito: l.papelito })}
+                >
+                  {desmarcado ? '↺' : '✕'}
+                </button>
+              )}
             </span>
           );
         })}
       </div>
-      {lances.length > 0 && <p className="pp-subtitulo" style={{ fontSize: '0.85rem' }}>Acertou por engano? Toque no ✕: o ponto sai e a palavra volta ao pote.</p>}
+      {lances.length > 0 && desmarca && <p className="pp-subtitulo" style={{ fontSize: '0.85rem' }}>Acertou por engano? Toque no ✕: o ponto sai e a palavra volta ao pote.</p>}
 
       <Placar estado={estado} />
       {estado.pote.length > 0 && <p className="pp-subtitulo">Restam {estado.pote.length} papelitos nesta rodada</p>}
 
-      <div className="pp-rodape-fixo">
-        <button type="button" className="pp-botao pp-botao-principal" style={{ width: '100%' }} disabled={!pronto} onClick={() => enviar({ tipo: 'seguir' })}>
-          Seguir
-        </button>
-      </div>
+      {papel !== 'assiste' && (
+        <div className="pp-rodape-fixo">
+          <button type="button" className="pp-botao pp-botao-principal" style={{ width: '100%' }} disabled={!pronto} onClick={() => enviar({ tipo: 'seguir' })}>
+            Seguir
+          </button>
+        </div>
+      )}
     </div>
   );
 }

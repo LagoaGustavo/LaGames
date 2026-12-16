@@ -6,6 +6,7 @@
  * - Ao voltar para o app ou para a internet, confere a conexão na hora (3 s).
  * - Fechamentos 4000–4999 são definitivos: não reconecta, mostra o motivo.
  * - Nunca reenvia ações: o estado completo que chega corrige a tela.
+ * - Acerta o relógio pelo `agora` de cada estado e pelo ping/pong (relogio.ts).
  */
 import type { EstadoDaSala, Sala } from '../core/jogo';
 import {
@@ -20,6 +21,7 @@ import {
   type MensagemDaSala,
   type MotivoDoFechamento,
 } from '../core/sala/contrato';
+import { MEDIDAS_VAZIAS, anotarEstado, anotarIdaEVolta, calcularAjuste, type MedidasDoRelogio } from './relogio';
 
 const ESPERAS_DE_RECONEXAO_MS = [500, 1_000, 2_000, 4_000, 8_000];
 /** Uma conexão que não abre nesse prazo (rede trocando, por exemplo) é refeita. */
@@ -43,6 +45,7 @@ export class ClienteDaSala<Visao = unknown> implements Sala<Visao> {
     visao: null,
     fim: null,
     aviso: null,
+    ajusteDoRelogio: 0,
   };
 
   private readonly opcoes: OpcoesDoCliente;
@@ -60,6 +63,16 @@ export class ClienteDaSala<Visao = unknown> implements Sala<Visao> {
   private abertaEm = 0;
   /** Último aviso de presença ("voltei"). */
   private presencaEm = 0;
+  /**
+   * Amostras para acertar o relógio, desta conexão. Cada conexão mede de novo: a rede
+   * pode ter mudado (Wi-Fi → 4G), e um piso da rede rápida somado à ida e volta da rede
+   * lenta adiantaria o relógio. Até o primeiro estado da conexão nova, vale o ajuste anterior.
+   */
+  private relogio: MedidasDoRelogio = MEDIDAS_VAZIAS;
+  /** Relógio de parede menos o monotônico, para notar quando a hora do celular é mudada. */
+  private desvioDoRelogio: number | null = null;
+  /** Quando saiu o ping sem resposta; 0: nenhum; -1: mais de um (a ida e volta não vale). */
+  private pingEnviadoEm = 0;
 
   constructor(opcoes: OpcoesDoCliente) {
     this.opcoes = opcoes;
@@ -129,6 +142,8 @@ export class ClienteDaSala<Visao = unknown> implements Sala<Visao> {
       clearTimeout(this.timerAbertura);
       const { nome, chave } = this.opcoes;
       ws.send(JSON.stringify({ t: 'entrar', protocolo: PROTOCOLO, nome, chave }));
+      this.relogio = MEDIDAS_VAZIAS;
+      this.conferir(ws, PRAZO_DO_PONG_MS); // já mede a ida e volta, para o relógio
       this.timerPing = setInterval(() => this.conferir(ws, PRAZO_DO_PONG_MS), INTERVALO_PING_MS);
     };
     ws.onmessage = (evento) => {
@@ -144,6 +159,14 @@ export class ClienteDaSala<Visao = unknown> implements Sala<Visao> {
   private receber(dados: string): void {
     if (dados === PONG) {
       clearTimeout(this.timerPong);
+      if (this.pingEnviadoEm > 0) {
+        this.conferirSaltoDoRelogio();
+        this.relogio = anotarIdaEVolta(this.relogio, Date.now() - this.pingEnviadoEm);
+        // Sem estado ainda nesta conexão, não há piso: fica o ajuste anterior.
+        const ajusteDoRelogio = this.relogio.pisos.length > 0 ? calcularAjuste(this.relogio) : this.atual.ajusteDoRelogio;
+        if (ajusteDoRelogio !== this.atual.ajusteDoRelogio) this.atualizar({ ajusteDoRelogio });
+      }
+      this.pingEnviadoEm = 0;
       return;
     }
     let mensagem: MensagemDaSala;
@@ -158,7 +181,10 @@ export class ClienteDaSala<Visao = unknown> implements Sala<Visao> {
         this.atualizar({ eu: mensagem.jogadorId });
         break;
       case 'estado':
+        this.conferirSaltoDoRelogio();
+        this.relogio = anotarEstado(this.relogio, mensagem.agora, Date.now());
         this.atualizar({
+          ajusteDoRelogio: calcularAjuste(this.relogio),
           status: 'conectado',
           jogo: mensagem.sala.jogo,
           jogadores: mensagem.sala.jogadores,
@@ -198,6 +224,7 @@ export class ClienteDaSala<Visao = unknown> implements Sala<Visao> {
   private conferir(ws: WebSocket, prazo: number): void {
     if (this.socket !== ws || ws.readyState !== WebSocket.OPEN) return;
     ws.send(PING);
+    this.pingEnviadoEm = this.pingEnviadoEm === 0 ? Date.now() : -1;
     clearTimeout(this.timerPong);
     this.timerPong = setTimeout(() => this.derrubar(ws), prazo);
   }
@@ -230,11 +257,23 @@ export class ClienteDaSala<Visao = unknown> implements Sala<Visao> {
     }
   };
 
+  /**
+   * A hora do celular pulou (alguém acertou o relógio, ou a hora automática corrigiu):
+   * as medidas antigas não valem mais, nos dois sentidos. O relógio monotônico
+   * (performance.now) não pula. Um falso alarme (celular dormindo) só recomeça as medidas.
+   */
+  private conferirSaltoDoRelogio(): void {
+    const desvio = Date.now() - performance.now();
+    if (this.desvioDoRelogio !== null && Math.abs(desvio - this.desvioDoRelogio) > 1000) this.relogio = MEDIDAS_VAZIAS;
+    this.desvioDoRelogio = desvio;
+  }
+
   /** Esquece a conexão atual (os eventos dela passam a ser ignorados). */
   private descartarSocket(): void {
     clearTimeout(this.timerAbertura);
     clearInterval(this.timerPing);
     clearTimeout(this.timerPong);
+    this.pingEnviadoEm = 0;
     this.socket = null;
   }
 

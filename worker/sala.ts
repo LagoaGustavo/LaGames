@@ -1,7 +1,8 @@
 /**
  * Uma sala = um Durable Object (um por código). Esta classe só cuida de
- * conexões, disco e do alarme de limpeza; quem decide é o motor
- * (src/core/sala/motor.ts). Desenho: docs/fase-1-salas.md, seção 3.
+ * conexões, disco e do alarme (limpeza e prazo do jogo); quem decide é o motor
+ * (src/core/sala/motor.ts). Desenho: docs/fase-1-salas.md, seção 3, e
+ * docs/fase-3-papelito.md, seção 2 (relógio da sala).
  */
 import { DurableObject } from 'cloudflare:workers';
 import {
@@ -16,11 +17,28 @@ import {
   type CodigoDeErro,
   type MensagemDaSala,
   type MotivoDoFechamento,
+  type RegrasOnline,
 } from '../src/core/sala/contrato';
-import { agir, criarRegistro, entrar, estadoPara, listaDeJogadores, type RegistroDaSala } from '../src/core/sala/motor';
+import {
+  agir,
+  aplicarPrazo,
+  criarRegistro,
+  entrar,
+  estadoPara,
+  listaDeJogadores,
+  prazoDe,
+  proximoAlarme,
+  type RegistroDaSala,
+} from '../src/core/sala/motor';
 import { regrasDe } from './jogos';
 
 const CHAVE_DO_REGISTRO = 'sala';
+/**
+ * Quando (ms) a próxima conferência de limpeza deve rodar. Guardada à parte porque
+ * o alarme (um só por sala) também toca nos prazos do jogo, e esses toques não
+ * podem mudar o ritmo da limpeza. Faltando, a conferência roda no próximo toque.
+ */
+const CHAVE_DA_LIMPEZA = 'limpeza';
 /** De quanto em quanto tempo o alarme confere se a sala foi abandonada. */
 const INTERVALO_DE_LIMPEZA_MS = 30 * 60_000;
 /**
@@ -51,8 +69,11 @@ export class Sala extends DurableObject<Env> {
     if (this.ler()) return false;
     const regras = regrasDe(jogo);
     if (!regras) throw new Error(`Jogo sem regras online: ${jogo}`);
-    this.gravar(criarRegistro(codigo, jogo, regras, Date.now()));
-    await this.ctx.storage.setAlarm(Date.now() + INTERVALO_DE_LIMPEZA_MS);
+    const agora = Date.now();
+    const registro = criarRegistro(codigo, jogo, regras, agora);
+    this.gravar(registro);
+    this.ctx.storage.kv.put(CHAVE_DA_LIMPEZA, agora + INTERVALO_DE_LIMPEZA_MS);
+    await this.armarAlarme(registro, regras);
     return true;
   }
 
@@ -108,7 +129,10 @@ export class Sala extends DurableObject<Env> {
       }
       this.gravar(resultado.registro);
       this.enviar(ws, { t: 'bem-vindo', jogadorId: resultado.jogadorId });
-      return this.transmitir(resultado.registro);
+      this.transmitir(resultado.registro);
+      const regras = regrasDe(resultado.registro.jogo);
+      if (regras) await this.armarAlarme(resultado.registro, regras);
+      return;
     }
 
     if (!anexo.jogadorId) return this.enviarErro(ws, 'precisa-entrar', 'Entre na sala primeiro.');
@@ -130,6 +154,7 @@ export class Sala extends DurableObject<Env> {
     }
     this.gravar(resultado.registro);
     this.transmitir(resultado.registro);
+    await this.armarAlarme(resultado.registro, regras); // a ação pode ter mudado o prazo
   }
 
   async webSocketClose(ws: WebSocket): Promise<void> {
@@ -140,21 +165,67 @@ export class Sala extends DurableObject<Env> {
     this.aoDesconectar(ws);
   }
 
-  /* ------------------------------------------------------------ Limpeza */
+  /* ------------------------------------------------------------ Alarme: limpeza e prazo */
 
-  /** Alarme sempre armado: apaga a sala quando ninguém está nela nem mexeu nela há horas. */
+  /**
+   * Alarme sempre armado, no menor entre a próxima limpeza e o prazo do jogo.
+   * - Limpeza (a cada 30 min, pelo horário guardado): apaga a sala quando ninguém
+   *   está nela nem mexeu nela há horas. Um toque do prazo não a adianta nem atrasa.
+   * - Prazo: se chegou, a sala aplica a ação do prazo, grava e transmite.
+   */
   async alarm(): Promise<void> {
     const registro = this.ler();
     if (!registro) return;
+    const regras = regrasDe(registro.jogo);
+    if (!regras) return;
     const agora = Date.now();
-    const alguemConectado = this.conectados().size > 0;
-    const atividadeRecente = agora - registro.ultimaAtividade < SALA_ABANDONADA_MS;
-    if (alguemConectado || atividadeRecente) {
-      await this.ctx.storage.setAlarm(agora + INTERVALO_DE_LIMPEZA_MS);
-      return;
+
+    const proximaLimpeza = this.ctx.storage.kv.get<number>(CHAVE_DA_LIMPEZA);
+    if (proximaLimpeza === undefined || agora >= proximaLimpeza) {
+      const alguemConectado = this.conectados().size > 0;
+      const atividadeRecente = agora - registro.ultimaAtividade < SALA_ABANDONADA_MS;
+      if (!alguemConectado && !atividadeRecente) {
+        for (const ws of this.ctx.getWebSockets()) this.fechar(ws, 'inexistente');
+        await this.ctx.storage.deleteAll();
+        return;
+      }
+      this.ctx.storage.kv.put(CHAVE_DA_LIMPEZA, agora + INTERVALO_DE_LIMPEZA_MS);
     }
-    for (const ws of this.ctx.getWebSockets()) this.fechar(ws, 'inexistente');
-    await this.ctx.storage.deleteAll();
+
+    let atual = registro;
+    let prazoTentado: number | null = null;
+    const resultado = aplicarPrazo(registro, regras, this.conectados(), agora, Math.random);
+    if (resultado) {
+      prazoTentado = prazoDe(registro, regras);
+      if (resultado.ok) {
+        atual = resultado.registro;
+        this.gravar(atual);
+        this.transmitir(atual);
+      } else if (resultado.inesperado) {
+        console.error(`Prazo de "${registro.jogo}" falhou:`, resultado.inesperado);
+      } else {
+        console.warn(`Prazo de "${registro.jogo}" recusado: ${resultado.mensagem}`);
+      }
+    }
+    await this.armarAlarme(atual, regras, prazoTentado, true);
+  }
+
+  /**
+   * Arma o alarme no menor entre a próxima limpeza e o prazo do jogo. Chamado
+   * depois de cada gravação que pode mudar o prazo. `prazoTentado`: o prazo que
+   * o alarme acabou de tentar (não é armado de novo se continuar igual).
+   * `dentroDoAlarme`: arma sempre (o alarme que está tocando já foi consumido).
+   */
+  private async armarAlarme(
+    registro: RegistroDaSala,
+    regras: RegrasOnline,
+    prazoTentado: number | null = null,
+    dentroDoAlarme = false,
+  ): Promise<void> {
+    const agora = Date.now();
+    const proximaLimpeza = this.ctx.storage.kv.get<number>(CHAVE_DA_LIMPEZA) ?? agora;
+    const quando = proximoAlarme(registro, regras, proximaLimpeza, agora, prazoTentado);
+    if (dentroDoAlarme || (await this.ctx.storage.getAlarm()) !== quando) await this.ctx.storage.setAlarm(quando);
   }
 
   /* ------------------------------------------------------------ Auxiliares */
@@ -168,6 +239,7 @@ export class Sala extends DurableObject<Env> {
     const registro = this.ctx.storage.kv.get<RegistroDaSala>(CHAVE_DO_REGISTRO);
     if (registro && (registro.protocolo !== PROTOCOLO || !regrasDe(registro.jogo))) {
       this.ctx.storage.kv.delete(CHAVE_DO_REGISTRO);
+      this.ctx.storage.kv.delete(CHAVE_DA_LIMPEZA);
       return undefined;
     }
     return registro;
@@ -203,12 +275,13 @@ export class Sala extends DurableObject<Env> {
     const regras = regrasDe(registro.jogo);
     if (!regras) return;
     const jogadores = listaDeJogadores(registro, this.conectados(ignorar));
+    const agora = Date.now(); // relógio do servidor, para os celulares acertarem o deles
     for (const ws of this.ctx.getWebSockets()) {
       if (ws === ignorar || ws.readyState !== WebSocket.OPEN) continue;
       const { jogadorId } = this.anexo(ws);
       if (!jogadorId) continue;
       try {
-        this.enviar(ws, estadoPara(registro, regras, jogadorId, jogadores));
+        this.enviar(ws, estadoPara(registro, regras, jogadorId, jogadores, agora));
       } catch (erro) {
         // Bug na visão do jogo: os outros jogadores continuam recebendo.
         console.error(`Visão de "${registro.jogo}" falhou para ${jogadorId}:`, erro);

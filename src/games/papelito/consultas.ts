@@ -46,11 +46,15 @@ export function timeDaVez(estado: EstadoDoPapelito): Time {
   return ordemAtiva(estado)[estado.vez];
 }
 
-/** Quem é chamado agora: o jogador do turno pausado, ou o da rotação justa. */
+/**
+ * Quem é chamado agora: o jogador do turno pausado, ou o da rotação justa
+ * (sem quem teve a vez passada por estar ausente).
+ */
 export function quemJogaAgora(estado: EstadoDoPapelito): JogadorDoPapelito {
   if (estado.fase.tipo === 'chamada' && estado.fase.retomar) return jogador(estado, turnoAtual(estado)!.jogador)!;
   if (estado.fase.tipo === 'turno') return jogador(estado, turnoAtual(estado)!.jogador)!;
-  return jogadorDaVez(estado, timeDaVez(estado));
+  const passados = estado.fase.tipo === 'chamada' ? estado.fase.passados : [];
+  return jogadorDaVez(estado, timeDaVez(estado), [], passados);
 }
 
 /** Quem vem depois do turno atual (na mesma rodada). */
