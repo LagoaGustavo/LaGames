@@ -438,10 +438,12 @@ function PapelitoNaSala({ kit, sala }: { kit: Kit; sala: Sala<VisaoDoPapelito> }
       <div className="pp" data-movimento={movimento} data-meu-time={meuTime}>
         <div className="pp-sala">
           <img src={logo} alt="Papelito" className="pp-entrar" style={{ width: 'min(88vw, 460px)', height: 'auto' }} />
-          <p className="pp-subtitulo">
-            Sala {sala.codigo}
-            {nome && ` · você é ${nome}`}
-          </p>
+          {/* O código é o que os outros digitam para entrar: grande e fácil de ler em voz alta. */}
+          <div className="pp-codigo-da-sala">
+            <span className="pp-codigo-rotulo">Sala</span>
+            <span className="pp-codigo-numero">{sala.codigo}</span>
+            {nome && <span className="pp-codigo-voce">você é {nome}</span>}
+          </div>
           <p className="pp-subtitulo">Cada um no seu celular. Deixe o som ligado: ele avisa quando for a sua vez.</p>
           <div style={{ display: 'grid', gap: 10, width: '100%', maxWidth: 420 }}>
             <button

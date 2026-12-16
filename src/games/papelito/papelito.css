@@ -100,6 +100,40 @@ html:has(.pp) body {
   font-size: 1rem;
 }
 
+/* Código da sala na entrada: o número é o que os outros digitam, então vem em destaque. */
+.pp-codigo-da-sala {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 10px 28px 12px;
+  border: 2px dashed var(--superficie);
+  border-radius: 18px;
+}
+
+.pp-codigo-rotulo {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.pp-codigo-numero {
+  color: var(--marca-texto);
+  font-size: clamp(3rem, 16vw, 4.5rem);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.pp-codigo-voce {
+  color: var(--texto-suave);
+  font-size: 1rem;
+}
+
 .pp-tomada .pp-subtitulo {
   color: var(--tinta);
   opacity: 0.8;

@@ -707,20 +707,18 @@ function PreparacaoNaSala() {
 /** A configuração escolhida pelo anfitrião (quem não é anfitrião não configura, só vê). */
 function ResumoDaConfig({ mudar, verPote }: { mudar?: () => void; verPote?: () => void }) {
   const contexto = usePapelito();
-  const { config, escreveram } = contexto.estado;
+  const { config } = contexto.estado;
   const n = papelitosPorPessoa(config);
   return (
     <p className="pp-subtitulo">
       ⏱ {config.tempo} s por turno · {n} papelitos por pessoa{config.modo === 'tematico' ? ` · temas: ${config.temas.join(', ')}` : ''}
-      {mudar ? (
+      {mudar && (
         <>
           {' '}
           <button type="button" className="pp-link" style={{ padding: 4 }} onClick={mudar}>
             Mudar
           </button>
         </>
-      ) : (
-        !souAnfitriao(contexto) && escreveram.length === 0 && <> · {nomeNaSala(contexto, contexto.anfitriao)} (anfitrião) ainda pode mudar</>
       )}
       {verPote && (
         <>
