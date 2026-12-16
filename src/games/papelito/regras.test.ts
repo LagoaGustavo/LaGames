@@ -451,9 +451,33 @@ describe('online: quem pode o quê', () => {
 
     const r = partidaOnline(QUATRO);
     r.forcar({ ...r.estado, fase: { tipo: 'vitoria', campeoes: ['triangulo'] } }).agir('j1', { tipo: 'revanche' });
+    r.agir('j1', { tipo: 'configurar', tempo: 60, porPessoa: 3, modo: 'normal', temas: [] });
     r.agir('j1', { tipo: 'escrever', nome: 'Outro', time: 'estrela', palavras: ['x', 'y', 'z'] });
     expect(r.estado.jogadores.find((j) => j.id === 'j1')).toMatchObject({ nome: 'Ana', time: 'triangulo' });
     expect(r.estado.jogadores).toHaveLength(4);
+  });
+
+  it('ninguém joga no pote antes de o anfitrião configurar (nem na revanche)', () => {
+    const g = sala(4);
+    falha(() => g.agir('j2', { tipo: 'escrever', nome: '', time: 'quadrado', palavras: palavrasDe(2) }), 'configurar a partida');
+    expect(g.ver('j2').configurada).toBe(false);
+    g.agir('j1', { tipo: 'configurar', tempo: 30, porPessoa: 3, modo: 'normal', temas: [] });
+    g.agir('j2', { tipo: 'escrever', nome: '', time: 'quadrado', palavras: palavrasDe(2) });
+    expect(g.ver('j2').configurada).toBe(true);
+
+    const r = partidaOnline(QUATRO);
+    r.forcar({ ...r.estado, fase: { tipo: 'vitoria', campeoes: ['triangulo'] } }).agir('j1', { tipo: 'revanche' });
+    falha(() => r.agir('j2', { tipo: 'escrever', nome: '', time: 'quadrado', palavras: palavrasDe(2) }), 'configurar a partida');
+
+    // Sala ou save de antes (sem o campo): conta como configurada.
+    const antiga = sala(4);
+    antiga.forcar({ ...antiga.estado, configurada: undefined, config: { tempo: 60, porPessoa: 3, modo: 'normal', temas: [] } });
+    antiga.agir('j2', { tipo: 'escrever', nome: '', time: 'quadrado', palavras: palavrasDe(2) });
+    // Modo um celular: não muda nada (a revanche local não pede a configuração de novo).
+    const ctx = { autor: 'local', jogadores: [], agora: 0, aleatorio: Math.random };
+    const fim: EstadoDoPapelito = { ...partidaComecada().estado, fase: { tipo: 'vitoria', campeoes: ['triangulo'] } };
+    const depois = regras.aplicar(regras.aplicar(fim, { tipo: 'revanche' }, ctx), { tipo: 'escrever', nome: 'Zé', time: 'triangulo', palavras: ['a', 'b', 'c'] }, ctx);
+    expect(depois.escreveram).toHaveLength(1);
   });
 
   it('quem não escreveu antes de fechar o pote só assiste', () => {

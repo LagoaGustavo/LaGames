@@ -121,6 +121,12 @@ export interface EstadoDoPapelito {
   turnos: Turno[];
   extra: Extra | null;
   proximoId: number;
+  /**
+   * Online: o anfitrião já confirmou a configuração ("Começar a escrever"). Antes disso,
+   * ninguém joga no pote (senão a configuração travaria sem o anfitrião ter escolhido).
+   * Ausente (salas e saves de antes) conta como configurada. No modo um celular não importa.
+   */
+  configurada?: boolean;
 }
 
 /** O que cada celular recebe (seção 3.4): o estado, com o que a pessoa não pode ver escondido. */
@@ -349,11 +355,12 @@ function configurar(estado: EstadoDoPapelito, acao: Extract<AcaoDoPapelito, { ti
   if (temas.some((t) => t.length > MAX_TEXTO)) throw new AcaoInvalida(`Cada tema pode ter até ${MAX_TEXTO} letras.`);
   if (temas.length > MAX_TEMAS) throw new AcaoInvalida(`No máximo ${MAX_TEMAS} temas.`);
   if (acao.modo === 'tematico' && temas.length === 0) throw new AcaoInvalida('Crie pelo menos 1 tema.');
-  return { ...estado, config: { tempo: acao.tempo, porPessoa: acao.porPessoa, modo: acao.modo, temas: acao.modo === 'tematico' ? temas : [] } };
+  return { ...estado, configurada: true, config: { tempo: acao.tempo, porPessoa: acao.porPessoa, modo: acao.modo, temas: acao.modo === 'tematico' ? temas : [] } };
 }
 
 function escrever(estado: EstadoDoPapelito, acao: Extract<AcaoDoPapelito, { tipo: 'escrever' }>, ctx: Contexto): EstadoDoPapelito {
   exigirFase(estado, 'preparando');
+  if (ctx.autor !== AUTOR_LOCAL && estado.configurada === false) throw new AcaoInvalida('Espere o anfitrião configurar a partida.');
 
   const palavras = acao.palavras.map((p) => p.trim().replace(/\s+/g, ' '));
   const esperado = papelitosPorPessoa(estado.config);
@@ -665,6 +672,8 @@ function revanche(estado: EstadoDoPapelito): EstadoDoPapelito {
     pote: [],
     turnos: [],
     extra: null,
+    // Online, o anfitrião confirma de novo (pode mudar o tempo ou a quantidade).
+    configurada: false,
   };
 }
 
@@ -774,6 +783,7 @@ export function estadoInicial(): EstadoDoPapelito {
     turnos: [],
     extra: null,
     proximoId: 1,
+    configurada: false,
   };
 }
 

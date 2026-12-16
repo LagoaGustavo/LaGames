@@ -648,12 +648,17 @@ function PreparacaoNaSala() {
   const [config, setConfig] = useState<Configuracao>(estado.config);
 
   if (escrevi) return <EsperandoOsOutros />;
+  // Antes de o anfitrião confirmar a configuração, ninguém escreve (a regra recusa).
+  const esperandoConfig = estado.configurada === false;
+  if (!anfitriao && esperandoConfig) return <EsperandoConfiguracao />;
   // O anfitrião pode só organizar (e assistir): vê quem escreveu e fecha o pote sem escrever.
   if (anfitriao && etapa === 'fechar') return <EsperandoOsOutros voltar={() => setEtapa(depoisDaConfig)} />;
 
   // A configuração só muda até alguém jogar no pote, e só pelo anfitrião.
   let atual = etapa;
   if ((atual === 'config' || atual === 'temas') && (!anfitriao || !ninguemEscreveu)) atual = depoisDaConfig;
+  // Virou anfitrião (o anterior saiu) com a partida ainda sem configuração: configura.
+  if (anfitriao && esperandoConfig && atual !== 'config' && atual !== 'temas') atual = 'config';
   // A quantidade mudou depois de escrever: volta a escrever (a lista se ajusta).
   if (atual === 'revisar' && rascunho.palavras.length !== papelitosPorPessoa(estado.config)) atual = 'escrevendo';
 
@@ -753,6 +758,33 @@ function Enviando({ tentarDeNovo }: { tentarDeNovo: () => void }) {
   );
 }
 
+/** Quem não é anfitrião, antes de a partida ser configurada: espera, vendo quem está na sala. */
+function EsperandoConfiguracao() {
+  const contexto = usePapelito();
+  const { sala, eu, anfitriao } = contexto;
+  return (
+    <div className="pp-mao">
+      <h1 className="pp-titulo">Quase lá</h1>
+      <p className="pp-subtitulo">
+        Esperando {nomeNaSala(contexto, anfitriao)} (anfitrião) configurar a partida. Assim que {nomeNaSala(contexto, anfitriao)} tocar em
+        "Começar a escrever", você escolhe seu time e escreve seus papelitos.
+      </p>
+      <ul className="pp-pessoas">
+        {sala.map((j) => (
+          <li key={j.id} data-ausente={!j.conectado}>
+            <span aria-label={j.conectado ? 'conectado' : 'desconectado'}>{j.conectado ? '●' : '○'}</span>
+            <span>
+              {j.nome}
+              {j.id === eu && ' (você)'}
+              {j.id === anfitriao && ' · anfitrião'}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /**
  * Esperando os outros: quem está na sala, com ✓ de quem já escreveu, o time de cada um e
  * quem está ○. O anfitrião fecha o pote (segurando); os outros esperam por ele.
@@ -769,12 +801,12 @@ function EsperandoOsOutros({ voltar }: { voltar?: () => void } = {}) {
     <div className="pp-mao">
       <h1 className="pp-titulo">Esperando os outros</h1>
       {voltar && (
-        <p className="pp-subtitulo">
-          Você ainda não escreveu: se fechar o pote assim, só assiste a esta partida.{' '}
-          <button type="button" className="pp-link" style={{ padding: 4 }} onClick={voltar}>
+        <div style={{ display: 'grid', gap: 10 }}>
+          <p className="pp-subtitulo">Você ainda não escreveu: se fechar o pote assim, só assiste a esta partida.</p>
+          <button type="button" className="pp-botao pp-botao-principal" onClick={voltar}>
             Escrever meus papelitos
           </button>
-        </p>
+        </div>
       )}
       <p className="pp-subtitulo">
         {estado.escreveram.length} de {sala.length} já escreveram · {estado.papelitos.length} papelitos no pote
