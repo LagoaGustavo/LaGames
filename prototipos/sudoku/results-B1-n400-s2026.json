@@ -1,0 +1,184 @@
+{
+  "N": 400,
+  "SEED": 2026,
+  "node": "v26.15.0",
+  "sections": [
+    "B1"
+  ],
+  "calib": {
+    "B1": {
+      "before": 22.5,
+      "after": 22.6
+    }
+  },
+  "asym": {
+    "label": "Mínimos SEM simetria",
+    "total": {
+      "n": 400,
+      "mean": 1.1588872499999985,
+      "p50": 1.0347000000000435,
+      "p90": 1.6937000000000069,
+      "p99": 4.019099999999995,
+      "min": 0.5434999999999945,
+      "max": 5.918599999999969
+    },
+    "reduce": {
+      "n": 400,
+      "mean": 0.7202335000000022,
+      "p50": 0.5962000000000103,
+      "p90": 1.2574000000000751,
+      "p99": 3.594399999999993,
+      "min": 0.23599999999999,
+      "max": 5.5534000000000106
+    },
+    "grade": {
+      "n": 400,
+      "mean": 0.36816324999999833,
+      "p50": 0.28410000000000935,
+      "p90": 0.6805999999999699,
+      "p99": 1.0498000000000047,
+      "min": 0.17940000000004375,
+      "max": 1.684599999999989
+    },
+    "countSol": {
+      "n": 400,
+      "mean": 0.06769525000000104,
+      "p50": 0.03809999999998581,
+      "p90": 0.14709999999996626,
+      "p99": 0.49710000000004584,
+      "min": 0.004000000000019099,
+      "max": 1.29849999999999
+    },
+    "checks": {
+      "n": 400,
+      "mean": 81,
+      "p50": 81,
+      "p90": 81,
+      "p99": 81,
+      "min": 81,
+      "max": 81
+    },
+    "clues": {
+      "n": 400,
+      "mean": 24.445,
+      "p50": 24,
+      "p90": 26,
+      "p99": 27,
+      "min": 21,
+      "max": 28
+    },
+    "levels": {
+      "Fácil": {
+        "n": 149,
+        "pct": 37.25,
+        "clues": 24.503355704697988,
+        "steps": 56.49664429530201,
+        "singlesAtStart": 5.973154362416107,
+        "avgSingles": 5.343956567877721
+      },
+      "Médio": {
+        "n": 47,
+        "pct": 11.75,
+        "clues": 24.595744680851062,
+        "steps": 59.38297872340426,
+        "singlesAtStart": 5.25531914893617,
+        "avgSingles": 5.070681609089533
+      },
+      "Difícil": {
+        "n": 30,
+        "pct": 7.5,
+        "clues": 23.866666666666667,
+        "steps": 62.93333333333333,
+        "singlesAtStart": 4.833333333333333,
+        "avgSingles": 5.183876412268474
+      },
+      "Especialista": {
+        "n": 30,
+        "pct": 7.5,
+        "clues": 24.166666666666668,
+        "steps": 61.666666666666664,
+        "singlesAtStart": 5.633333333333334,
+        "avgSingles": 5.110847124275098
+      },
+      "Extremo": {
+        "n": 71,
+        "pct": 17.75,
+        "clues": 24.422535211267604,
+        "steps": 64.45070422535211,
+        "singlesAtStart": 5.633802816901408,
+        "avgSingles": 5.031169690295862
+      },
+      "Além": {
+        "n": 73,
+        "pct": 18.25,
+        "clues": 24.602739726027398,
+        "steps": 18.602739726027398,
+        "singlesAtStart": 4.684931506849315,
+        "avgSingles": 3.04587023683707
+      }
+    },
+    "baseLevels": {
+      "Além": 144,
+      "Difícil": 30,
+      "Fácil": 149,
+      "Médio": 47,
+      "Especialista": 30
+    },
+    "baseHardest": {
+      "além (travou)": 144,
+      "nakedPair": 14,
+      "hiddenSingleLine": 78,
+      "nakedSingle": 68,
+      "claiming": 12,
+      "pointing": 35,
+      "hiddenSingleBox": 3,
+      "xyWing": 24,
+      "hiddenPair": 14,
+      "xyzWing": 3,
+      "hiddenTriple": 1,
+      "xWing": 2,
+      "nakedTriple": 2
+    },
+    "hardest": {
+      "além (travou)": 73,
+      "nakedPair": 14,
+      "uniqueRect1": 9,
+      "hiddenSingleLine": 78,
+      "nakedSingle": 68,
+      "xyChain": 44,
+      "simpleColoring": 18,
+      "claiming": 12,
+      "pointing": 35,
+      "hiddenSingleBox": 3,
+      "xyWing": 24,
+      "hiddenPair": 14,
+      "xyzWing": 3,
+      "hiddenTriple": 1,
+      "xWing": 2,
+      "nakedTriple": 2
+    },
+    "techUse": {
+      "hiddenSingleBox": 399,
+      "hiddenSingleLine": 379,
+      "nakedSingle": 264,
+      "pointing": 223,
+      "claiming": 109,
+      "nakedPair": 88,
+      "xWing": 26,
+      "hiddenPair": 67,
+      "nakedTriple": 12,
+      "swordfish": 2,
+      "hiddenTriple": 7,
+      "xyWing": 57,
+      "xyzWing": 22,
+      "nakedQuad": 0,
+      "jellyfish": 0,
+      "hiddenQuad": 0,
+      "uniqueRect1": 18,
+      "simpleColoring": 48,
+      "xyChain": 59
+    },
+    "stuckRemaining": 42.93150684931507
+  },
+  "untilHit": {}
+}

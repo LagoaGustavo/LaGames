@@ -1,0 +1,46 @@
+
+[B] Mínimos SEM simetria (1000 puzzles)
+  tempo total (grade+redução+avaliação): média 1.16ms | p50 1.02 | p90 1.78 | p99 3.40 | máx 7.33
+  só redução:   média 0.74ms | p50 0.59 | p90 1.27 | p99 3.10 | máx 7.00  | checagens de unicidade/puzzle: 81.0
+  só avaliação: média 0.35ms | p50 0.27 | p90 0.62 | p99 1.15 | máx 1.67
+  contar soluções (limite 2) no puzzle final: média 0.07ms | p50 0.04 | p90 0.14 | p99 0.41 | máx 2.92
+  pistas: média 24.4 | mín 21 | p50 24 | máx 28
+  COM EXTRAS (UR1, coloração, XY-chain):
+  nível        n     %    pistas  passos  singlesIni avgSingles
+  Fácil         415  41.5    24.3    56.7       6.24       5.51
+  Médio         125  12.5    24.2    59.5       5.34       4.96
+  Difícil        63   6.3    24.3    61.9       4.94       4.91
+  Especialista   60   6.0    24.3    62.4       5.38       5.06
+  Extremo       163  16.3    24.5    63.9       5.58       5.17
+  Além          174  17.4    24.6    19.8       5.20       3.11
+  SÓ CONJUNTO BÁSICO (16 técnicas) -> níveis: {"Fácil":415,"Além":337,"Médio":125,"Difícil":63,"Especialista":60}
+  SÓ CONJUNTO BÁSICO -> técnica mais difícil: {"hiddenSingleLine":225,"além (travou)":337,"nakedSingle":178,"pointing":98,"nakedPair":40,"xyzWing":7,"hiddenSingleBox":12,"xyWing":49,"xWing":2,"hiddenPair":21,"claiming":27,"nakedQuad":1,"nakedTriple":3}
+  COM EXTRAS -> técnica mais difícil usada: {"hiddenSingleLine":225,"além (travou)":174,"nakedSingle":178,"pointing":98,"nakedPair":40,"uniqueRect1":17,"simpleColoring":54,"xyzWing":7,"xyChain":92,"hiddenSingleBox":12,"xyWing":49,"xWing":2,"hiddenPair":21,"claiming":27,"nakedQuad":1,"nakedTriple":3}
+  puzzles que usam cada técnica: {"hiddenSingleBox":1000,"hiddenSingleLine":964,"nakedSingle":629,"pointing":533,"claiming":248,"nakedPair":220,"xWing":47,"hiddenPair":153,"nakedTriple":42,"swordfish":8,"hiddenTriple":14,"xyWing":127,"xyzWing":57,"nakedQuad":3,"jellyfish":0,"hiddenQuad":0,"uniqueRect1":45,"simpleColoring":129,"xyChain":130}
+  quando trava, células vazias restantes (média): 42.4
+  (calibração B1: antes 22.4 ms, depois 21.7 ms; ~22 = rápido, ~95 = rebaixado)
+
+resultados salvos em results-B1-n1000-s777.json
+
+[B] Mínimos COM simetria 180° (1000 puzzles)
+  tempo total (grade+redução+avaliação): média 0.62ms | p50 0.55 | p90 0.91 | p99 1.57 | máx 2.97
+  só redução:   média 0.25ms | p50 0.21 | p90 0.39 | p99 0.75 | máx 2.43  | checagens de unicidade/puzzle: 41.0
+  só avaliação: média 0.30ms | p50 0.24 | p90 0.47 | p99 1.13 | máx 2.67
+  contar soluções (limite 2) no puzzle final: média 0.02ms | p50 0.01 | p90 0.04 | p99 0.12 | máx 0.39
+  pistas: média 27.5 | mín 22 | p50 28 | máx 33
+  COM EXTRAS (UR1, coloração, XY-chain):
+  nível        n     %    pistas  passos  singlesIni avgSingles
+  Fácil         689  68.9    27.6    53.4       8.08       6.60
+  Médio          71   7.1    27.1    56.5       6.20       5.40
+  Difícil        24   2.4    26.9    58.4       5.71       5.64
+  Especialista   47   4.7    27.4    58.0       7.72       5.75
+  Extremo        93   9.3    27.6    60.3       7.16       5.65
+  Além           76   7.6    27.3    19.1       5.82       3.57
+  SÓ CONJUNTO BÁSICO (16 técnicas) -> níveis: {"Fácil":689,"Especialista":47,"Médio":71,"Além":169,"Difícil":24}
+  SÓ CONJUNTO BÁSICO -> técnica mais difícil: {"hiddenSingleLine":439,"hiddenSingleBox":105,"nakedSingle":145,"xyzWing":7,"pointing":57,"além (travou)":169,"claiming":14,"xyWing":39,"nakedPair":16,"hiddenPair":8,"xWing":1}
+  COM EXTRAS -> técnica mais difícil usada: {"hiddenSingleLine":439,"hiddenSingleBox":105,"nakedSingle":145,"xyzWing":7,"pointing":57,"xyChain":51,"claiming":14,"xyWing":39,"além (travou)":76,"simpleColoring":32,"nakedPair":16,"uniqueRect1":10,"hiddenPair":8,"xWing":1}
+  puzzles que usam cada técnica: {"hiddenSingleBox":1000,"hiddenSingleLine":880,"nakedSingle":355,"pointing":264,"claiming":109,"nakedPair":100,"xWing":33,"hiddenPair":62,"nakedTriple":13,"swordfish":5,"hiddenTriple":3,"xyWing":90,"xyzWing":28,"nakedQuad":0,"jellyfish":1,"hiddenQuad":0,"uniqueRect1":25,"simpleColoring":68,"xyChain":68}
+  quando trava, células vazias restantes (média): 39.1
+  (calibração B2: antes 22.7 ms, depois 22.1 ms; ~22 = rápido, ~95 = rebaixado)
+
+resultados salvos em results-B2-n1000-s777.json

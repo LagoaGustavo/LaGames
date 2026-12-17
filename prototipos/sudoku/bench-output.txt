@@ -1,0 +1,91 @@
+
+[A] Gerar grade completa (5000x): média 0.07ms | p50 0.06 | p90 0.07 | p99 0.12 | máx 0.52
+  (calibração A: antes 22.4 ms, depois 22.5 ms; ~22 = rápido, ~95 = rebaixado)
+
+resultados salvos em results-A-n400-s2026.json
+
+[B] Mínimos SEM simetria (400 puzzles)
+  tempo total (grade+redução+avaliação): média 1.16ms | p50 1.03 | p90 1.69 | p99 4.02 | máx 5.92
+  só redução:   média 0.72ms | p50 0.60 | p90 1.26 | p99 3.59 | máx 5.55  | checagens de unicidade/puzzle: 81.0
+  só avaliação: média 0.37ms | p50 0.28 | p90 0.68 | p99 1.05 | máx 1.68
+  contar soluções (limite 2) no puzzle final: média 0.07ms | p50 0.04 | p90 0.15 | p99 0.50 | máx 1.30
+  pistas: média 24.4 | mín 21 | p50 24 | máx 28
+  COM EXTRAS (UR1, coloração, XY-chain):
+  nível        n     %    pistas  passos  singlesIni avgSingles
+  Fácil         149  37.3    24.5    56.5       5.97       5.34
+  Médio          47  11.8    24.6    59.4       5.26       5.07
+  Difícil        30   7.5    23.9    62.9       4.83       5.18
+  Especialista   30   7.5    24.2    61.7       5.63       5.11
+  Extremo        71  17.8    24.4    64.5       5.63       5.03
+  Além           73  18.3    24.6    18.6       4.68       3.05
+  SÓ CONJUNTO BÁSICO (16 técnicas) -> níveis: {"Além":144,"Difícil":30,"Fácil":149,"Médio":47,"Especialista":30}
+  SÓ CONJUNTO BÁSICO -> técnica mais difícil: {"além (travou)":144,"nakedPair":14,"hiddenSingleLine":78,"nakedSingle":68,"claiming":12,"pointing":35,"hiddenSingleBox":3,"xyWing":24,"hiddenPair":14,"xyzWing":3,"hiddenTriple":1,"xWing":2,"nakedTriple":2}
+  COM EXTRAS -> técnica mais difícil usada: {"além (travou)":73,"nakedPair":14,"uniqueRect1":9,"hiddenSingleLine":78,"nakedSingle":68,"xyChain":44,"simpleColoring":18,"claiming":12,"pointing":35,"hiddenSingleBox":3,"xyWing":24,"hiddenPair":14,"xyzWing":3,"hiddenTriple":1,"xWing":2,"nakedTriple":2}
+  puzzles que usam cada técnica: {"hiddenSingleBox":399,"hiddenSingleLine":379,"nakedSingle":264,"pointing":223,"claiming":109,"nakedPair":88,"xWing":26,"hiddenPair":67,"nakedTriple":12,"swordfish":2,"hiddenTriple":7,"xyWing":57,"xyzWing":22,"nakedQuad":0,"jellyfish":0,"hiddenQuad":0,"uniqueRect1":18,"simpleColoring":48,"xyChain":59}
+  quando trava, células vazias restantes (média): 42.9
+  (calibração B1: antes 22.5 ms, depois 22.6 ms; ~22 = rápido, ~95 = rebaixado)
+
+resultados salvos em results-B1-n400-s2026.json
+
+[B] Mínimos COM simetria 180° (400 puzzles)
+  tempo total (grade+redução+avaliação): média 0.63ms | p50 0.55 | p90 0.94 | p99 1.39 | máx 1.59
+  só redução:   média 0.25ms | p50 0.21 | p90 0.38 | p99 0.71 | máx 0.93  | checagens de unicidade/puzzle: 41.0
+  só avaliação: média 0.31ms | p50 0.24 | p90 0.53 | p99 1.10 | máx 1.35
+  contar soluções (limite 2) no puzzle final: média 0.02ms | p50 0.01 | p90 0.05 | p99 0.13 | máx 0.22
+  pistas: média 27.6 | mín 24 | p50 28 | máx 32
+  COM EXTRAS (UR1, coloração, XY-chain):
+  nível        n     %    pistas  passos  singlesIni avgSingles
+  Fácil         261  65.3    27.6    53.4       8.07       6.70
+  Médio          26   6.5    26.7    56.7       6.19       5.32
+  Difícil        10   2.5    27.2    57.5       5.70       5.96
+  Especialista   19   4.8    28.3    57.5       6.84       5.81
+  Extremo        45  11.3    27.8    60.7       6.96       5.66
+  Além           39   9.8    27.1    17.2       5.21       3.30
+  SÓ CONJUNTO BÁSICO (16 técnicas) -> níveis: {"Fácil":261,"Além":84,"Médio":26,"Especialista":19,"Difícil":10}
+  SÓ CONJUNTO BÁSICO -> técnica mais difícil: {"hiddenSingleBox":49,"hiddenSingleLine":156,"nakedSingle":56,"além (travou)":84,"pointing":21,"xWing":2,"xyzWing":1,"claiming":5,"nakedPair":8,"xyWing":15,"hiddenPair":3}
+  COM EXTRAS -> técnica mais difícil usada: {"hiddenSingleBox":49,"hiddenSingleLine":156,"nakedSingle":56,"xyChain":27,"pointing":21,"xWing":2,"além (travou)":39,"xyzWing":1,"uniqueRect1":4,"claiming":5,"simpleColoring":14,"nakedPair":8,"xyWing":15,"hiddenPair":3}
+  puzzles que usam cada técnica: {"hiddenSingleBox":399,"hiddenSingleLine":339,"nakedSingle":144,"pointing":117,"claiming":57,"nakedPair":48,"xWing":23,"hiddenPair":29,"nakedTriple":4,"swordfish":3,"hiddenTriple":0,"xyWing":34,"xyzWing":10,"nakedQuad":0,"jellyfish":0,"hiddenQuad":0,"uniqueRect1":14,"simpleColoring":33,"xyChain":38}
+  quando trava, células vazias restantes (média): 41.4
+  (calibração B2: antes 22.5 ms, depois 23.2 ms; ~22 = rápido, ~95 = rebaixado)
+
+resultados salvos em results-B2-n400-s2026.json
+
+[C] simetria + alvo 46 pistas (300x): pistas reais média 46.0 | tempo 0.25ms | níveis {"Fácil":300} | singlesAtStart 24.37 avgSingles 14.33
+
+[C] simetria + alvo 40 pistas (300x): pistas reais média 40.0 | tempo 0.29ms | níveis {"Fácil":299,"Extremo":1} | singlesAtStart 20.98 avgSingles 13.44
+
+[C] simetria + alvo 36 pistas (300x): pistas reais média 36.1 | tempo 0.31ms | níveis {"Fácil":299,"Extremo":1} | singlesAtStart 16.21 avgSingles 11.16
+
+[C] simetria + alvo 32 pistas (300x): pistas reais média 32.1 | tempo 0.38ms | níveis {"Fácil":275,"Extremo":14,"Especialista":4,"Médio":3,"Difícil":3,"Além":1} | singlesAtStart 12.34 avgSingles 8.84
+
+[C] simetria + alvo 28 pistas (300x): pistas reais média 28.5 | tempo 0.46ms | níveis {"Fácil":237,"Especialista":11,"Difícil":5,"Médio":15,"Extremo":19,"Além":13} | singlesAtStart 8.55 avgSingles 6.83
+  (calibração C: antes 22.2 ms, depois 22.1 ms; ~22 = rápido, ~95 = rebaixado)
+
+resultados salvos em results-C-n400-s2026.json
+
+[D] Gerar até acertar o nível (sem simetria), 40 buscas por nível, limite 2000 tentativas/busca
+  Fácil        tentativas média 2.3 (máx 5) | tempo média 2.26ms | p50 2.11 | p90 4.64 | p99 6.22 | máx 6.22
+  Médio        tentativas média 7.2 (máx 21) | tempo média 6.91ms | p50 4.74 | p90 17.24 | p99 20.84 | máx 20.84
+  Difícil      tentativas média 13.8 (máx 84) | tempo média 12.67ms | p50 9.48 | p90 22.45 | p99 82.24 | máx 82.24
+  Especialista tentativas média 19.3 (máx 81) | tempo média 18.75ms | p50 14.03 | p90 53.65 | p99 81.31 | máx 81.31
+  Extremo      tentativas média 5.8 (máx 21) | tempo média 5.65ms | p50 4.34 | p90 11.92 | p99 23.88 | máx 23.88
+  Além         tentativas média 5.8 (máx 23) | tempo média 5.79ms | p50 4.38 | p90 11.69 | p99 21.14 | máx 21.14
+  (calibração D1: antes 22.3 ms, depois 22.7 ms; ~22 = rápido, ~95 = rebaixado)
+
+resultados salvos em results-D1-n400-s2026.json
+
+[D] Gerar até acertar o nível (com simetria), 40 buscas por nível, limite 2000 tentativas/busca
+  Fácil        tentativas média 1.5 (máx 4) | tempo média 0.70ms | p50 0.48 | p90 1.42 | p99 3.12 | máx 3.12
+  Médio        tentativas média 13.6 (máx 81) | tempo média 5.94ms | p50 3.90 | p90 11.06 | p99 39.99 | máx 39.99
+  Difícil      tentativas média 37.1 (máx 135) | tempo média 16.09ms | p50 10.12 | p90 45.22 | p99 58.68 | máx 58.68
+  Especialista tentativas média 21.6 (máx 75) | tempo média 8.99ms | p50 5.34 | p90 27.42 | p99 30.48 | máx 30.48
+  Extremo      tentativas média 8.7 (máx 43) | tempo média 3.56ms | p50 2.73 | p90 7.58 | p99 15.97 | máx 15.97
+  Além         tentativas média 14.1 (máx 41) | tempo média 5.93ms | p50 5.17 | p90 12.97 | p99 16.06 | máx 16.06
+  (calibração D2: antes 22.5 ms, depois 21.9 ms; ~22 = rápido, ~95 = rebaixado)
+
+resultados salvos em results-D2-n400-s2026.json
+
+[E] countSolutions no puzzle de Arto Inkala (200x): média 1.49ms | p50 1.47 | p90 1.57 | p99 2.13 | máx 2.14
+  (calibração E: antes 25.1 ms, depois 21.6 ms; ~22 = rápido, ~95 = rebaixado)
+
+resultados salvos em results-E-n400-s2026.json

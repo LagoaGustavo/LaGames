@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="s2-titulo">
+  <title id="s2-titulo">Sudoku</title>
+  <defs>
+    <linearGradient id="s2-capa" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3B73CF"/>
+      <stop offset="1" stop-color="#1E4791"/>
+    </linearGradient>
+    <linearGradient id="s2-folha" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFDF7"/>
+      <stop offset="1" stop-color="#F3ECDC"/>
+    </linearGradient>
+    <clipPath id="s2-recorte"><rect width="512" height="512" rx="114"/></clipPath>
+  </defs>
+  <!-- fundo: capa azul de caneta -->
+  <rect width="512" height="512" rx="114" fill="url(#s2-capa)"/>
+  <g clip-path="url(#s2-recorte)">
+  <g transform="rotate(-5 256 270)">
+    <!-- sombra da folha -->
+    <rect x="110" y="124" width="304" height="318" rx="16" fill="#0F2A5C" opacity="0.45"/>
+    <!-- a folha -->
+    <rect x="104" y="112" width="304" height="318" rx="16" fill="url(#s2-folha)"/>
+    <!-- quadriculado do papel -->
+    <path d="M118 132 V424 M145.5 132 V424 M173 132 V424 M200.5 132 V424 M228 132 V424 M255.5 132 V424 M283 132 V424 M310.5 132 V424 M338 132 V424 M365.5 132 V424 M393 132 V424 M108 145 H404 M108 172.5 H404 M108 200 H404 M108 227.5 H404 M108 255 H404 M108 282.5 H404 M108 310 H404 M108 337.5 H404 M108 365 H404 M108 392.5 H404 M108 420 H404 " stroke="#E6DFCF" stroke-width="2"/>
+    <!-- a grade do sudoku: fundo, linhas finas, contorno -->
+    <rect x="132" y="158" width="247.5" height="247.5" fill="#FFFDF7"/>
+    <path d="M159.5 158 V405.5 M132 185.5 H379.5 M187 158 V405.5 M132 213 H379.5 M242 158 V405.5 M132 268 H379.5 M269.5 158 V405.5 M132 295.5 H379.5 M324.5 158 V405.5 M132 350.5 H379.5 M352 158 V405.5 M132 378 H379.5 " stroke="#CFC8B8" stroke-width="2.5"/>
+    <path d="M214.5 158 Q212.5 281.75 215.5 405.5 M297 158 Q299 281.75 296 405.5 M132 240.5 Q255.75 242.5 379.5 239.5 M132 323 Q255.75 321 379.5 324" fill="none" stroke="#2B2A33" stroke-width="7" stroke-linecap="round"/>
+    <rect x="132" y="158" width="247.5" height="247.5" rx="3" fill="none" stroke="#2B2A33" stroke-width="9"/>
+    <!-- alguns numeros -->
+    <path transform="translate(140.31 163.25) scale(0.17)" d="M5 4 H57 Q37 42 24 96" fill="none" stroke="#1F1D24" stroke-width="21.18" stroke-linecap="round" stroke-linejoin="round"/>
+    <path transform="translate(250.31 190.75) scale(0.17)" d="M8 26 C8 11 19 4 32 4 C46 4 55 13 55 27 C55 44 40 58 8 96 H58" fill="none" stroke="#1F1D24" stroke-width="21.18" stroke-linecap="round" stroke-linejoin="round"/>
+    <path transform="translate(332.81 163.25) scale(0.17)" d="M53 4 H16 L11 45 Q20 38 33 38 C49 38 58 50 58 66 C58 84 46 96 30 96 C18 96 10 91 5 83" fill="none" stroke="#1F1D24" stroke-width="21.18" stroke-linecap="round" stroke-linejoin="round"/>
+    <path transform="translate(195.31 273.25) scale(0.17)" d="M14 22 Q26 16 36 4 V96" fill="none" stroke="#1F1D24" stroke-width="21.18" stroke-linecap="round" stroke-linejoin="round"/>
+    <path transform="translate(305.31 300.75) scale(0.17)" d="M32 48 C18 48 10 40 10 26 C10 12 20 4 32 4 C44 4 54 12 54 26 C54 40 46 48 32 48 C16 48 6 58 6 72 C6 88 18 96 32 96 C46 96 58 88 58 72 C58 58 48 48 32 48 Z" fill="none" stroke="#1F1D24" stroke-width="21.18" stroke-linecap="round" stroke-linejoin="round"/>
+    <path transform="translate(167.81 355.75) scale(0.17)" d="M43 96 V4 L5 68 H58" fill="none" stroke="#1F1D24" stroke-width="21.18" stroke-linecap="round" stroke-linejoin="round"/>
+    <path transform="translate(250.31 383.25) scale(0.17)" d="M51 9 Q43 4 34 4 C16 4 6 24 6 56 C6 82 16 96 32 96 C48 96 58 84 58 68 C58 52 48 42 32 42 C20 42 10 49 6 60" fill="none" stroke="#1F1D24" stroke-width="21.18" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- casa grande destacada: o 9 a caneta -->
+    <rect x="218.5" y="244.5" width="19.5" height="19.5" rx="3" fill="#CFE0F7"/>
+    <path transform="rotate(-6 228.25 254.25) translate(222.49 245.25) scale(0.18)" d="M58 40 C58 56 48 64 32 64 C16 64 6 54 6 36 C6 18 18 4 32 4 C48 4 58 16 58 40 C58 72 48 96 27 96 Q18 96 12 91" fill="none" stroke="#2457B0" stroke-width="22.22" stroke-linecap="round" stroke-linejoin="round"/>
+    <path transform="rotate(-6 283.25 281.75) translate(277.81 273.25) scale(0.17)" d="M9 15 Q19 4 33 4 C47 4 55 13 55 26 C55 39 45 47 30 47 C47 47 58 57 58 72 C58 88 46 96 31 96 C19 96 11 92 5 83" fill="none" stroke="#2457B0" stroke-width="22.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- argolas da espiral -->
+    <circle cx="138" cy="128" r="6.5" fill="#1C3F7E"/>
+    <path d="M138 129 C138 104 152 94 152 112" fill="none" stroke="#2B2A33" stroke-width="9" stroke-linecap="round"/>
+    <path d="M138 129 C138 106 150 97 150 111" fill="none" stroke="#9AA0AE" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="178" cy="128" r="6.5" fill="#1C3F7E"/>
+    <path d="M178 129 C178 104 192 94 192 112" fill="none" stroke="#2B2A33" stroke-width="9" stroke-linecap="round"/>
+    <path d="M178 129 C178 106 190 97 190 111" fill="none" stroke="#9AA0AE" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="218" cy="128" r="6.5" fill="#1C3F7E"/>
+    <path d="M218 129 C218 104 232 94 232 112" fill="none" stroke="#2B2A33" stroke-width="9" stroke-linecap="round"/>
+    <path d="M218 129 C218 106 230 97 230 111" fill="none" stroke="#9AA0AE" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="258" cy="128" r="6.5" fill="#1C3F7E"/>
+    <path d="M258 129 C258 104 272 94 272 112" fill="none" stroke="#2B2A33" stroke-width="9" stroke-linecap="round"/>
+    <path d="M258 129 C258 106 270 97 270 111" fill="none" stroke="#9AA0AE" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="298" cy="128" r="6.5" fill="#1C3F7E"/>
+    <path d="M298 129 C298 104 312 94 312 112" fill="none" stroke="#2B2A33" stroke-width="9" stroke-linecap="round"/>
+    <path d="M298 129 C298 106 310 97 310 111" fill="none" stroke="#9AA0AE" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="338" cy="128" r="6.5" fill="#1C3F7E"/>
+    <path d="M338 129 C338 104 352 94 352 112" fill="none" stroke="#2B2A33" stroke-width="9" stroke-linecap="round"/>
+    <path d="M338 129 C338 106 350 97 350 111" fill="none" stroke="#9AA0AE" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="378" cy="128" r="6.5" fill="#1C3F7E"/>
+    <path d="M378 129 C378 104 392 94 392 112" fill="none" stroke="#2B2A33" stroke-width="9" stroke-linecap="round"/>
+    <path d="M378 129 C378 106 390 97 390 111" fill="none" stroke="#9AA0AE" stroke-width="3" stroke-linecap="round"/>
+    
+  </g>
+  <!-- o lapis -->
+  <g transform="translate(330 372) rotate(-38)">
+    <path d="M-50 12 L0 -7 H272 V31 H0 Z" fill="#0F2A5C" opacity="0.30" transform="translate(4 10)"/>
+    <rect x="0" y="-19" width="220" height="38" fill="#2B2A33"/>
+    <rect x="0" y="-19" width="220" height="12" fill="#3B3A45"/>
+    <rect x="220" y="-19" width="26" height="38" fill="#B9B4A8"/>
+    <path d="M226 -19 V19 M234 -19 V19 M240 -19 V19" stroke="#8F8A7E" stroke-width="2.5"/>
+    <path d="M246 -19 H262 Q272 -19 272 -9 V9 Q272 19 262 19 H246 Z" fill="#E7A9A0"/>
+    <path d="M0 -19 L-56 0 L0 19 Z" fill="#E9D3AE"/>
+    <path d="M0 -19 Q-8 -6 0 0 Q-8 6 0 19" fill="none" stroke="#D3B98D" stroke-width="3"/>
+    <path d="M-38 -6.1 L-56 0 L-38 6.1 Z" fill="#1F1D24"/>
+  </g>
+  </g>
+</svg>

@@ -227,12 +227,13 @@ Cada fase termina com algo **usável e publicado**.
 |---|---|---|
 | **0 — Fundação** ✅ (no ar em lagames.lagames.workers.dev) | Shell do PWA no ar na Cloudflare: home, catálogo com filtro e selos de modo, jogos "Em breve", instalável. | O pipeline funciona de ponta a ponta. |
 | **1 — Salas online** ✅ (no ar; testada com celulares reais) | Motor de salas genérico + o **Mural** (app de teste) usando ele. | A parte mais difícil e arriscada funciona antes de qualquer jogo depender dela. |
-| **2 — Papelito em um aparelho** 🟡 (pronta e jogada de ponta a ponta no navegador; falta uma partida num celular real) | Papelito completo passando o celular, com save. | O contrato de jogo e a separação entre regras e tela funcionam. |
-| **3 — Papelito em vários aparelhos** 🟡 (pronta e jogada com 4 abas; falta o teste com celulares reais — [fase-3-papelito.md](fase-3-papelito.md)) | Papelito cada um no seu, sobre as salas da Fase 1. | As mesmas regras da Fase 2 rodando no servidor; visão por jogador. |
-| **Depois** | Novos jogos, um de cada vez (Sudoku, Truco, ...). A lista cresce sempre. | Adicionar um jogo é barato e não toca no shell. |
+| **2 — Papelito em um aparelho** ✅ (no ar; jogado em celulares reais) | Papelito completo passando o celular, com save. | O contrato de jogo e a separação entre regras e tela funcionam. |
+| **3 — Papelito em vários aparelhos** ✅ (no ar; jogado em celulares reais — [fase-3-papelito.md](fase-3-papelito.md)) | Papelito cada um no seu, sobre as salas da Fase 1. | As mesmas regras da Fase 2 rodando no servidor; visão por jogador. |
+| **4 — Sudoku** 🟡 (estudo e design aprovados; plano em [fase-4-sudoku.md](fase-4-sudoku.md)) | Sudoku 9×9 num celular, offline: 5 níveis pela técnica exigida, puzzle do dia, dicas que ensinam. | Um jogo solo com motor próprio (gerador e avaliador) cabe no contrato e roda bem no celular. |
+| **Depois** | Novos jogos, um de cada vez (Truco, ...). A lista cresce sempre. | Adicionar um jogo é barato e não toca no shell. |
 
-✅ **Foco atual: Papelito.** Os outros jogos aparecem no catálogo como "Em breve" só para
-validar o catálogo e o filtro.
+✅ **Foco atual: Sudoku** (o Papelito está pronto nos dois modos). Os outros jogos aparecem no
+catálogo como "Em breve".
 
 ✅ **Por que as salas vêm antes do primeiro jogo:** a parte online é a mais difícil e a
 mais desconhecida (servidor, conexão, gente entrando no meio, celular sem sinal). O

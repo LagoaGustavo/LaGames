@@ -1,0 +1,117 @@
+/* Sudoku — identidade "Caderno" (proposta de design; tokens prontos para src/games/sudoku/sudoku.css).
+   Papel e tinta no claro; lousa e giz no escuro. Cada cor é definida uma vez com light-dark():
+   o tema vem de color-scheme, que o jogo troca pela opção "Tema" da aba Config
+   (data-tema="claro" | "escuro" | ausente = igual ao celular).
+   Contrastes (WCAG 2.x) calculados para cada par texto × fundo: ver o documento de design. */
+
+.sd {
+  color-scheme: light dark;
+
+  /* ---------- Papel (a página em volta do tabuleiro) ---------- */
+  --papel: light-dark(#f3eee2, #15171c);        /* fundo do jogo */
+  --pontos: light-dark(#ddd5c3, #1d2026);       /* pontilhado do papel, 1 px a cada 20 px */
+  --superficie: light-dark(#fffdf7, #1e2027);   /* cartões, menu, aba Config */
+  --borda: light-dark(#ddd5c4, #30333c);        /* borda de cartões e teclas */
+  --sombra-tecla: light-dark(#cec5b1, #0e0f12); /* "espessura" de 2 px embaixo da tecla */
+
+  /* ---------- Tintas (texto) ---------- */
+  --tinta: light-dark(#1f1d24, #ecedf2);        /* pista (impressa / giz branco) e texto principal */
+  --tinta-suave: light-dark(#615b6b, #a3a7b3);  /* texto secundário: só sobre papel, superfície e célula */
+  --caneta: light-dark(#2457b0, #8db8ff);       /* número do jogador; seleção; anel dos iguais */
+  --lapis: light-dark(#5c5866, #adb1bd);        /* anotações */
+  --erro: light-dark(#b3261e, #ff9e96);         /* conflito e erro "na hora" (caneta vermelha / giz rosa) */
+  --dica: light-dark(#7a5200, #e8c060);         /* contorno e texto da dica (ocre / giz amarelo) */
+  --sobre-caneta: light-dark(#fffdf7, #15171c); /* texto sobre fundo --caneta (tecla travada) */
+  --sobre-tinta: light-dark(#fffdf7, #15171c);  /* texto sobre fundo --tinta (lápis ligado) */
+
+  /* ---------- Grade ---------- */
+  --linha-fina: light-dark(#b9b1a0, #4a4e5a);   /* entre células */
+  --linha-caixa: light-dark(#2b2a33, #a9adba);  /* entre caixas e borda externa */
+  --espessura-fina: 1px;
+  --espessura-caixa: 3px;
+  --raio-tabuleiro: 10px;
+
+  /* ---------- Fundos de estado da célula (prioridade na ordem abaixo) ---------- */
+  --celula: light-dark(#fffdf7, #1e2027);
+  --selecionada: light-dark(#c9dbf6, #2e4466);  /* + borda interna 3 px --caneta */
+  --conflito-fundo: light-dark(#fbe4e1, #3a2224); /* + triângulo --erro no canto */
+  --marca-texto: light-dark(#fff0a3, #4a3f17);  /* dica, degrau 3: a célula-alvo */
+  --igual: light-dark(#dfe9f8, #26334a);        /* mesmo número: + peso 800 + anel */
+  --veu: light-dark(#e2dccd, #141519);          /* foco do número: onde ele NÃO pode ir */
+  --hachura: light-dark(#b3a993, #3e424d);      /* listras do véu (a forma, além da cor) */
+  --cruz: light-dark(#efe9db, #272a33);         /* linha e coluna da célula tocada */
+  --caixa: light-dark(#f6f1e6, #23262e);        /* caixa 3×3 da célula tocada */
+  --bolinha: light-dark(#c3d5f2, #36507c);      /* atrás da anotação acesa */
+  --brilho: light-dark(#fff6d6, #2c3340);       /* onda de unidade completa (passageira) */
+
+  /* ---------- Teclado ---------- */
+  --tecla: light-dark(#fffdf7, #262932);
+  --tecla-apertada: light-dark(#eae3d3, #30343f);
+  --tecla-esgotada-opacidade: 0.35;
+
+  /* ---------- Capas dos níveis (só faixa do topo, pausa e cartão final; nunca no tabuleiro) ---------- */
+  --capa-facil: #2f6b4f;         /* sálvia */
+  --capa-medio: #1d5f7a;         /* azul-petróleo */
+  --capa-dificil: #8a5a0b;       /* ocre queimado */
+  --capa-especialista: #8e2846;  /* vinho */
+  --capa-mestre: #3a3582;        /* índigo */
+  --sobre-capa: #fffdf7;         /* texto sobre qualquer capa, nos dois temas */
+  --nivel-facil: light-dark(#2f6b4f, #7fcb9f);         /* nome do nível escrito sobre o papel */
+  --nivel-medio: light-dark(#1d5f7a, #7cc3e0);
+  --nivel-dificil: light-dark(#8a5a0b, #e7b25a);
+  --nivel-especialista: light-dark(#8e2846, #f08aa5);
+  --nivel-mestre: light-dark(#3a3582, #ada8f5);
+  --capa: var(--capa-facil);     /* trocada por classe .sd-nivel-* */
+  --nivel: var(--nivel-facil);
+
+  /* ---------- Tipografia ---------- */
+  --fonte-numeros: 'Atkinson Sudoku', 'Nunito Sudoku', system-ui, sans-serif;
+  --fonte-interface: 'Atkinson Sudoku', system-ui, sans-serif;
+  --fonte-mao: 'Shantell Sudoku', 'Atkinson Sudoku', system-ui, sans-serif; /* só no cartão final */
+  --peso-pista: 700;
+  --peso-jogador: 500;
+  --peso-igual-pista: 800;
+  --peso-igual-jogador: 700;
+  --peso-anotacao: 500;
+  --peso-anotacao-acesa: 800;
+  --fator-numero: 0.6;     /* da altura da célula; "Números maiores": 0.7 */
+  --fator-anotacao: 0.28;  /* idem; "Números maiores": 0.32 (mínimo 10 px) */
+
+  /* ---------- Medidas ---------- */
+  --margem: 8px;
+  --tecla-altura: 58px;
+  --tecla-vao: 4px;
+  --ferramenta-altura: 52px;
+  --faixa-altura: 48px;
+  --raio: 12px;
+  --raio-tecla: 10px;
+
+  /* ---------- Tempo ---------- */
+  --dur-destaque: 0ms;     /* troca de destaque: instantânea (≤ 100 ms é o teto) */
+  --dur-numero: 120ms;     /* número entrando com leve escala */
+  --dur-onda: 350ms;       /* unidade completa */
+  --dur-pulso: 300ms;      /* número completo (os 9) */
+  --dur-final: 1000ms;     /* onda diagonal do "resolvido", pulável */
+  --dur-esmaecer: 150ms;   /* tudo vira isto com movimento reduzido */
+  --curva: cubic-bezier(0.2, 0, 0, 1);
+
+  background:
+    radial-gradient(circle, var(--pontos) 1px, transparent 1.5px) 0 0 / 20px 20px,
+    var(--papel);
+  color: var(--tinta);
+  font-family: var(--fonte-interface);
+}
+
+.sd[data-tema='claro'] { color-scheme: light; }
+.sd[data-tema='escuro'] { color-scheme: dark; }
+.sd.sd-numeros-maiores { --fator-numero: 0.7; --fator-anotacao: 0.32; }
+
+.sd-nivel-facil { --capa: var(--capa-facil); --nivel: var(--nivel-facil); }
+.sd-nivel-medio { --capa: var(--capa-medio); --nivel: var(--nivel-medio); }
+.sd-nivel-dificil { --capa: var(--capa-dificil); --nivel: var(--nivel-dificil); }
+.sd-nivel-especialista { --capa: var(--capa-especialista); --nivel: var(--nivel-especialista); }
+.sd-nivel-mestre { --capa: var(--capa-mestre); --nivel: var(--nivel-mestre); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sd { --dur-numero: 0ms; --dur-onda: var(--dur-esmaecer); --dur-pulso: var(--dur-esmaecer); --dur-final: var(--dur-esmaecer); }
+}

@@ -1,0 +1,74 @@
+{
+  "N": 400,
+  "SEED": 2026,
+  "node": "v26.15.0",
+  "sections": [
+    "C"
+  ],
+  "calib": {
+    "C": {
+      "before": 22.2,
+      "after": 22.1
+    }
+  },
+  "targets": {
+    "28": {
+      "levels": {
+        "Fácil": 237,
+        "Especialista": 11,
+        "Difícil": 5,
+        "Médio": 15,
+        "Extremo": 19,
+        "Além": 13
+      },
+      "clues": 28.463333333333335,
+      "time": 0.46133933333333554,
+      "singlesAtStart": 8.546666666666667,
+      "avgSingles": 6.825790667389503
+    },
+    "32": {
+      "levels": {
+        "Fácil": 275,
+        "Extremo": 14,
+        "Especialista": 4,
+        "Médio": 3,
+        "Difícil": 3,
+        "Além": 1
+      },
+      "clues": 32.15,
+      "time": 0.37703966666666494,
+      "singlesAtStart": 12.34,
+      "avgSingles": 8.841710600907025
+    },
+    "36": {
+      "levels": {
+        "Fácil": 299,
+        "Extremo": 1
+      },
+      "clues": 36.06,
+      "time": 0.3109790000000004,
+      "singlesAtStart": 16.206666666666667,
+      "avgSingles": 11.157107744107742
+    },
+    "40": {
+      "levels": {
+        "Fácil": 299,
+        "Extremo": 1
+      },
+      "clues": 40.05,
+      "time": 0.287164333333331,
+      "singlesAtStart": 20.976666666666667,
+      "avgSingles": 13.440800813008137
+    },
+    "46": {
+      "levels": {
+        "Fácil": 300
+      },
+      "clues": 46.03666666666667,
+      "time": 0.25338833333333266,
+      "singlesAtStart": 24.37,
+      "avgSingles": 14.334661064425775
+    }
+  },
+  "untilHit": {}
+}
