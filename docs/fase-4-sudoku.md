@@ -5,7 +5,43 @@
 > **como construir**, em etapas pequenas, cada uma com o seu "pronto quando". O detalhe técnico
 > (módulos, formato do estado, Worker, testes, metas) está na seção 7 do design e não se repete.
 > Base do motor: o protótipo em [../prototipos/sudoku/](../prototipos/sudoku/).
-> Status: 🟡 aprovado, construção não começada.
+> Status: 🟡 **as 12 etapas construídas e revisadas (sem commit)**; falta o que só o dono faz:
+> medir na Bancada (Android simples e iPhone no Safari), o teste de mão e uma partida em celular
+> real (sons, vibração, barra de status). Revisão final com 5 lentes: 4 bugs de toque/texto
+> corrigidos; teste de ponta a ponta no navegador (Sudoku, Papelito e Mural) sem erros; 427 testes.
+> Histórico por etapa abaixo.
+> **Etapas 1 a 3 prontas** (motor em `src/games/sudoku/motor/`, sem
+> commit): 238 testes no `npm test`, cobertura de 100% no motor (`npm run cobertura`), rodada
+> longa (`SUDOKU_LONGO=1`) com 5.000 puzzles conferidos e 500 de cada nível. Gerar no PC: média
+> de 0,3 ms (Fácil) a 24 ms (Difícil, o mais caro; p99 ~100 ms). Estimado no celular (×5): o
+> p99 do Difícil fica perto da meta de 500 ms — a etapa 4 (Bancada) decide. **Próximo: etapa 4.**
+> **Etapa 9 feita (sem commit):** abertura definitiva, escolha do nível, preparando, Como jogar,
+> Config enxuta, estatísticas (`estatisticas.ts`), puzzle do dia na abertura, vitória e
+> desistência completas, ícone no `Manifesto` (Sudoku e Papelito) e `carregar` sempre ligado: o
+> Sudoku saiu do "Em breve"; a Bancada segue no link discreto com `?bancada`.
+> **Etapa 10 feita (sem commit):** `kit.corDaBarra` no shell (`src/shell/barra.ts`; o
+> `Hospedeiro` devolve a cor ao fechar), papel creme na barra no tema claro; `som.ts` (vozes da
+> 5.6, sessão `ambient`, rajada e teto), vibração da 5.7; `roteiro.ts` (+ teste) liga cada
+> jogada aos sons, à vibração e às animações (`efeitos.ts`: ondas, pulso, clarão, o que sai da
+> casa); "Folha concluída" com pular; movimento reduzido pelo sistema ou pela Config.
+> Verificação: a vibração do sino final não dispara depois de sair; o foco perdido no fim vai
+> para o botão principal do cartão; segurar tecla só escurece no reduzido; a ordem das caixas
+> não estica em 320×600; testes de `barra.ts`.
+> **Etapa 11 feita (sem commit):** grade ARIA (`role="grid"`, 9 `row` de 9 `gridcell`; as caixas
+> viraram só desenho por baixo, com `subgrid`), só a casa ativa no Tab, setas movem seleção e
+> foco, rótulo por casa ("Linha 3, coluna 5, caixa 2: 7, dado" / "vazia, anotações 1 4 9");
+> região `aria-live` escondida que fala cada jogada, conflito, unidade e número completos (não no
+> modo Nunca), dica, pausa e vitória (`anuncios.ts` + teste); toque duplo do TalkBack (click sem
+> ponteiro) seleciona casa e tecla; foco nunca fica perdido (pausa, folha de ajuda, faixa de
+> [10], troca de tela, cartão final); tabuleiro inerte na pausa; anel de foco na casa;
+> contraste conferido por script (pior texto 4,59; anel sobre a capa em papel). Como jogar com
+> foco no título a cada cartão; avisos de primeira vez de [2] (segurar, anotações, esgotou,
+> impresso) uma vez na vida (`preferencias.avisos`), somem no próximo toque. Verificado no
+> navegador: árvore de acessibilidade e um Fácil inteiro só pelo teclado.
+> Na verificação: Espaço num botão focado (Dica, tecla) é do botão, não liga o lápis; as
+> ferramentas usam `aria-disabled` (o Apagar e o último Desfazer não soltam o foco na página);
+> quem tinha o foco e sumiu (Refazer, "Desligar o pincel") devolve o foco à casa ativa (`foco.ts` + teste).
+> **Próximo: etapa 12** (falta o teste com TalkBack num Android de verdade).
 
 ## 1. O que entra
 

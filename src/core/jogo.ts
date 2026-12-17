@@ -36,9 +36,15 @@ export interface Kit {
   sair: () => void;
   /**
    * Faz o "voltar" do celular chamar `aoVoltar` (ex.: abrir a pausa) em vez de
-   * sair do jogo. Devolve a função que desliga. Use só durante a partida.
+   * sair do jogo. Devolve a função que desliga. Use na partida e nas telas do jogo que têm
+   * para onde voltar (não na abertura: lá o "voltar" sai do jogo). Chamar de novo só troca a função.
    */
   aoVoltar: (aoVoltar: () => void) => () => void;
+  /**
+   * Troca a cor da barra de status do celular (ex.: `'#f3eee2'` num tema claro). Devolve a
+   * função que põe de volta a cor do LaGames; ao fechar o jogo ela volta sozinha.
+   */
+  corDaBarra: (cor: string) => () => void;
   /** A partida salva deste jogo. Só existe no modo um aparelho. */
   save?: SaveDoJogo;
   /** A sala online, já conectada. Só existe no modo vários aparelhos. */
@@ -99,6 +105,11 @@ export interface Manifesto {
   id: string;
   nome: string;
   emoji: string;
+  /**
+   * O ícone do jogo (endereço de um SVG quadrado: `import icone from './logo-simbolo.svg'`).
+   * Aparece no card do catálogo, no "Continuar partida" e na apresentação; sem ele, o emoji.
+   */
+  icone?: string;
   /** Uma frase sobre o jogo. */
   descricao: string;
   /** Sem `max`, não há limite de jogadores. */

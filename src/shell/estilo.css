@@ -279,6 +279,30 @@ p {
   font-size: 3.5rem;
 }
 
+/* Ícone do jogo (SVG do manifesto) no lugar do emoji: o desenho já tem o seu fundo. */
+img.cartao-emoji {
+  padding: 0;
+  background: none;
+  object-fit: contain;
+}
+img.apresentacao-emoji {
+  width: 88px;
+  height: 88px;
+}
+.continuar-icone {
+  display: inline-block;
+  vertical-align: -0.2em;
+}
+img.continuar-icone {
+  width: 1.3em;
+  height: 1.3em;
+  border-radius: 0.3em;
+}
+.icone-do-jogo {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
 .pergunta {
   font-size: 1.2rem;
   text-align: center;

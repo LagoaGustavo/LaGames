@@ -4,6 +4,7 @@ import { apagarSave, savesGuardados } from '../core/saves';
 import { MODOS, TODOS_OS_MODOS, textoJogadores, type Modo } from '../core/jogo';
 import { linkPara } from '../core/rotas';
 import { esquecerUltimaSala, salvarIdentidade, ultimaSala } from '../net/identidade';
+import { IconeDoJogo } from './IconeDoJogo';
 import { Selos } from './Selos';
 
 type Filtro = Modo | 'todos';
@@ -60,7 +61,7 @@ function ContinuarPartidas() {
           <div className="voltar-sala" key={save.jogo}>
             <a className="voltar-sala-link" href={linkPara({ tela: 'jogo', id: save.jogo, modo: save.modo })}>
               <span className="voltar-sala-titulo">
-                {jogo.emoji} Continuar partida
+                <IconeDoJogo jogo={jogo} className="continuar-icone" /> Continuar partida
               </span>
               <span className="voltar-sala-detalhe">{save.resumo}</span>
             </a>
@@ -134,9 +135,7 @@ export function Catalogo() {
           {jogos.map((jogo) => (
             <li key={jogo.id}>
               <a className="cartao-jogo" href={linkPara({ tela: 'jogo', id: jogo.id })}>
-                <span className="cartao-emoji" aria-hidden>
-                  {jogo.emoji}
-                </span>
+                <IconeDoJogo jogo={jogo} className="cartao-emoji" />
                 <span className="cartao-texto">
                   <span className="cartao-nome">
                     {jogo.nome}

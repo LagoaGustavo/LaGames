@@ -1493,7 +1493,7 @@ save. `visao` devolve o próprio estado (não há segredo entre jogadores).
     livre?: { estado: EstadoDoSudoku; tela: TelaSalva };
     diario?: { estado: EstadoDoSudoku; tela: TelaSalva };
   }
-  interface TelaSalva { lapis: boolean; dica: null | { degrau: 1 | 2 | 3; passo: Passo } }
+  interface TelaSalva { lapis: boolean; dicas: { degrau: 1 | 2 | 3; chave: string }[] }  // os passos que já tiveram dica (chaveDaDica), os 30 mais recentes
   ```
 
   - **Versões:** `v` é o formato do save; `estado.v`, o do estado; `estado.algoritmo`, o do

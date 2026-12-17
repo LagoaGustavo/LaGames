@@ -1,0 +1,1646 @@
+/* Sudoku — identidade "Caderno" (docs/jogos/sudoku-design.md, seção 2). Carregado só com o
+   jogo. Papel e tinta no claro; lousa e giz no escuro: cada cor escrita uma vez com
+   light-dark(); o tema vem de color-scheme (data-tema="claro" | "escuro" | ausente = o do
+   celular). A fonte ('Atkinson Sudoku', só o subset latin) é registrada em fontes.ts. */
+
+.sd {
+  color-scheme: light dark;
+
+  /* ---------- Papel ---------- */
+  --papel: light-dark(#f3eee2, #15171c);
+  --pontos: light-dark(#ddd5c3, #1d2026);
+  --superficie: light-dark(#fffdf7, #1e2027);
+  --borda: light-dark(#ddd5c4, #30333c);
+  --sombra-tecla: light-dark(#cec5b1, #0e0f12);
+
+  /* ---------- Tintas ---------- */
+  --tinta: light-dark(#1f1d24, #ecedf2);
+  --tinta-suave: light-dark(#615b6b, #a3a7b3);
+  --caneta: light-dark(#2457b0, #8db8ff);
+  --lapis: light-dark(#5c5866, #adb1bd);
+  --erro: light-dark(#b3261e, #ff9e96);
+  --dica: light-dark(#7a5200, #e8c060);
+  --sobre-caneta: light-dark(#fffdf7, #15171c);
+  --sobre-tinta: light-dark(#fffdf7, #15171c);
+
+  /* ---------- Grade ---------- */
+  --linha-fina: light-dark(#b9b1a0, #4a4e5a);
+  --linha-caixa: light-dark(#2b2a33, #a9adba);
+  --espessura-fina: 1px;
+  --espessura-caixa: 3px;
+  --raio-tabuleiro: 10px;
+
+  /* ---------- Fundos de estado da célula (tabela 2.4) ---------- */
+  --celula: light-dark(#fffdf7, #1e2027);
+  --selecionada: light-dark(#c9dbf6, #2e4466);
+  --conflito-fundo: light-dark(#fbe4e1, #3a2224);
+  --marca-texto: light-dark(#fff0a3, #4a3f17);
+  --igual: light-dark(#dfe9f8, #26334a);
+  --veu: light-dark(#e2dccd, #141519);
+  --hachura: light-dark(#b3a993, #3e424d);
+  --cruz: light-dark(#efe9db, #272a33);
+  --caixa: light-dark(#f6f1e6, #23262e);
+  --bolinha: light-dark(#c3d5f2, #36507c);
+  --brilho: light-dark(#fff6d6, #2c3340);
+
+  /* ---------- Teclado ---------- */
+  --tecla: light-dark(#fffdf7, #262932);
+  --tecla-apertada: light-dark(#eae3d3, #30343f);
+  --tecla-esgotada-opacidade: 0.35;
+
+  /* ---------- Capas dos níveis (faixa do topo, pausa, cartão final; nunca no tabuleiro) ---------- */
+  --capa-facil: #2f6b4f;
+  --capa-medio: #1d5f7a;
+  --capa-dificil: #8a5a0b;
+  --capa-especialista: #8e2846;
+  --capa-mestre: #3a3582;
+  --sobre-capa: #fffdf7;
+  --nivel-facil: light-dark(#2f6b4f, #7fcb9f);
+  --nivel-medio: light-dark(#1d5f7a, #7cc3e0);
+  --nivel-dificil: light-dark(#8a5a0b, #e7b25a);
+  --nivel-especialista: light-dark(#8e2846, #f08aa5);
+  --nivel-mestre: light-dark(#3a3582, #ada8f5);
+  --capa: var(--capa-facil);
+  --nivel: var(--nivel-facil);
+
+  /* ---------- Tipografia ---------- */
+  --fonte-numeros: 'Atkinson Sudoku', 'Nunito Papelito', system-ui, sans-serif;
+  --fonte-interface: 'Atkinson Sudoku', system-ui, sans-serif;
+  --fonte-mao: 'Shantell Papelito', 'Atkinson Sudoku', system-ui, sans-serif;
+  --peso-pista: 700;
+  --peso-jogador: 500;
+  --peso-igual-pista: 800;
+  --peso-igual-jogador: 700;
+  --peso-anotacao: 500;
+  --peso-anotacao-acesa: 800;
+  --fator-numero: 0.6;
+  --fator-anotacao: 0.28;
+
+  /* ---------- Medidas ---------- */
+  --margem: 8px;
+  --tecla-altura: 58px;
+  --tecla-vao: 4px;
+  --ferramenta-altura: 52px;
+  --faixa-altura: 48px;
+  --recado-altura: 40px;
+  --raio: 12px;
+  --raio-tecla: 10px;
+  /* O lado do tabuleiro (design 2.7): a largura, com teto, e a altura em telas baixas. */
+  --lado: min(100vw - 2 * var(--margem), 540px, 100dvh - 260px);
+
+  /* ---------- Movimento (design 5.3; o reduzido zera as escalas e os deslocamentos) ---------- */
+  --curva: cubic-bezier(0.2, 0, 0, 1);
+  --curva-entra: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --desloca: 6px;
+  --entra-escala: 1.12;
+  --triangulo-escala: 0.4;
+  --sobe: 24px;
+  /* A luz das ondas: marca-texto no papel, pó de giz na lousa. */
+  --luz: light-dark(rgb(255 213 79 / 0.42), rgb(236 237 242 / 0.14));
+
+  position: relative;
+  min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle, var(--pontos) 1px, transparent 1.5px) 0 0 / 20px 20px,
+    var(--papel);
+  color: var(--tinta);
+  font-family: var(--fonte-interface);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  /* Abrir o caderno: a página esmaece sobre o fundo do LaGames (design 2.10). */
+  animation: sd-surge 200ms var(--curva);
+}
+
+.sd *,
+.sd *::before,
+.sd *::after {
+  box-sizing: border-box;
+}
+
+.sd[data-tema='claro'] { color-scheme: light; }
+.sd[data-tema='escuro'] { color-scheme: dark; }
+.sd.sd-numeros-maiores { --fator-numero: 0.7; --fator-anotacao: 0.32; }
+
+.sd-nivel-facil { --capa: var(--capa-facil); --nivel: var(--nivel-facil); }
+.sd-nivel-medio { --capa: var(--capa-medio); --nivel: var(--nivel-medio); }
+.sd-nivel-dificil { --capa: var(--capa-dificil); --nivel: var(--nivel-dificil); }
+.sd-nivel-especialista { --capa: var(--capa-especialista); --nivel: var(--nivel-especialista); }
+.sd-nivel-mestre { --capa: var(--capa-mestre); --nivel: var(--nivel-mestre); }
+
+/* Movimento reduzido (sistema ou Config; design 5.5): nada escala, desliza ou se espalha. */
+.sd[data-movimento='reduzido'] {
+  --desloca: 0px;
+  --entra-escala: 1;
+  --triangulo-escala: 1;
+  --sobe: 0px;
+}
+
+/* Sem "puxar para atualizar" no meio do jogo. */
+html:has(.sd),
+html:has(.sd) body {
+  overscroll-behavior-y: none;
+}
+
+:where(.sd) button {
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sd button:focus-visible {
+  outline: 2px solid var(--caneta);
+  outline-offset: 2px;
+}
+
+/* Só para o leitor de tela (fora da vista, mas na árvore de acessibilidade). */
+.sd .sd-so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sd-icone {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+/* Pontos do nível (desenhados: a fonte não tem ● nem ○). */
+.sd-pontos {
+  display: inline-flex;
+  gap: 3px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.sd-pontos span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+.sd-pontos span[data-cheio] {
+  background: currentColor;
+}
+
+/* ------------------------------------------------------------------ [5] Partida */
+
+.sd-partida {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: calc(540px + 2 * var(--margem));
+  margin: 0 auto;
+  padding: 0 var(--margem) var(--margem);
+}
+
+.sd-partida > * {
+  width: var(--lado);
+}
+
+.sd-faixa {
+  height: var(--faixa-altura);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.sd-nivel {
+  justify-self: start;
+  color: var(--nivel);
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.sd-tempo {
+  font: 600 17px var(--fonte-numeros);
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta-suave);
+}
+
+.sd-botao-icone {
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--raio);
+  background: transparent;
+  color: var(--tinta);
+  padding: 0;
+  cursor: pointer;
+}
+.sd-botao-icone:disabled {
+  opacity: 0.35;
+}
+
+/* --- Tabuleiro (design 2.6): fundo = linha da caixa; vãos de 3 px e de 1 px --- */
+
+.sd-area-tab {
+  position: relative;
+}
+
+.sd-tab {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  /* 11 trilhas: 3 casas, 1 px, 3 casas, 1 px, 3 casas. Com os vãos de 1 px, entre as caixas
+     ficam 3 px (vão + trilha + vão) da cor do fundo; dentro delas, 1 px da linha fina. */
+  --entre-caixas: calc(var(--espessura-caixa) - 2 * var(--espessura-fina));
+  --trilhas: repeat(3, minmax(0, 1fr)) var(--entre-caixas) repeat(3, minmax(0, 1fr)) var(--entre-caixas) repeat(3, minmax(0, 1fr));
+  display: grid;
+  grid-template-columns: var(--trilhas);
+  grid-template-rows: repeat(3, auto) var(--entre-caixas) repeat(3, auto) var(--entre-caixas) repeat(3, auto);
+  gap: var(--espessura-fina);
+  padding: var(--espessura-caixa);
+  border-radius: var(--raio-tabuleiro);
+  background: var(--linha-caixa);
+  touch-action: none;
+  cursor: pointer;
+}
+
+/* As caixas são só desenho: o fundo de linha fina por baixo das casas. */
+.sd-cx {
+  background: var(--linha-fina);
+}
+.sd-cx:nth-child(1) { border-top-left-radius: calc(var(--raio-tabuleiro) - 3px); }
+.sd-cx:nth-child(3) { border-top-right-radius: calc(var(--raio-tabuleiro) - 3px); }
+.sd-cx:nth-child(7) { border-bottom-left-radius: calc(var(--raio-tabuleiro) - 3px); }
+.sd-cx:nth-child(9) { border-bottom-right-radius: calc(var(--raio-tabuleiro) - 3px); }
+
+/* Cada linha da grade ARIA ocupa as 11 trilhas (subgrid); a casa k vai para a sua trilha. */
+.sd-linha {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+}
+.sd-linha > * { grid-row: 1; }
+.sd-linha > :nth-child(1) { grid-column: 1; }
+.sd-linha > :nth-child(2) { grid-column: 2; }
+.sd-linha > :nth-child(3) { grid-column: 3; }
+.sd-linha > :nth-child(4) { grid-column: 5; }
+.sd-linha > :nth-child(5) { grid-column: 6; }
+.sd-linha > :nth-child(6) { grid-column: 7; }
+.sd-linha > :nth-child(7) { grid-column: 9; }
+.sd-linha > :nth-child(8) { grid-column: 10; }
+.sd-linha > :nth-child(9) { grid-column: 11; }
+/* Os cantos acompanham o tabuleiro arredondado. */
+.sd-linha[data-l='0'] > :nth-child(1) { border-top-left-radius: calc(var(--raio-tabuleiro) - 3px); overflow: hidden; }
+.sd-linha[data-l='0'] > :nth-child(9) { border-top-right-radius: calc(var(--raio-tabuleiro) - 3px); overflow: hidden; }
+.sd-linha[data-l='8'] > :nth-child(1) { border-bottom-left-radius: calc(var(--raio-tabuleiro) - 3px); overflow: hidden; }
+.sd-linha[data-l='8'] > :nth-child(9) { border-bottom-right-radius: calc(var(--raio-tabuleiro) - 3px); overflow: hidden; }
+
+/* Foco do teclado na casa: um anel de tinta por dentro da borda de seleção. */
+.sd-c:focus {
+  outline: none;
+}
+.sd-c:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: -6px;
+  z-index: 1;
+}
+
+.sd-c {
+  --tam: calc((100cqi - 12px) / 9);
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: var(--celula);
+  font-family: var(--fonte-numeros);
+  font-size: calc(var(--fator-numero) * var(--tam));
+  line-height: 1;
+}
+
+/* Uma camada de fundo só, pela prioridade (consultas.ts decide qual). */
+.sd-c[data-fundo='caixa'] { background: var(--caixa); }
+.sd-c[data-fundo='cruz'] { background: var(--cruz); }
+.sd-c[data-fundo='veu'] { background: repeating-linear-gradient(135deg, var(--hachura) 0 1px, transparent 1px 6px), var(--veu); }
+.sd-c[data-fundo='igual'] { background: var(--igual); }
+.sd-c[data-fundo='dica'] { background: var(--marca-texto); }
+.sd-c[data-fundo='conflito'] { background: var(--conflito-fundo); }
+.sd-c[data-fundo='selecionada'] { background: var(--selecionada); box-shadow: inset 0 0 0 3px var(--caneta); }
+
+/* Cor do número: pista em tinta, jogador em caneta; só o do jogador fica vermelho. */
+.sd-c[data-tinta='pista'] { color: var(--tinta); font-weight: var(--peso-pista); }
+.sd-c[data-tinta='jogador'] { color: var(--caneta); font-weight: var(--peso-jogador); }
+.sd-c[data-tinta='erro'] { color: var(--erro); font-weight: var(--peso-jogador); }
+.sd-c[data-tinta='pista'][data-igual] { font-weight: var(--peso-igual-pista); }
+.sd-c[data-tinta='jogador'][data-igual],
+.sd-c[data-tinta='erro'][data-igual] { font-weight: var(--peso-igual-jogador); }
+
+/* Mesmo número: anel fino (fora da casa selecionada, que já tem a borda). */
+.sd-c[data-igual]:not([data-fundo='selecionada'])::before {
+  content: '';
+  position: absolute;
+  inset: 12%;
+  border: 1.5px solid var(--caneta);
+  border-radius: 50%;
+}
+
+/* Conflito: triângulo no canto (a forma, além da cor). Nasce do canto, nunca treme. */
+.sd-c[data-conflito]::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 28%;
+  height: 28%;
+  background: var(--erro);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  transform-origin: top right;
+  animation: sd-triangulo 140ms var(--curva-entra);
+}
+@keyframes sd-triangulo {
+  from { transform: scale(var(--triangulo-escala)); opacity: 0; }
+}
+
+/* A luz (5.3): camada das ondas, do clarão e do pulso reduzido, abaixo das anotações e do número. */
+.sd-luz {
+  position: absolute;
+  inset: 0;
+  background: var(--luz);
+  opacity: 0;
+  pointer-events: none;
+}
+.sd-luz[data-cor='caneta'] { background: color-mix(in srgb, var(--caneta) 18%, transparent); }
+.sd-luz[data-cor='igual'] { background: var(--igual); }
+
+/* O que saiu da casa (anotações das vizinhas, número apagado), esmaecendo por cima. */
+.sd-fantasmas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sd-fantasma {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  font-family: var(--fonte-numeros);
+  line-height: 1;
+}
+
+/* Dica, degrau 3: as casas que provam o passo ganham contorno pontilhado ocre. */
+.sd-c[data-porque] {
+  outline: 2px dotted var(--dica);
+  outline-offset: -4px;
+}
+
+/* Dica, degraus 1 e 2: contorno tracejado na unidade (por cima das casas, sem cobrir números). */
+.sd-dica-unidade {
+  position: absolute;
+  outline: 3px dashed var(--dica);
+  outline-offset: 0;
+  border-radius: 3px;
+  pointer-events: none;
+  animation: sd-surge 300ms var(--curva);
+}
+@keyframes sd-surge {
+  from { opacity: 0; }
+}
+
+/* Erro: risco diagonal por trás do número. */
+.sd-c[data-erro] {
+  background-image: linear-gradient(to top right, transparent calc(50% - 1px), var(--erro) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+}
+
+.sd-num {
+  position: relative;
+  animation: sd-entra 120ms var(--curva-entra);
+}
+.sd-grafite {
+  color: var(--lapis);
+  font-weight: 400;
+  font-size: 0.8em;
+  animation: none;
+}
+
+/* A tinta assentando: já legível no primeiro quadro (opacidade 0,55). */
+@keyframes sd-entra {
+  from { transform: scale(var(--entra-escala)); opacity: 0.55; }
+}
+
+/* Anotações: grade 3×3 de posição fixa. */
+.sd-notas {
+  position: absolute;
+  inset: 2px;
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  place-items: center;
+  font-size: max(10px, calc(var(--fator-anotacao) * var(--tam)));
+  font-weight: var(--peso-anotacao);
+  color: var(--lapis);
+}
+.sd-notas span {
+  overflow: hidden;
+}
+.sd-notas span[data-acesa] {
+  display: grid;
+  place-items: center;
+  width: 1.45em;
+  height: 1.45em;
+  border-radius: 50%;
+  background: var(--bolinha);
+  color: var(--tinta);
+  font-weight: var(--peso-anotacao-acesa);
+}
+
+/* --- Pausa: a capa do caderno cobre o tabuleiro --- */
+
+.sd-capa {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 24px;
+  border-radius: var(--raio-tabuleiro);
+  background: var(--capa);
+  color: var(--sobre-capa);
+}
+.sd-capa-nivel {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+.sd-botao.sd-botao-capa {
+  min-width: 200px;
+  background: var(--sobre-capa);
+  color: var(--capa);
+  border-color: transparent;
+}
+
+/* --- Embaixo: respiro, recado, ferramentas e teclado --- */
+
+.sd-respiro {
+  flex: 1;
+  min-height: 0;
+}
+
+.sd-recado {
+  height: var(--recado-altura);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  font-size: 15px;
+  color: var(--tinta-suave);
+  text-align: center;
+}
+
+.sd-refazer {
+  position: absolute;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--superficie);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+/* Com o Refazer, o recado fica à direita dele (sem passar por cima). */
+.sd-recado:has(.sd-refazer) {
+  padding-left: 96px;
+  font-size: 13px;
+}
+.sd-recado:has(.sd-refazer) .sd-faixa-resto {
+  display: none;
+}
+.sd-refazer .sd-icone {
+  width: 18px;
+  height: 18px;
+}
+
+.sd-faixa-pincel {
+  display: inline-flex;
+  align-items: center;
+  color: var(--tinta);
+}
+.sd-faixa-pincel b {
+  color: var(--caneta);
+}
+.sd-faixa-pincel .sd-botao-icone {
+  width: 36px;
+  height: 36px;
+}
+
+.sd-ferramentas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sd-ferramenta {
+  height: var(--ferramenta-altura);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  border: 0;
+  border-radius: var(--raio);
+  background: transparent;
+  font-weight: 600;
+  /* "Lápis ligado" numa linha só, até em 320 px. */
+  font-size: clamp(11px, 3.4vw, 12.5px);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sd-ferramenta[data-ligada] {
+  background: var(--tinta);
+  color: var(--sobre-tinta);
+}
+.sd-ferramenta[aria-disabled='true'] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.sd-teclado {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: var(--tecla-vao);
+  margin-top: 10px;
+  touch-action: none;
+}
+
+.sd-tecla {
+  position: relative;
+  height: var(--tecla-altura);
+  padding: 0;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-tecla);
+  background: var(--tecla);
+  box-shadow: 0 2px 0 var(--sombra-tecla);
+  color: var(--tinta);
+  font-family: var(--fonte-numeros);
+  font-weight: 600;
+  font-size: 26px;
+  cursor: pointer;
+}
+.sd-tecla[data-apertada] {
+  background: var(--tecla-apertada);
+  box-shadow: none;
+  transform: translateY(1px);
+}
+/* Segurando: a tecla enche de baixo (150 → 400 ms); toque rápido não pisca ([7]). */
+.sd-tecla > span {
+  position: relative;
+}
+.sd-tecla[data-apertada]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--caneta);
+  opacity: 0.35;
+  transform-origin: bottom;
+  animation: sd-enche 250ms linear 150ms both;
+}
+@keyframes sd-enche {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+/* Reduzido: a tecla só escurece (5.3), nada sobe. */
+.sd[data-movimento='reduzido'] .sd-tecla[data-apertada]::before {
+  animation-name: sd-surge;
+}
+.sd-tecla[data-esgotada] {
+  opacity: var(--tecla-esgotada-opacidade);
+  cursor: default;
+}
+.sd-tecla[data-travada] {
+  background: var(--caneta);
+  border-color: var(--caneta);
+  color: var(--sobre-caneta);
+  box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.25);
+  transform: translateY(1px);
+}
+/* Lápis ligado: o número pequeno, na posição da anotação. */
+.sd-teclado[data-lapis] .sd-tecla {
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  place-items: center;
+  padding: 6px 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--lapis);
+}
+.sd-teclado[data-lapis] .sd-tecla[data-travada] {
+  color: var(--sobre-caneta);
+}
+
+/* --- Folhas na área do teclado: menu da pausa, confirmação, resultado --- */
+
+.sd-menu {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 8px;
+}
+
+.sd-item {
+  min-height: 52px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--raio);
+  background: transparent;
+  text-align: left;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sd-item:active {
+  background: var(--tecla-apertada);
+}
+
+.sd-folha {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+.sd-folha p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.sd-confirmacao-botoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.sd-resultado {
+  text-align: center;
+}
+.sd-resolvido {
+  font-family: var(--fonte-mao);
+  font-size: 34px !important;
+  font-weight: 600;
+  color: var(--caneta);
+}
+.sd-resultado-tempo {
+  font: 700 28px var(--fonte-numeros) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* [10] Grade cheia com erro: a faixa no lugar do teclado. */
+.sd-faixa-cheia {
+  margin-top: 10px;
+  min-height: var(--tecla-altura);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--borda);
+  border-left: 4px solid var(--erro);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  animation: sd-aparece 150ms var(--curva);
+}
+.sd-faixa-cheia p {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.sd-faixa-cheia .sd-botao {
+  min-width: 72px;
+}
+.sd-faixa-cheia small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--tinta-suave);
+}
+.sd-faixa-botoes {
+  display: grid;
+  gap: 6px;
+}
+.sd-faixa-botoes .sd-botao {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+}
+
+/* [8] A folha de ajuda, no lugar das ferramentas e do teclado. */
+.sd-ajuda {
+  gap: 10px;
+  padding: 8px 14px 14px;
+  border-top: 4px solid var(--dica);
+  animation: sd-aparece 150ms var(--curva);
+}
+.sd-ajuda .sd-botao {
+  min-height: 48px;
+}
+.sd-ajuda-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: -10px;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--dica);
+}
+.sd-ajuda-topo .sd-botao-icone {
+  width: 40px;
+  height: 40px;
+}
+.sd-ajuda-texto {
+  display: grid;
+  gap: 4px;
+}
+.sd-ajuda .sd-ajuda-tecnica,
+.sd-ajuda .sd-ajuda-nota {
+  font-size: 14px;
+  color: var(--tinta-suave);
+}
+.sd-ajuda-nota {
+  text-align: center;
+}
+.sd-ajuda-escolhas {
+  display: grid;
+  gap: 12px;
+}
+.sd-ajuda-aviso {
+  display: grid;
+  justify-items: start;
+  padding-left: 10px;
+  border-left: 4px solid var(--dica);
+}
+.sd-ajuda .sd-ajuda-aviso p {
+  font-size: 15px;
+}
+.sd-ajuda-aviso .sd-link {
+  min-height: 40px;
+  padding: 0;
+}
+.sd-ajuda-linha {
+  width: 100%;
+  margin: 2px 0;
+  border: 0;
+  border-top: 1px solid var(--borda);
+}
+/* Os dois contam como ajuda: vão largo para um não ser tocado pelo outro. */
+.sd-ajuda-extras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.sd-ajuda-extras .sd-botao {
+  padding: 0 8px;
+  font-size: 15px;
+}
+/* Tela baixa (320×600): a folha cabe sem rolar. */
+@media (max-height: 640px) {
+  .sd-ajuda { gap: 6px; padding: 2px 12px 8px; }
+  .sd-ajuda .sd-botao { min-height: 44px; }
+  .sd-ajuda-topo .sd-botao-icone { width: 36px; height: 36px; }
+  .sd-ajuda .sd-ajuda-texto p { font-size: 16px; }
+  .sd-ajuda-linha { margin: 0; }
+}
+.sd-botao-duplo {
+  display: grid;
+  place-content: center;
+  line-height: 1.15;
+}
+.sd-botao-duplo small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tinta-suave);
+}
+
+@keyframes sd-aparece {
+  from { opacity: 0; transform: translateY(var(--desloca)); }
+}
+
+/* [14] O cartão da vitória: folha de papel com a fita na cor da capa. */
+.sd-vitoria {
+  position: relative;
+  border-top: 6px solid var(--capa);
+  animation: sd-aparece 200ms var(--curva);
+}
+.sd-vitoria-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sd-vitoria-topo .sd-nivel {
+  font-size: 15px;
+}
+.sd-vitoria .sd-resultado-tempo {
+  text-align: center;
+}
+.sd-vitoria-linhas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sd-vitoria-linhas p {
+  font-size: 15px !important;
+  color: var(--tinta-suave);
+  text-align: left;
+}
+.sd-ordem {
+  display: grid;
+  grid-template-columns: repeat(3, 20px);
+  gap: 2px;
+  padding: 2px;
+  background: var(--linha-caixa);
+  border-radius: 4px;
+  flex: none;
+}
+.sd-ordem span {
+  display: grid;
+  place-items: center;
+  height: 20px;
+  background: var(--celula);
+  font: 600 12px var(--fonte-numeros);
+  font-variant-numeric: tabular-nums;
+}
+.sd-vitoria-botoes {
+  display: flex;
+  justify-content: center;
+}
+/* Tela baixa (320×600): o cartão inteiro cabe sem rolar; o recorde ao lado do tempo, a ordem ao lado das ajudas. */
+@media (max-height: 640px) {
+  .sd-vitoria {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'topo topo' 'tempo recorde' 'ajudas ordem' 'botao botao' 'links links';
+    gap: 4px 12px;
+    padding: 8px 14px;
+  }
+  .sd-vitoria .sd-ordem span { height: 16px; }
+  .sd-vitoria-topo { grid-area: topo; }
+  .sd-vitoria .sd-resultado-tempo { grid-area: tempo; text-align: left; font-size: 24px !important; }
+  .sd-vitoria-linhas { display: contents; }
+  .sd-vitoria-linhas p { grid-area: ajudas; }
+  .sd-vitoria .sd-ordem { grid-area: ordem; align-self: center; justify-self: end; }
+  .sd-vitoria .sd-botao-principal { grid-area: botao; min-height: 44px; }
+  .sd-vitoria-botoes { grid-area: links; }
+  .sd-vitoria .sd-resolvido { font-size: 28px !important; }
+  .sd-folha.sd-vitoria .sd-recorde { grid-area: recorde; align-self: center; text-align: right; font-size: 14px; line-height: 1.2; }
+  .sd-folha.sd-vitoria .sd-vitoria-linhas p { font-size: 14px !important; line-height: 1.3; }
+  .sd-folha.sd-vitoria .sd-resolvido-dia { font-size: 24px !important; }
+  /* O do dia: o nível já está na faixa de cima; o título cabe numa linha. */
+  .sd-vitoria-topo:has(.sd-resolvido-dia) { justify-content: center; }
+  .sd-vitoria-topo:has(.sd-resolvido-dia) .sd-nivel { display: none; }
+  /* A data já está no cartão do dia da abertura: aqui some para o cartão caber. */
+  .sd-partida .sd-vitoria .sd-vitoria-data { display: none; }
+  .sd-vitoria .sd-link { min-height: 32px; }
+}
+
+/* --- Botões e textos das telas de fora da partida --- */
+
+.sd-botao {
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--tecla);
+  box-shadow: 0 2px 0 var(--sombra-tecla);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sd-botao:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.sd-botao-principal {
+  background: var(--caneta);
+  border-color: var(--caneta);
+  color: var(--sobre-caneta);
+}
+.sd-botao-destrutivo {
+  color: var(--erro);
+}
+.sd-link {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--tinta-suave);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.sd-link-discreto {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.sd-link:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.sd-titulo {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 800;
+  text-align: center;
+}
+.sd-subtitulo,
+.sd-rotulo {
+  margin: 0;
+  color: var(--tinta-suave);
+  text-align: center;
+}
+.sd-rotulo {
+  margin-top: 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.sd-aviso {
+  margin: 0;
+  color: var(--erro);
+  text-align: center;
+}
+.sd-escolha {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.sd-escolha .sd-botao {
+  min-height: 44px;
+  padding: 0 6px;
+  font-size: 14px;
+  line-height: 1.15;
+}
+.sd-escolha .sd-botao[aria-checked='true'] {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--sobre-tinta);
+}
+
+.sd-rodape {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: var(--margem) var(--margem) calc(var(--margem) + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+}
+.sd-rodape > * {
+  width: min(100%, 540px);
+}
+
+/* ------------------------------------------------------------------ Telas de fora da partida */
+
+/* A partida guardada por baixo da Config e do Como jogar abertos da pausa. */
+.sd-guarda { display: contents; }
+.sd-guarda[hidden] { display: none; }
+
+.sd-tela {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 4px 16px 24px;
+  animation: sd-surge 200ms var(--curva);
+}
+
+.sd-topo {
+  min-height: var(--faixa-altura);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: -10px;
+}
+.sd-topo .sd-botao-icone {
+  justify-self: start;
+}
+.sd-topo-titulo {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* [1] Abertura */
+.sd-marca {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.sd-logo {
+  width: 96px;
+  height: 96px;
+  -webkit-user-drag: none;
+}
+.sd-botoes-abertura {
+  display: grid;
+  gap: 10px;
+}
+.sd-botao-duplo {
+  min-height: 64px;
+}
+.sd-botao-principal small {
+  color: inherit;
+  opacity: 0.9;
+}
+.sd-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 18px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+/* [17] O cartão do dia, com a tira na cor do nível sorteado. */
+.sd-dia {
+  display: grid;
+  justify-items: stretch;
+}
+.sd-dia-cartao {
+  display: grid;
+  gap: 4px;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 1px solid var(--borda);
+  border-left: 6px solid var(--capa);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  box-shadow: 0 2px 0 var(--sombra-tecla);
+  text-align: left;
+  cursor: pointer;
+}
+.sd-dia-cartao:disabled {
+  cursor: default;
+  box-shadow: none;
+}
+.sd-dia-titulo {
+  font-size: 17px;
+  font-weight: 700;
+}
+.sd-dia-linha {
+  font-size: 15px;
+  color: var(--tinta-suave);
+}
+.sd-dia-linha .sd-pontos,
+.sd-dia-linha b {
+  color: var(--nivel);
+}
+.sd-dia-antigo {
+  justify-self: start;
+  font-size: 15px;
+}
+
+/* [3] e [16]: cartões empilhados com a tira na cor da capa. */
+.sd-lista {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sd-cartao {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--borda);
+  border-left: 6px solid var(--capa);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  text-align: left;
+}
+button.sd-cartao {
+  box-shadow: 0 2px 0 var(--sombra-tecla);
+  cursor: pointer;
+}
+button.sd-cartao:active {
+  background: var(--tecla-apertada);
+}
+.sd-cartao-topo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.sd-cartao .sd-nivel {
+  font-size: 17px;
+}
+.sd-cartao-tempo {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--tinta-suave);
+}
+.sd-cartao-texto {
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--tinta-suave);
+}
+.sd-selo {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--nivel);
+  color: var(--superficie);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* [16] Estatísticas */
+.sd-resumo {
+  margin: 0;
+  color: var(--tinta-suave);
+  text-align: center;
+}
+.sd-vazio {
+  display: grid;
+  gap: 14px;
+  padding: 16px 0;
+  text-align: center;
+}
+.sd-vazio p {
+  margin: 0;
+  font-size: 17px;
+}
+.sd-semana {
+  display: grid;
+  gap: 8px;
+}
+.sd-semana ol {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.sd-semana li {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--tinta-suave);
+}
+.sd-semana b {
+  height: 24px;
+  font-size: 20px;
+  line-height: 24px;
+  color: var(--tinta-suave);
+}
+.sd-semana li[data-marca='feito'] b {
+  color: var(--caneta);
+}
+.sd-semana li[data-marca='hoje'] {
+  color: var(--tinta);
+  font-weight: 700;
+}
+
+/* [13] Config */
+.sd-config {
+  gap: 4px;
+}
+.sd-grupo {
+  margin: 14px 0 2px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+.sd-chave {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-size: 17px;
+  cursor: pointer;
+}
+.sd-chave-trilho {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  border: 2px solid var(--linha-fina);
+  background: var(--tecla);
+  transition: background-color 150ms var(--curva);
+}
+.sd-chave-trilho::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--linha-fina);
+  transition: transform 150ms var(--curva);
+}
+.sd-chave[aria-checked='true'] .sd-chave-trilho {
+  border-color: var(--caneta);
+  background: var(--caneta);
+}
+.sd-chave[aria-checked='true'] .sd-chave-trilho::after {
+  background: var(--sobre-caneta);
+  transform: translateX(20px);
+}
+.sd-campo {
+  display: grid;
+  gap: 6px;
+  padding: 6px 0;
+}
+.sd-campo-rotulo {
+  font-size: 17px;
+}
+.sd-explica {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--tinta-suave);
+}
+.sd-config > .sd-link {
+  align-self: center;
+  margin-top: 12px;
+}
+/* A prévia: um pedaço 3×3 do tabuleiro. */
+.sd-previa {
+  container-type: inline-size;
+  align-self: center;
+  width: 156px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espessura-fina);
+  padding: var(--espessura-caixa);
+  border-radius: var(--raio-tabuleiro);
+  background: var(--linha-caixa);
+}
+.sd-previa .sd-c {
+  --tam: calc((100cqi - 2px) / 3);
+}
+
+/* [2] Como jogar */
+.sd-como {
+  justify-content: center;
+  text-align: center;
+}
+.sd-como-cartao {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 18px 16px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  animation: sd-aparece 200ms var(--curva);
+}
+.sd-como-titulo {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+/* O título recebe o foco só para o leitor de tela começar dele: sem anel. */
+.sd-como-titulo:focus {
+  outline: none;
+}
+.sd-como-cartao p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.sd-como-pontos {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0;
+}
+.sd-como-pontos span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--linha-fina);
+}
+.sd-como-pontos span[data-atual] {
+  background: var(--caneta);
+}
+.sd-mini {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.sd-mini-grade {
+  display: grid;
+  grid-template-columns: repeat(9, 18px);
+  grid-auto-rows: 18px;
+  border: 2px solid var(--linha-caixa);
+  background: var(--celula);
+  font: 700 11px var(--fonte-numeros);
+}
+.sd-mini-grade span {
+  display: grid;
+  place-items: center;
+  border-right: 1px solid var(--linha-fina);
+  border-bottom: 1px solid var(--linha-fina);
+}
+.sd-mini-grade span:nth-child(9n + 3),
+.sd-mini-grade span:nth-child(9n + 6) {
+  border-right: 2px solid var(--linha-caixa);
+}
+.sd-mini-grade span:nth-child(n + 19):nth-child(-n + 27),
+.sd-mini-grade span:nth-child(n + 46):nth-child(-n + 54) {
+  border-bottom: 2px solid var(--linha-caixa);
+}
+.sd-mini-grade span[data-aceso] {
+  background: var(--igual);
+}
+.sd-mini-grade span[data-sel] {
+  background: var(--selecionada);
+  box-shadow: inset 0 0 0 2px var(--caneta);
+  color: var(--caneta);
+}
+.sd-mini-teclas {
+  display: grid;
+  grid-template-columns: repeat(9, 20px);
+  gap: 2px;
+  font: 600 12px var(--fonte-numeros);
+}
+.sd-mini-teclas span {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  border-radius: 4px;
+  background: var(--tecla);
+  border: 1px solid var(--borda);
+}
+.sd-mini-teclas span[data-apertada] {
+  background: var(--caneta);
+  color: var(--sobre-caneta);
+}
+.sd-mini-casa {
+  position: relative;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  width: 96px;
+  height: 96px;
+  padding: 4px;
+  border: 2px solid var(--linha-caixa);
+  border-radius: 6px;
+  background: var(--celula);
+  font: 500 22px var(--fonte-numeros);
+  color: var(--lapis);
+}
+.sd-mini-casa span {
+  display: grid;
+  place-items: center;
+}
+.sd-mini-casa .sd-mini-dica {
+  position: absolute;
+  right: -18px;
+  bottom: -14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--marca-texto);
+  color: var(--dica);
+}
+
+/* [4] Preparando: uma grade vazia a lápis, num vai e vem calmo. */
+.sd-preparando {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.sd-grade-lapis {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  grid-auto-rows: 48px;
+  border: 2px solid var(--lapis);
+  border-radius: 6px;
+  animation: sd-lapis 1.6s ease-in-out infinite alternate;
+}
+.sd-grade-lapis span {
+  border: 1px solid var(--linha-fina);
+}
+@keyframes sd-lapis {
+  from { opacity: 0.35; }
+}
+
+/* [14] A linha do recorde. */
+.sd-folha .sd-recorde {
+  font-weight: 700;
+  color: var(--nivel);
+}
+
+.sd[data-movimento='reduzido'] .sd-grade-lapis {
+  animation: none;
+}
+
+/* Na faixa do topo, o nível do dia ("Do dia · ●●● Difícil") não passa por cima do tempo. */
+.sd-faixa .sd-nivel {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sd-faixa-dia {
+  font-size: 13px;
+  font-weight: 600;
+}
+/* O título do dia é mais longo: menor, para o cartão caber sem rolar. */
+.sd-folha .sd-resolvido-dia {
+  font-size: 26px !important;
+  line-height: 1.1;
+}
+/* Os cartões do Como jogar têm a mesma altura: o botão não pula de lugar. */
+.sd-como-cartao {
+  min-height: 360px;
+  align-content: center;
+}
+
+/* ------------------------------------------------------------------ Efeitos da partida (5.3) */
+
+/* Folha nova: o tabuleiro esmaece ao aparecer. */
+.sd-tab {
+  animation: sd-surge 180ms var(--curva);
+}
+
+/* A tecla esgotada apaga devagar, depois do pulso do número (+150 ms, 250 ms). */
+.sd-tecla {
+  transition: opacity 250ms var(--curva);
+}
+.sd-tecla[data-esgotada] {
+  transition-delay: 150ms;
+}
+
+/* Lápis: cada algarismo encolhe para a posição da anotação; ao desligar, volta. */
+.sd-teclado[data-lapis] .sd-tecla > span {
+  animation: sd-encolhe 140ms var(--curva-entra);
+}
+.sd-teclado:not([data-lapis]) .sd-tecla > span {
+  animation: sd-cresce 140ms var(--curva-entra);
+}
+@keyframes sd-encolhe {
+  from { opacity: 0; transform: scale(calc(1 + (var(--entra-escala) - 1) * 8)); }
+}
+@keyframes sd-cresce {
+  from { opacity: 0; transform: scale(calc(1 - (var(--entra-escala) - 1) * 4)); }
+}
+
+/* ------------------------------------------------------------------ "Folha concluída" (5.4) */
+
+/* Na faixa do topo, cada coisa no seu lugar: "Folha concluída" entra por cima delas. */
+.sd-faixa > .sd-nivel { grid-area: 1 / 1; }
+.sd-faixa > .sd-tempo { grid-area: 1 / 2; }
+.sd-faixa > .sd-botao-icone { grid-area: 1 / 3; }
+.sd-concluida {
+  grid-area: 1 / 1 / 2 / 4;
+  justify-self: center;
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--nivel);
+  animation: sd-surge 200ms var(--curva) 1100ms both;
+}
+.sd-partida[data-final] .sd-faixa > :not(.sd-concluida) {
+  animation: sd-some 200ms var(--curva) 1100ms forwards;
+}
+@keyframes sd-some {
+  to { opacity: 0; visibility: hidden; }
+}
+
+/* Cruz, caixa e iguais esmaecem; o azul de caneta vira tinta quando a luz passa. */
+.sd-partida[data-final] .sd-c {
+  transition: background-color 200ms var(--curva);
+}
+.sd-tab[data-final] .sd-c[data-tinta='jogador'] {
+  color: var(--tinta);
+  transition: background-color 200ms var(--curva), color 250ms linear var(--tinta-em, 0ms);
+}
+
+/* O visto de professor, fora das células, na cor do nível. */
+.sd-visto {
+  position: absolute;
+  top: -30px;
+  right: -4px;
+  width: 44px;
+  height: 37px;
+  overflow: visible;
+  pointer-events: none;
+}
+.sd-visto path {
+  fill: none;
+  stroke: var(--nivel);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: sd-visto 380ms var(--curva-entra) 1000ms forwards;
+}
+@keyframes sd-visto {
+  to { stroke-dashoffset: 0; }
+}
+
+/* O cartão sobe como o rodapé da página; o retrato das caixas aparece em ordem. */
+.sd-partida[data-final] .sd-vitoria {
+  animation: sd-sobe 260ms var(--curva-entra) 1500ms both;
+}
+@keyframes sd-sobe {
+  from { opacity: 0; transform: translateY(var(--sobe)); }
+}
+.sd-partida[data-final] .sd-ordem span {
+  animation: sd-surge 150ms var(--curva) calc(1760ms + var(--ordem, 0) * 60ms) both;
+}
+
+/* Um toque pula para o fim. */
+.sd-pular {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+}
+
+/* Reduzido (~1 s): a folha acende junta; visto e título esmaecem; o cartão em 800 ms. */
+.sd[data-movimento='reduzido'] .sd-visto path {
+  stroke-dashoffset: 0;
+  animation: none;
+}
+.sd[data-movimento='reduzido'] .sd-visto {
+  animation: sd-surge 500ms var(--curva) 450ms both;
+}
+.sd[data-movimento='reduzido'] .sd-concluida {
+  animation: sd-surge 500ms var(--curva) 450ms both;
+}
+.sd[data-movimento='reduzido'] .sd-partida[data-final] .sd-faixa > :not(.sd-concluida) {
+  animation: sd-some 300ms var(--curva) 450ms forwards;
+}
+.sd[data-movimento='reduzido'] .sd-partida[data-final] .sd-vitoria {
+  animation: sd-surge 200ms var(--curva) 800ms both;
+}
+.sd[data-movimento='reduzido'] .sd-partida[data-final] .sd-ordem span {
+  animation: none;
+}
+
+/* Pulado: tudo no estado final, sem esperar. */
+.sd-partida[data-final='pulado'] .sd-visto,
+.sd-partida[data-final='pulado'] .sd-visto path,
+.sd-partida[data-final='pulado'] .sd-concluida,
+.sd-partida[data-final='pulado'] .sd-vitoria,
+.sd-partida[data-final='pulado'] .sd-ordem span {
+  animation: none;
+  stroke-dashoffset: 0;
+}
+.sd-partida[data-final='pulado'] .sd-faixa > :not(.sd-concluida) {
+  animation: none;
+  visibility: hidden;
+}
+.sd-partida[data-final='pulado'] .sd-tab[data-final] .sd-c {
+  transition: none;
+}
+
+/* ------------------------------------------------------------------ Acessibilidade (6) */
+
+/* Sobre a capa do nível, o anel de foco é do papel (a caneta some no índigo e no vinho). */
+/* Telas baixas (320×600): o menu da pausa cabe sem rolar (itens de 44 px, o mínimo de toque). */
+@media (max-height: 640px) {
+  .sd-item {
+    min-height: 44px;
+  }
+  .sd-menu {
+    gap: 0;
+    padding-bottom: 4px;
+  }
+}
+
+.sd-capa button:focus-visible {
+  outline-color: var(--sobre-capa);
+}
+
+/* O balão de primeira vez é mais longo que um recado: menor, para caber nos 40 px. */
+.sd-recado[data-balao] {
+  font-size: 13px;
+  line-height: 1.25;
+}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { forcarAtualizacao } from '../core/atualizacao';
 import { buscarJogo } from '../core/catalogo';
 import type { Kit } from '../core/jogo';
+import { corDaBarra } from './barra';
 import { capturarVoltar, sairParaCatalogo } from '../core/rotas';
 import { codigoValido } from '../core/sala/contrato';
 import { ClienteDaSala } from '../net/cliente';
@@ -97,6 +98,7 @@ function Conectada({
       modo: 'varios-aparelhos',
       sala: cliente,
       aoVoltar: capturarVoltar,
+      corDaBarra,
       // Sai da sala, mas o "Voltar para a sala" continua no catálogo (com × para
       // dispensar): quem saiu sem querer volta com um toque, retomando o lugar pelo nome.
       sair: () => {

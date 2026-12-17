@@ -5,8 +5,10 @@ import { capturarVoltar, irPara, linkPara, sairParaCatalogo } from '../core/rota
 import { saveDoJogo } from '../core/saves';
 import { criarSala } from '../net/api';
 import { salvarIdentidade } from '../net/identidade';
+import { corDaBarra } from './barra';
 import { Hospedeiro } from './Hospedeiro';
 import { PedirNome } from './PedirNome';
+import { IconeDoJogo } from './IconeDoJogo';
 import { Selos } from './Selos';
 import { Tela } from './Tela';
 
@@ -54,7 +56,7 @@ const kits = new Map<string, Kit>();
 function kitUmAparelho(jogo: string): Kit {
   let kit = kits.get(jogo);
   if (!kit) {
-    kit = { modo: 'um-aparelho', sair: sairParaCatalogo, aoVoltar: capturarVoltar, save: saveDoJogo(jogo, 'um-aparelho') };
+    kit = { modo: 'um-aparelho', sair: sairParaCatalogo, aoVoltar: capturarVoltar, corDaBarra, save: saveDoJogo(jogo, 'um-aparelho') };
     kits.set(jogo, kit);
   }
   return kit;
@@ -81,9 +83,7 @@ function CriarSala({ jogo }: { jogo: Manifesto }) {
 function Apresentacao({ jogo }: { jogo: Manifesto }) {
   return (
     <section className="apresentacao">
-      <span className="apresentacao-emoji" aria-hidden>
-        {jogo.emoji}
-      </span>
+      <IconeDoJogo jogo={jogo} className="apresentacao-emoji" />
       <p>{jogo.descricao}</p>
       <p className="jogadores">{textoJogadores(jogo.jogadores)}</p>
       <Selos jogo={jogo} />

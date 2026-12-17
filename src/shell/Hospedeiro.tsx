@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Desmontar, Kit, Manifesto } from '../core/jogo';
+import { devolverCorDaBarra } from './barra';
 import { Tela } from './Tela';
 
 type Situacao = 'carregando' | 'jogando' | 'erro';
 
 /**
  * Baixa o código do jogo, entrega a ele um espaço na tela e o kit,
- * e desmonta tudo ao sair. O shell nunca toca no que o jogo desenha.
+ * e desmonta tudo ao sair (devolvendo a cor da barra de status). O shell nunca toca no que o jogo desenha.
  *
  * `kit` precisa ser estável (mesmo objeto entre renderizações): trocar o kit
  * remonta o jogo.
@@ -33,6 +34,8 @@ export function Hospedeiro({ jogo, kit, carregar }: { jogo: Manifesto; kit: Kit;
     return () => {
       cancelado = true;
       desmontar?.();
+      // O jogo pode ter trocado a cor da barra de status e esquecido de devolver.
+      devolverCorDaBarra();
     };
   }, [jogo.id, kit, carregar]);
 

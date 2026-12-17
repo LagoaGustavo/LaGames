@@ -7,6 +7,7 @@
     "dev": "vite",
     "dev:worker": "vite build && wrangler dev --port 8787",
     "test": "vitest run",
+    "cobertura": "vitest run --coverage",
     "checar": "tsc -p tsconfig.json && tsc -p worker/tsconfig.json && tsc -p tsconfig.node.json",
     "build": "npm run checar && npm test && vite build",
     "previa": "npm run build && wrangler dev",
@@ -15,6 +16,7 @@
     "tipos-worker": "wrangler types"
   },
   "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
     "@fontsource-variable/nunito": "^5.3.1",
     "@fontsource-variable/shantell-sans": "^5.3.1",
     "canvas-confetti": "^1.9.4",
@@ -28,6 +30,7 @@
     "@types/react-dom": "^19.3.0",
     "@vite-pwa/assets-generator": "^2.0.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "typescript": "^7.0.2",
     "vite": "^8.4.3",
     "vite-plugin-pwa": "^2.0.0",
