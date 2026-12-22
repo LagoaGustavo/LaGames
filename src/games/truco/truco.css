@@ -1,0 +1,2281 @@
+/* Truco — identidade "Boteco" (docs/jogos/truco-design.md, seção 2; tokens de
+   prototipos/truco/identidade-tokens.css). Mesa de feltro verde (padrão) ou de madeira, à escolha de
+   cada um na Config; parede de azulejo, lousa a giz, carta creme e o carimbo dos gritos. Sem copo nem
+   bebida. Sem claro/escuro: o que muda é só o estilo de mesa (.tc-mesa-madeira).
+   Prefixo .tc / --tc- para não vazar no shell nem nos outros jogos. Contrastes WCAG ao lado de cada par
+   (design 2.5). */
+
+.tc {
+  color-scheme: dark;
+
+  /* ---------- Superfícies ---------- */
+  --tc-azulejo: #0f3b33;          /* fundo: parede de azulejo; theme-color durante o jogo */
+  --tc-azulejo-rejunte: #174a40;  /* linhas do azulejo, 1 px a cada 32 px (só textura) */
+
+  /* Estilo de mesa, padrão FELTRO VERDE (a toalha de mesa de jogo), escurecido até as cores de dupla
+     passarem como texto (o verde clássico #1C5A36 dava azul 4,0:1). */
+  --tc-mesa: #174b30;             /* azul 4,9:1 · laranja 5,2:1 · giz 8,8:1 · carta 9,5:1 · mostarda 5,9:1 */
+  --tc-mesa-textura: radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, #00000033 100%); /* só escurece a borda */
+  --tc-mesa-borda: #6b4428;       /* borda de madeira da mesa de jogo: separa o feltro do azulejo */
+  --tc-mesa-borda-largura: 6px;
+  --tc-mesa-veio: #5e3e25;        /* só a madeira usa */
+  --tc-lousa: #262a29;            /* grafite: a lousa verde sumiria no feltro (azul 7,0 · laranja 7,4 · giz 12,7) */
+  --tc-lousa-moldura: #6b4428;    /* moldura de madeira escura, a mesma da borda */
+  --tc-verso: #6b1e2a;            /* verso vinho (o azulejo sumiria no verde); filete creme 9,5:1 sobre o feltro */
+
+  /* ---------- Texto ---------- */
+  --tc-texto: #f2f0e6;            /* feltro 8,8:1 · madeira 10,2:1 · azulejo 10,9:1 */
+  --tc-texto-suave: #c9bba6;      /* feltro 5,3:1 · madeira 6,2:1 · azulejo 6,6:1 */
+  --tc-giz: #f2f0e6;
+  --tc-giz-suave: #a9b5ae;        /* rótulos da lousa: 6,5:1 na verde, 6,9:1 na grafite */
+
+  /* ---------- Carta ---------- */
+  --tc-carta: #fff8ec;            /* feltro 9,5:1 · madeira 11,1:1 */
+  --tc-carta-borda: #d8cbb5;
+  --tc-carta-sombra: 0 2px 0 #00000040, 0 6px 14px #00000059; /* papelão grosso sobre a mesa */
+  --tc-tinta: #1b1b1b;            /* índice e naipe preto: 16,3:1 sobre a carta */
+  --tc-tinta-suave: #6b5f52;      /* 5,9:1 sobre o creme */
+  --tc-naipe-vermelho: #c62828;   /* copas e ouros: 5,3:1 sobre a carta */
+  --tc-naipe-preto: #1b1b1b;
+
+  /* ---------- Mostarda: letreiro, carimbo e as manilhas ---------- */
+  --tc-mostarda: #f2bf2e;         /* feltro 5,9:1 · madeira 6,8:1 */
+  --tc-sobre-mostarda: #1b1b1b;   /* 10,1:1 */
+  /* REGRA: mostarda nunca carrega informação de dupla (laranja × mostarda na deuteranopia: ΔE 4,4). */
+
+  /* ---------- Cores de dupla: azul (lugares 0 e 2) × laranja (1 e 3), iguais em todos os celulares ---------- */
+  --tc-azul: #7db8ff;             /* feltro 4,9:1 · madeira 5,7:1 · lousas 7,0/6,7:1 · azulejo 6,0:1 · tinta 8,3:1 */
+  --tc-laranja: #ffa552;          /* feltro 5,2:1 · madeira 6,0:1 · lousas 7,4/7,1:1 · azulejo 6,4:1 · tinta 8,8:1 */
+  --tc-azul-tinta: #1f5faf;       /* só sobre o creme: 6,0:1 */
+  --tc-laranja-tinta: #a8490b;    /* só sobre o creme: 5,5:1 */
+  --tc-cor: var(--tc-texto);      /* cada elemento de dupla usa só --tc-cor e --tc-cor-tinta */
+  --tc-cor-tinta: var(--tc-tinta);
+
+  /* ---------- Vez, foco e estados ---------- */
+  --tc-anel-vez: #f2f0e6;         /* anel de giz branco (não é cor de dupla) */
+  --tc-anel-foco: #f2f0e6;
+  --tc-veu: #0b1a16cc;
+  --tc-desligado: 0.4;
+
+  /* ---------- Tipografia ---------- */
+  --tc-fonte-interface: 'Nunito Truco', system-ui, sans-serif;
+  --tc-fonte-giz: 'Shantell Truco', 'Nunito Truco', system-ui, sans-serif;
+  --tc-peso-nome: 700;
+  --tc-tam-nome: 1rem;            /* nomes: mínimo 16 px */
+  --tc-tam-miudo: 0.875rem;       /* nada abaixo de 14 px */
+  --tc-tam-placar: 2rem;
+
+  /* ---------- Tamanhos ---------- */
+  --tc-carta-mao: clamp(84px, calc(50vw - 76px), 150px); /* 84 px em 320, 104 px em 360 */
+  --tc-leque-escala: 1.1;
+  --tc-leque-passo: 0.62;
+  --tc-carta-mesa: clamp(60px, 18vw, 96px);
+  --tc-borda-dupla: 4px;          /* anel na cor da dupla, POR FORA da carta jogada */
+  --tc-filete-manilha: 2px;       /* filete de tinta por fora do anel das manilhas (2.5, regra 2) */
+  --tc-alvo-min: 44px;
+  --tc-alvo-objeto: 48px;
+  --tc-botao-truco: 72px;
+  --tc-botao-truco-pequeno: 64px;
+  --tc-borda-gesto: 28px;
+
+  /* ---------- Movimento ---------- */
+  --tc-carimbo-entrada: 160ms;
+  --tc-carimbo-fica: 1200ms;
+  --tc-tremor: 220ms;
+  --tc-carta-voa: 260ms;
+  --tc-arremesso: 650ms;
+  --tc-arremesso-some: 800ms;
+  --tc-ease-tranco: cubic-bezier(0.2, 1.6, 0.4, 1);
+  --tc-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  position: relative;
+  min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  font-family: var(--tc-fonte-interface);
+  color: var(--tc-texto);
+  background: var(--tc-azulejo);
+}
+
+/* ---------- Duplas (só 4 jogadores) ---------- */
+.tc-dupla-azul { --tc-cor: var(--tc-azul); --tc-cor-tinta: var(--tc-azul-tinta); }
+.tc-dupla-laranja { --tc-cor: var(--tc-laranja); --tc-cor-tinta: var(--tc-laranja-tinta); }
+
+/* ---------- Estilo de mesa: madeira (o feltro é o padrão do .tc) ---------- */
+/* O feltro de volta dentro de uma mesa de madeira (a prévia da Config). */
+.tc-mesa-feltro {
+  --tc-mesa: #174b30;
+  --tc-mesa-textura: radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, #00000033 100%);
+  --tc-mesa-borda: #6b4428;
+  --tc-mesa-borda-largura: 6px;
+  --tc-lousa: #262a29;
+  --tc-lousa-moldura: #6b4428;
+  --tc-verso: #6b1e2a;
+}
+.tc.tc-mesa-madeira,
+.tc-mesa-madeira {
+  --tc-mesa: #4e321d;             /* azul 5,7:1 · laranja 6,0:1 · giz 10,2:1 · carta 11,1:1 */
+  --tc-mesa-textura: repeating-linear-gradient(176deg, transparent 0 22px, var(--tc-mesa-veio) 22px 25px, transparent 25px 61px);
+  --tc-mesa-borda: #3a2414;       /* quina do tampo */
+  --tc-mesa-borda-largura: 3px;
+  --tc-lousa: #22302b;            /* lousa verde (azul 6,7 · laranja 7,1 · giz 12,1) */
+  --tc-lousa-moldura: #9a6b3f;    /* pinho, mais clara, para não sumir junto do tampo escuro */
+  --tc-verso: #0f3b33;            /* verso de azulejo: filete creme 11:1 sobre a madeira */
+}
+
+/* ---------- Superfícies (só CSS, sem imagem) ---------- */
+.tc-fundo-azulejo {
+  background-color: var(--tc-azulejo);
+  background-image:
+    linear-gradient(var(--tc-azulejo-rejunte) 1px, transparent 1px),
+    linear-gradient(90deg, var(--tc-azulejo-rejunte) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.tc-fundo-mesa {
+  background-color: var(--tc-mesa);
+  background-image: var(--tc-mesa-textura);
+  box-shadow: inset 0 0 0 var(--tc-mesa-borda-largura) var(--tc-mesa-borda);
+}
+
+/* ================================================================== Carta (componentes/Carta.tsx) */
+/* --tc-w é a largura da carta (a Carta põe quando recebe `largura`; senão, a da mesa). */
+.tc-carta {
+  --tc-w: var(--tc-carta-mesa);
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--tc-w);
+  aspect-ratio: 5 / 7;
+  border-radius: 8% / 5.714%;     /* cantos de 8% da largura */
+  box-shadow: var(--tc-carta-sombra);
+  vertical-align: top;
+}
+.tc-carta > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+/* Anel da dupla na mesa: 4 px POR FORA da carta, assentado na mesa (a cor nunca entra na face). */
+.tc-carta--anel {
+  box-shadow: 0 0 0 var(--tc-borda-dupla) var(--tc-cor), var(--tc-carta-sombra);
+}
+
+/* Na mesa, a manilha com anel ganha um filete de tinta de 2 px por fora do anel: separa o anel da
+   dupla do mostarda da manilha (colado num anel azul, pareceria laranja na deuteranopia) e das
+   chamas do zap (2.5, regra 2). */
+.tc-carta--anel.tc-carta--manilha {
+  box-shadow:
+    0 0 0 var(--tc-borda-dupla) var(--tc-cor),
+    0 0 0 calc(var(--tc-borda-dupla) + var(--tc-filete-manilha)) var(--tc-tinta),
+    var(--tc-carta-sombra);
+}
+
+/* ---------- Manilhas paradas: estilo Naipe vivo (o padrão) ----------
+   Onde não há PA (a carta da mesa, a mão do parceiro na mão de onze, o espectador): o desenho do
+   movimento reduzido da mão (componentes/manilhas/naipe-vivo.css), POR DENTRO do contorno da carta,
+   porque na mesa o anel da dupla fica colado por fora. Duas camadas já desenhadas, as duas com um
+   furo no índice (número e naipe sempre legíveis): ::after tinge o creme (multiply: a tinta
+   continua tinta) e ::before é a luz. Só as chamas do zap saem da carta, pela borda de cima e por
+   cima do filete de tinta. --tc-nv-u: 1 px de uma carta de 104. (A Carta rara: .tc-cr-parada, logo abaixo.) */
+.tc-nv-parada {
+  --tc-nv-u: calc(var(--tc-w) / 104);
+  --tc-nv-brilho: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 26 26'%3E%3Cg transform='rotate(45 12 12)'%3E%3Cpath d='M12 0C12.8 7.5 16.5 11.2 24 12C16.5 12.8 12.8 16.5 12 24C11.2 16.5 7.5 12.8 0 12C7.5 11.2 11.2 7.5 12 0Z' fill='%23E8A90C' stroke='%231B1B1B' stroke-opacity='.55' stroke-width='.9'/%3E%3Cpath d='M12 5.5C12.4 9.6 14.4 11.6 18.5 12C14.4 12.4 12.4 14.4 12 18.5C11.6 14.4 9.6 12.4 5.5 12C9.6 11.6 11.6 9.6 12 5.5Z' fill='%23FFFDF4'/%3E%3C/g%3E%3C/svg%3E");
+  isolation: isolate;               /* o multiply só mistura com a própria carta */
+}
+.tc-nv-parada::before,
+.tc-nv-parada::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 24% 30% at 16% 23%, transparent 70%, #000 100%);
+  mask-image: radial-gradient(ellipse 24% 30% at 16% 23%, transparent 70%, #000 100%);
+}
+.tc-nv-parada::before { z-index: 1; }
+.tc-nv-parada::after { mix-blend-mode: multiply; }
+
+/* Pica-fumo ♦: aro de ouro e duas estrelinhas sobre os naipes. O aro começa um pouco para dentro
+   (o branco, no multiply, deixa o creme como está): o mostarda não encosta no anel (2.5, regra 2). */
+.tc-nv-parada.tc-carta--forca-1::after {
+  opacity: 0.9;
+  box-shadow:
+    inset 0 0 0 calc(1.5 * var(--tc-nv-u)) #fff,
+    inset 0 0 0 calc(4 * var(--tc-nv-u)) #f2bf2e,
+    inset 0 0 calc(12 * var(--tc-nv-u)) calc(2 * var(--tc-nv-u)) rgba(242, 191, 46, 0.6);
+}
+.tc-nv-parada.tc-carta--forca-1::before {
+  background:
+    var(--tc-nv-brilho) calc(49.9 * var(--tc-nv-u)) calc(27 * var(--tc-nv-u)) / calc(18.7 * var(--tc-nv-u)) no-repeat,
+    var(--tc-nv-brilho) calc(49.9 * var(--tc-nv-u)) calc(94 * var(--tc-nv-u)) / calc(18.7 * var(--tc-nv-u)) no-repeat;
+}
+
+/* Espadilha ♠: aro de aço, o risco da lâmina na diagonal (de canto a canto, longe do índice) e o
+   reflexo na ponta dela. */
+.tc-nv-parada.tc-carta--forca-2::before {
+  box-shadow:
+    inset 0 0 0 calc(1.5 * var(--tc-nv-u)) rgba(255, 255, 255, 0.95),
+    inset 0 0 0 calc(3 * var(--tc-nv-u)) #a7b0b5,
+    inset 0 0 0 calc(4 * var(--tc-nv-u)) rgba(27, 27, 27, 0.45);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 26 26'%3E%3Cpath transform='rotate(30 12 12)' d='M12 0C12.6 8.5 15.5 11.4 24 12C15.5 12.6 12.6 15.5 12 24C11.4 15.5 8.5 12.6 0 12C8.5 11.4 11.4 8.5 12 0Z' fill='%23FFFFFF' stroke='%2350595F' stroke-width='.9'/%3E%3C/svg%3E") calc(90.5 * var(--tc-nv-u)) calc(-13.5 * var(--tc-nv-u)) / calc(27 * var(--tc-nv-u)) no-repeat,
+    linear-gradient(to bottom right, transparent 45.5%, rgba(255, 250, 235, 0.3) 48.6%, rgba(60, 66, 72, 0.32) 49.5%, rgba(255, 255, 255, 0.6) 49.75%,
+      rgba(255, 255, 255, 0.6) 50.25%, rgba(60, 66, 72, 0.32) 50.5%, rgba(255, 250, 235, 0.3) 51.4%, transparent 54.5%);
+}
+
+/* Copas ♥: aro vermelho, a onda parada por dentro (vermelho, creme, vermelho) e calor nas bordas. */
+.tc-nv-parada.tc-carta--forca-3::after {
+  box-shadow:
+    inset 0 0 0 calc(2.5 * var(--tc-nv-u)) #e0352b,
+    inset 0 0 0 calc(4.5 * var(--tc-nv-u)) #fff,
+    inset 0 0 0 calc(7 * var(--tc-nv-u)) rgba(255, 74, 61, 0.6),
+    inset 0 0 calc(10 * var(--tc-nv-u)) calc(2 * var(--tc-nv-u)) rgba(224, 53, 43, 0.4);
+  background: radial-gradient(ellipse 78% 72% at 55% 55%, transparent 52%, rgba(240, 105, 105, 0.42) 100%);
+}
+
+/* Zap ♣: brasa por dentro (aro vinho, ouro e vermelho, calor) e as chamas paradas por cima, em
+   vermelho, mostarda e creme com contorno de tinta (nunca laranja). Atrás da carta (a base some
+   sob a borda); na mesa, sobem do filete de tinta, longe do anel. */
+.tc-nv-parada.tc-carta--forca-4::after {
+  box-shadow:
+    inset 0 0 0 calc(2.5 * var(--tc-nv-u)) #8e1b16,
+    inset 0 0 calc(10 * var(--tc-nv-u)) calc(4 * var(--tc-nv-u)) rgba(242, 191, 46, 0.85),
+    inset 0 0 calc(22 * var(--tc-nv-u)) calc(6 * var(--tc-nv-u)) rgba(214, 43, 34, 0.45);
+  background: radial-gradient(ellipse 80% 75% at 50% 55%, transparent 48%, rgba(242, 191, 46, 0.5) 78%, rgba(214, 43, 34, 0.55) 100%);
+}
+.tc-nv-parada.tc-carta--forca-4::before {
+  inset: auto 0 96% 0;
+  z-index: -1;
+  height: calc(var(--tc-w) * 0.36);
+  border-radius: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 36' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cg id='l'%3E%3Cpath fill='%23D62B22' stroke='%231B1B1B' stroke-width='5' paint-order='stroke' d='M20 0C22 14 38 28 38 50C38 67 30 80 20 80C10 80 2 67 2 50C2 36 10 30 13 18C16 26 19 28 20 22C21 14 20 6 20 0Z'/%3E%3Cpath fill='%23F2BF2E' d='M20 24C22 34 32 42 32 57C32 70 27 80 20 80C13 80 8 70 8 57C8 47 14 43 16 35C18 41 19 41 20 37Z'/%3E%3Cpath fill='%23FFF3C4' d='M20 46C22 54 27 60 27 68C27 76 24 80 20 80C16 80 13 76 13 68C13 61 18 56 20 46Z'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23l' transform='rotate(-16 7 40.79) translate(0.35 14.18) scale(0.3326)'/%3E%3Cuse href='%23l' transform='rotate(-7 20 42.7) translate(10.69 5.46) scale(0.4656)'/%3E%3Cuse href='%23l' transform='rotate(-3 35 41.75) translate(27.02 9.82) scale(0.3991)'/%3E%3Cuse href='%23l' transform='rotate(0 50 43.9) translate(39.02 0) scale(0.5487)'/%3E%3Cuse href='%23l' transform='rotate(3 65 41.99) translate(56.69 8.73) scale(0.4157)'/%3E%3Cuse href='%23l' transform='rotate(7 80 42.94) translate(70.36 4.37) scale(0.4822)'/%3E%3Cuse href='%23l' transform='rotate(16 93 40.55) translate(86.68 15.27) scale(0.3159)'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.tc-carta--anel.tc-nv-parada.tc-carta--forca-4::before {
+  bottom: calc(100% + var(--tc-borda-dupla) + var(--tc-filete-manilha) - 1px);
+}
+
+/* ---------- Manilhas paradas: estilo Carta rara (a opção da Config) ----------
+   Onde não há PA, para quem escolheu a Carta rara: a moldura de raridade e a coluna de 1 a 4
+   brilhos sob o índice (a força pela quantidade, sem depender de cor), numa camada já desenhada
+   (::before), TODA por dentro do contorno da carta: a moldura começa a 2,2% da beira e nada sai,
+   porque na mesa o anel da dupla fica colado por fora. Bronze (um fio), prata (tachas), ouro
+   (rebites) e a lendária do zap (fio grosso de ouro vivo, estrelinhas nos cantos e diamantes no
+   alto e embaixo). Sem fogo e sem nada laranja: o bronze daqui é apagado (o da mão, com a carta
+   aberta e sem anel por perto, é o do PA). Gerado de uma vez; os números estão em
+   manilhas/cartaRara.ts (ESTRELA, a coluna Y_DA_ESTRELA). */
+.tc-cr-parada::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--tc-cr-parada) center / 100% 100% no-repeat;
+}
+.tc-cr-parada.tc-carta--forca-1 { --tc-cr-parada: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Cdefs%3E%3ClinearGradient id='m' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235E3A1C'/%3E%3Cstop offset='0.25' stop-color='%23B88A5E'/%3E%3Cstop offset='0.42' stop-color='%23E3C9A8'/%3E%3Cstop offset='0.6' stop-color='%238C5A2E'/%3E%3Cstop offset='0.8' stop-color='%23C9A27A'/%3E%3Cstop offset='1' stop-color='%236B4322'/%3E%3C/linearGradient%3E%3Cpath id='e' d='M0 -11C1.4 -3.6 3.6 -1.4 11 0C3.6 1.4 1.4 3.6 0 11C-1.4 3.6 -3.6 1.4 -11 0C-3.6 -1.4 -1.4 -3.6 0 -11Z' fill='url(%23m)' stroke='%231B1B1B' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/defs%3E%3Crect x='3.2' y='3.2' width='93.6' height='133.6' rx='4.8' fill='none' stroke='url(%23m)' stroke-width='2'/%3E%3Crect x='4.45' y='4.45' width='91.1' height='131.1' rx='3.55' fill='none' stroke='%231B1B1B' stroke-opacity='.45' stroke-width='.45'/%3E%3Cuse href='%23e' transform='translate(16.5 67) scale(.52)'/%3E%3C/svg%3E"); }
+.tc-cr-parada.tc-carta--forca-2 { --tc-cr-parada: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Cdefs%3E%3ClinearGradient id='m' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236F7B84'/%3E%3Cstop offset='0.2' stop-color='%23C9D2D8'/%3E%3Cstop offset='0.36' stop-color='%23FFFFFF'/%3E%3Cstop offset='0.55' stop-color='%2398A4AC'/%3E%3Cstop offset='0.75' stop-color='%23E6ECF0'/%3E%3Cstop offset='1' stop-color='%2375818A'/%3E%3C/linearGradient%3E%3Cpath id='e' d='M0 -11C1.4 -3.6 3.6 -1.4 11 0C3.6 1.4 1.4 3.6 0 11C-1.4 3.6 -3.6 1.4 -11 0C-3.6 -1.4 -1.4 -3.6 0 -11Z' fill='url(%23m)' stroke='%231B1B1B' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/defs%3E%3Crect x='3.3' y='3.3' width='93.4' height='133.4' rx='4.7' fill='none' stroke='url(%23m)' stroke-width='2.2'/%3E%3Crect x='4.65' y='4.65' width='90.7' height='130.7' rx='3.35' fill='none' stroke='%231B1B1B' stroke-opacity='.45' stroke-width='.45'/%3E%3Cpath d='M3.3 1.3L5.3 3.3L3.3 5.3L1.3 3.3Z' fill='url(%23m)' stroke='%233C464D' stroke-width='.45'/%3E%3Cpath d='M96.7 1.3L98.7 3.3L96.7 5.3L94.7 3.3Z' fill='url(%23m)' stroke='%233C464D' stroke-width='.45'/%3E%3Cpath d='M3.3 134.7L5.3 136.7L3.3 138.7L1.3 136.7Z' fill='url(%23m)' stroke='%233C464D' stroke-width='.45'/%3E%3Cpath d='M96.7 134.7L98.7 136.7L96.7 138.7L94.7 136.7Z' fill='url(%23m)' stroke='%233C464D' stroke-width='.45'/%3E%3Cpath d='M3.3 68L5.3 70L3.3 72L1.3 70Z' fill='url(%23m)' stroke='%233C464D' stroke-width='.45'/%3E%3Cpath d='M96.7 68L98.7 70L96.7 72L94.7 70Z' fill='url(%23m)' stroke='%233C464D' stroke-width='.45'/%3E%3Cuse href='%23e' transform='translate(16.5 67) scale(.52)'/%3E%3Cuse href='%23e' transform='translate(16.5 79.5) scale(.52)'/%3E%3C/svg%3E"); }
+.tc-cr-parada.tc-carta--forca-3 { --tc-cr-parada: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Cdefs%3E%3ClinearGradient id='m' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238A6A00'/%3E%3Cstop offset='0.2' stop-color='%23E8C440'/%3E%3Cstop offset='0.38' stop-color='%23FFF0B0'/%3E%3Cstop offset='0.55' stop-color='%23F2BF2E'/%3E%3Cstop offset='0.75' stop-color='%23FFE07A'/%3E%3Cstop offset='1' stop-color='%236E5400'/%3E%3C/linearGradient%3E%3Cpath id='e' d='M0 -11C1.4 -3.6 3.6 -1.4 11 0C3.6 1.4 1.4 3.6 0 11C-1.4 3.6 -3.6 1.4 -11 0C-3.6 -1.4 -1.4 -3.6 0 -11Z' fill='url(%23m)' stroke='%231B1B1B' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/defs%3E%3Crect x='3.4' y='3.4' width='93.2' height='133.2' rx='4.6' fill='none' stroke='url(%23m)' stroke-width='2.4'/%3E%3Crect x='4.85' y='4.85' width='90.3' height='130.3' rx='3.15' fill='none' stroke='%231B1B1B' stroke-opacity='.45' stroke-width='.45'/%3E%3Ccircle cx='3.4' cy='3.4' r='1.6' fill='url(%23m)' stroke='%231B1B1B' stroke-width='.5'/%3E%3Ccircle cx='96.6' cy='3.4' r='1.6' fill='url(%23m)' stroke='%231B1B1B' stroke-width='.5'/%3E%3Ccircle cx='3.4' cy='136.6' r='1.6' fill='url(%23m)' stroke='%231B1B1B' stroke-width='.5'/%3E%3Ccircle cx='96.6' cy='136.6' r='1.6' fill='url(%23m)' stroke='%231B1B1B' stroke-width='.5'/%3E%3Cuse href='%23e' transform='translate(16.5 67) scale(.52)'/%3E%3Cuse href='%23e' transform='translate(16.5 79.5) scale(.52)'/%3E%3Cuse href='%23e' transform='translate(16.5 92) scale(.52)'/%3E%3C/svg%3E"); }
+.tc-cr-parada.tc-carta--forca-4 { --tc-cr-parada: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Cdefs%3E%3ClinearGradient id='m' x2='0.6' y2='1'%3E%3Cstop offset='0' stop-color='%23FFF3C4'/%3E%3Cstop offset='0.12' stop-color='%23F2BF2E'/%3E%3Cstop offset='0.26' stop-color='%238A6A00'/%3E%3Cstop offset='0.4' stop-color='%23E8C440'/%3E%3Cstop offset='0.5' stop-color='%23FFFFFF'/%3E%3Cstop offset='0.6' stop-color='%23FFE07A'/%3E%3Cstop offset='0.74' stop-color='%239C7600'/%3E%3Cstop offset='0.88' stop-color='%23F2BF2E'/%3E%3Cstop offset='1' stop-color='%236E5400'/%3E%3C/linearGradient%3E%3Cpath id='e' d='M0 -11C1.4 -3.6 3.6 -1.4 11 0C3.6 1.4 1.4 3.6 0 11C-1.4 3.6 -3.6 1.4 -11 0C-3.6 -1.4 -1.4 -3.6 0 -11Z' fill='url(%23m)' stroke='%231B1B1B' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/defs%3E%3Crect x='3.55' y='3.55' width='92.9' height='132.9' rx='4.45' fill='none' stroke='url(%23m)' stroke-width='2.7'/%3E%3Crect x='5.15' y='5.15' width='89.7' height='129.7' rx='2.85' fill='none' stroke='%231B1B1B' stroke-opacity='.45' stroke-width='.45'/%3E%3Cuse href='%23e' transform='translate(3.55 3.55) scale(.25)'/%3E%3Cuse href='%23e' transform='translate(96.45 3.55) scale(.25)'/%3E%3Cuse href='%23e' transform='translate(3.55 136.45) scale(.25)'/%3E%3Cuse href='%23e' transform='translate(96.45 136.45) scale(.25)'/%3E%3Cpath d='M50 1L44.4 5.2L50 5.2Z' fill='%23FFF6D8'/%3E%3Cpath d='M50 1L55.6 5.2L50 5.2Z' fill='%23FFFFFF'/%3E%3Cpath d='M50 9.4L44.4 5.2L50 5.2Z' fill='%23F2BF2E'/%3E%3Cpath d='M50 9.4L55.6 5.2L50 5.2Z' fill='%23FFE07A'/%3E%3Cpath d='M50 1L55.6 5.2L50 9.4L44.4 5.2Z' fill='none' stroke='%231B1B1B' stroke-width='.7' stroke-linejoin='round'/%3E%3Cpath d='M50 131.8L46 134.8L50 134.8Z' fill='%23FFF6D8'/%3E%3Cpath d='M50 131.8L54 134.8L50 134.8Z' fill='%23FFFFFF'/%3E%3Cpath d='M50 137.8L46 134.8L50 134.8Z' fill='%23F2BF2E'/%3E%3Cpath d='M50 137.8L54 134.8L50 134.8Z' fill='%23FFE07A'/%3E%3Cpath d='M50 131.8L54 134.8L50 137.8L46 134.8Z' fill='none' stroke='%231B1B1B' stroke-width='.7' stroke-linejoin='round'/%3E%3Cuse href='%23e' transform='translate(16.5 67) scale(.52)'/%3E%3Cuse href='%23e' transform='translate(16.5 79.5) scale(.52)'/%3E%3Cuse href='%23e' transform='translate(16.5 92) scale(.52)'/%3E%3Cuse href='%23e' transform='translate(16.5 104.5) scale(.52)'/%3E%3C/svg%3E"); }
+
+/* ================================================================== Palavras e carimbos */
+.tc-palavra {
+  display: inline-block;
+  height: var(--tc-palavra-altura, 1em);
+  width: auto;
+  overflow: visible;
+  vertical-align: middle;
+}
+
+.tc-carimbo {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--tc-carimbo-largura, 80%);
+  gap: 0;
+}
+.tc-carimbo > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.tc-carimbo--sangra { --tc-carimbo-largura: 112%; }
+/* Faixa de tinta com o nome de quem gritou, na cor da dupla e com a forma (2.7). */
+.tc-carimbo-nome {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-top: -4px;
+  padding: 4px 12px 5px;
+  max-width: 100%;
+  background: var(--tc-tinta);
+  color: var(--tc-cor);
+  font-weight: 800;
+  font-size: var(--tc-tam-nome);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Forma da dupla: ● azul, ◆ laranja (sempre SVG, nunca caractere). */
+.tc-forma {
+  display: inline-block;
+  flex: none;
+  width: var(--tc-forma, 0.75em);
+  height: var(--tc-forma, 0.75em);
+  fill: var(--tc-cor);
+  vertical-align: middle;
+}
+
+/* ================================================================== Selo "N assistindo" ([6]) */
+.tc-selo-assistindo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tc-alvo-min);
+  padding: 0 12px 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: #0b1a16d9;
+  color: var(--tc-texto);
+  font: 700 var(--tc-tam-miudo) / 1 var(--tc-fonte-interface);
+  white-space: nowrap;
+}
+.tc-selo-assistindo svg {
+  width: 28px;
+  height: 17px;
+  flex: none;
+}
+.tc-selo-numero { display: inline-block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tc { --tc-tremor: 0ms; --tc-carimbo-entrada: 0ms; --tc-carta-voa: 120ms; --tc-arremesso: 0ms; }
+}
+
+/* ================================================================== Telas (etapa 5) */
+/* A mesa de arrumar ([2]), a partida ([5] e [6]), o menu ([17]), as Regras desta mesa ([3]) e os
+   avisos. Celular em pé: 320 × 600 e 360 × 780 são as medidas de referência (orçamento de altura
+   em [6]); em tela larga, a coluna fica com no máximo 560 px. Só transform e opacity animam (5.3). */
+
+.tc-jogo button { -webkit-tap-highlight-color: transparent; }
+.tc-jogo :focus-visible { outline: 2px solid var(--tc-anel-foco); outline-offset: 2px; }
+
+/* ---------- Botões ---------- */
+.tc-botao {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 12px;
+  background: #1b3a33;
+  box-shadow: inset 0 0 0 2px #2f6a5d;
+  color: var(--tc-texto);
+  font: 800 16px/1.2 var(--tc-fonte-interface);
+  cursor: pointer;
+}
+.tc-botao--principal {
+  background: var(--tc-mostarda);
+  box-shadow: 0 3px 0 #8a6a12;
+  color: var(--tc-sobre-mostarda);
+}
+.tc-botao:disabled { opacity: var(--tc-desligado); cursor: default; }
+/* O principal apagado não fica mostarda desbotado (lê como verde-oliva): vira o botão comum. */
+.tc-botao--principal:disabled { opacity: 1; background: #1b3a33; box-shadow: inset 0 0 0 2px #2f6a5d; color: var(--tc-texto-suave); }
+.tc-botao--pequeno { min-height: 44px; padding: 0 14px; font-size: 15px; }
+.tc-botao--discreto { background: transparent; box-shadow: none; color: var(--tc-texto-suave); }
+.tc-link {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--tc-texto);
+  font: 700 16px/1.2 var(--tc-fonte-interface);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.tc-botao-menu {
+  flex: none;
+  width: var(--tc-alvo-min);
+  height: var(--tc-alvo-min);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tc-texto);
+  font: 900 26px/1 var(--tc-fonte-interface);
+  cursor: pointer;
+}
+
+/* ---------- Avisos curtos e recados ---------- */
+.tc-aviso {
+  position: fixed;
+  left: 50%;
+  bottom: calc(104px + env(safe-area-inset-bottom));
+  z-index: 70;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 32px));
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--tc-carta);
+  box-shadow: 0 4px 14px #000a;
+  color: var(--tc-tinta);
+  font: 700 15px/1.3 var(--tc-fonte-interface);
+  text-align: center;
+  transform: translateX(-50%);
+  /* Só se lê: o toque passa para o que está embaixo (a mão, o "Sentar no lugar de…"). */
+  pointer-events: none;
+}
+.tc-recado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+}
+.tc-recado-logo { width: min(70vw, 320px); height: auto; }
+.tc-recado p { margin: 0; font: 600 17px/1.4 var(--tc-fonte-interface); }
+
+/* ================================================================== Plaquinha ([6]) */
+.tc-plaquinha {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 64px;
+  min-height: var(--tc-alvo-min);
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--tc-texto);
+  font: inherit;
+}
+button.tc-plaquinha { cursor: pointer; }
+.tc-plaquinha-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #1f150c;
+  box-shadow: 0 0 0 3px var(--tc-cor), 0 3px 8px #0007;
+  font: 900 21px/1 var(--tc-fonte-interface);
+}
+/* O anel de giz da vez (não é cor de dupla), que respira devagar. */
+.tc-plaquinha-anel-vez {
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2.5px var(--tc-anel-vez);
+  opacity: 0;
+  pointer-events: none;
+}
+.tc-plaquinha--vez .tc-plaquinha-anel-vez { opacity: 1; animation: tc-respira 2.4s ease-in-out infinite; }
+@keyframes tc-respira {
+  0%, 100% { transform: scale(1); opacity: 0.95; }
+  50% { transform: scale(1.09); opacity: 0.45; }
+}
+/* O selo MÃO ([5]): mostarda e tinta, nunca cor de dupla. No alto, à direita do avatar: longe do nome. */
+.tc-selo-mao {
+  position: absolute;
+  top: -10px;
+  right: -16px;
+  padding: 1px 5px 2px;
+  border-radius: 5px;
+  background: var(--tc-mostarda);
+  box-shadow: 0 0 0 1.5px var(--tc-tinta);
+  color: var(--tc-sobre-mostarda);
+  font: 900 14px/1.1 var(--tc-fonte-interface);
+  letter-spacing: 0.02em;
+}
+.tc-plaquinha-nome {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--tc-cor);
+  font: var(--tc-peso-nome) var(--tc-tam-nome) / 1.1 var(--tc-fonte-interface);
+  text-shadow: 0 1px 2px #000a;
+  white-space: nowrap;
+}
+.tc-plaquinha-extra { color: var(--tc-texto-suave); font: 700 var(--tc-tam-miudo) / 1 var(--tc-fonte-interface); }
+.tc-plaquinha--fora .tc-plaquinha-avatar,
+.tc-plaquinha--fora .tc-plaquinha-nome,
+.tc-plaquinha--fora .tc-plaquinha-costas { opacity: 0.45; }
+.tc-plaquinha--selecionada .tc-plaquinha-avatar { outline: 3px dashed var(--tc-giz); outline-offset: 4px; }
+.tc-plaquinha-costas { display: flex; gap: 3px; }
+.tc-carta--costinha { --tc-w: 16px; box-shadow: 0 1px 2px #0008; }
+.tc-plaquinha--pequena .tc-plaquinha-avatar { width: 40px; height: 40px; font-size: 18px; }
+.tc-plaquinha--pequena .tc-carta--costinha { --tc-w: 13px; }
+
+/* ================================================================== Mesa de arrumar ([2]) */
+.tc-arrumando {
+  display: flex;
+  flex-direction: column;
+  max-width: 560px;
+  min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: 0 auto;
+}
+.tc-arrumando-topo { display: flex; align-items: center; gap: 8px; padding: 6px 6px 0 16px; }
+.tc-arrumando-topo h1 { flex: 1; min-width: 0; margin: 0; font: 800 18px/1.2 var(--tc-fonte-interface); }
+.tc-arrumando-conteudo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 16px 16px;
+}
+.tc-codigo { display: flex; align-items: center; gap: 12px; }
+.tc-codigo-rotulo { color: var(--tc-texto-suave); font: 700 15px/1 var(--tc-fonte-interface); }
+.tc-codigo-numero { color: var(--tc-giz); font: 700 34px/1 var(--tc-fonte-giz); letter-spacing: 0.25em; font-variant-numeric: tabular-nums; }
+.tc-arrumando-dica { margin: 0; color: var(--tc-texto-suave); font: 600 15px/1.3 var(--tc-fonte-interface); text-align: center; }
+
+/* A mini-mesa vista de cima, girada: eu embaixo. */
+.tc-mini-mesa {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: '. cima .' 'esquerda tampo direita' '. baixo .';
+  align-items: center;
+  justify-items: center;
+  gap: 6px 8px;
+  width: 100%;
+  max-width: 380px;
+}
+.tc-mini-mesa-cima { grid-area: cima; }
+.tc-mini-mesa-esquerda { grid-area: esquerda; }
+.tc-mini-mesa-direita { grid-area: direita; }
+.tc-mini-mesa-baixo { grid-area: baixo; }
+.tc-mini-mesa-tampo {
+  grid-area: tampo;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 68px;
+  border-radius: 14px;
+  color: var(--tc-texto-suave);
+  font: 800 14px/1 var(--tc-fonte-interface);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.tc-lugar-vago {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 104px;
+  min-width: 76px;
+  min-height: 76px;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--tc-texto-suave);
+  font: 700 var(--tc-tam-miudo) / 1.15 var(--tc-fonte-interface);
+  text-align: center;
+  cursor: pointer;
+}
+.tc-lugar-vago:disabled { cursor: default; }
+.tc-lugar-vago-circulo {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 2.5px dashed var(--tc-cor);
+  border-radius: 50%;
+  color: var(--tc-cor);
+  font: 800 24px/1 var(--tc-fonte-interface);
+}
+/* Só no celular do 1º de próximo presente: "Edu, sente aqui". */
+.tc-lugar-vago--destaque { color: var(--tc-giz); }
+.tc-lugar-vago--destaque .tc-lugar-vago-circulo { border-style: solid; background: #f2f0e626; box-shadow: 0 0 0 4px #f2f0e633; }
+
+.tc-barra-de-acao {
+  width: 100%;
+  max-width: 380px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #0b1a16cc;
+  text-align: center;
+}
+.tc-barra-de-acao p { margin: 0 0 6px; font: 700 15px/1.3 var(--tc-fonte-interface); }
+.tc-barra-de-acao-botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+.tc-duplas { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 8px; margin: 0; font: 800 16px/1.3 var(--tc-fonte-interface); text-align: center; }
+.tc-duplas-nomes { color: var(--tc-cor); }
+.tc-duplas-x { color: var(--tc-texto-suave); }
+.tc-linha-assistindo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; font: 600 15px/1.3 var(--tc-fonte-interface); }
+.tc-olhos { width: 28px; height: 17px; flex: none; }
+.tc-nome-tocavel {
+  min-height: var(--tc-alvo-min);
+  padding: 0 12px;
+  border: 1.5px solid #c9bba666;
+  border-radius: 22px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.tc-nome-tocavel--escolhido { border: 2px dashed var(--tc-giz); background: #f2f0e61a; }
+.tc-interruptor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tc-alvo-min);
+  border: 0;
+  background: none;
+  color: var(--tc-texto);
+  font: 600 15px/1.3 var(--tc-fonte-interface);
+  cursor: pointer;
+}
+.tc-interruptor-trilho { position: relative; flex: none; width: 46px; height: 28px; border-radius: 14px; background: #0b1a16; box-shadow: inset 0 0 0 2px #c9bba680; }
+.tc-interruptor-bolinha { position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--tc-texto-suave); transition: transform 120ms var(--tc-ease); }
+.tc-interruptor[aria-checked='true'] .tc-interruptor-trilho { background: #2f6a5d; box-shadow: inset 0 0 0 2px var(--tc-giz); }
+.tc-interruptor[aria-checked='true'] .tc-interruptor-bolinha { background: var(--tc-giz); transform: translateX(18px); }
+.tc-linha-suave { margin: 0; color: var(--tc-texto-suave); font: 600 15px/1.3 var(--tc-fonte-interface); }
+.tc-linha-fila { margin: 0; font: 600 15px/1.3 var(--tc-fonte-interface); text-align: center; }
+.tc-apagado { opacity: 0.5; }
+
+/* O Começar fica sempre à vista, embaixo. */
+.tc-arrumando-rodape {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 18px 16px 12px;
+  background: linear-gradient(transparent, var(--tc-azulejo) 18px);
+}
+.tc-arrumando-rodape .tc-botao--principal { min-height: 52px; font-size: 18px; }
+.tc-linha-do-comecar { margin: 0; font: 600 15px/1.3 var(--tc-fonte-interface); text-align: center; }
+
+/* ================================================================== Partida ([5] e [6]) */
+.tc-partida {
+  /* Dentro da coluna de no máximo 560 px, as cartas não seguem a janela inteira. */
+  --tc-carta-mesa: clamp(60px, 18vw, 84px);
+  --tc-carta-mao: clamp(84px, calc(50vw - 76px), 124px);
+  --tc-alto-topo: 56px;
+  --tc-alto-linha: 28px;
+  --tc-alto-barra: 72px;
+  display: grid;
+  grid-template-rows: var(--tc-alto-topo) minmax(0, 1fr);
+  max-width: 560px;
+  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: 0 auto;
+  overflow: hidden;
+}
+.tc-partida-topo { position: relative; z-index: 20; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 6px 0 10px; }
+.tc-chip-valor {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 17px;
+  background: #0b2a24;
+  box-shadow: inset 0 0 0 1.5px #2b5c51;
+  color: var(--tc-texto-suave);
+  font: 800 15px/1 var(--tc-fonte-interface);
+  white-space: nowrap;
+}
+.tc-chip-valor--valendo { color: var(--tc-cor); box-shadow: inset 0 0 0 2px var(--tc-cor); }
+.tc-partida-topo .tc-botao-menu { margin-left: auto; }
+
+/* ---------- Lousa (2.9) ---------- */
+.tc-lousa {
+  flex: 0 1 220px;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  height: 44px;
+  margin: 4px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--tc-lousa);
+  box-shadow: 0 0 0 4px var(--tc-lousa-moldura);
+}
+.tc-lousa-coluna { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; min-width: 0; color: var(--tc-cor); }
+.tc-lousa-nomes { display: flex; align-items: center; gap: 4px; min-width: 0; font: 800 14px/1.1 var(--tc-fonte-interface); white-space: nowrap; }
+.tc-lousa-nomes > span { overflow: hidden; text-overflow: ellipsis; }
+.tc-lousa-conta { display: flex; align-items: center; gap: 4px; }
+.tc-lousa-numero { min-width: 1.3ch; font: 700 25px/1 var(--tc-fonte-giz); font-variant-numeric: tabular-nums; text-align: right; }
+.tc-lousa-riscos { flex: 0 1 60px; height: 18px; min-width: 0; fill: none; stroke: var(--tc-cor); stroke-width: 2.6; stroke-linecap: round; }
+/* Cada risco tem pathLength 1: o giz se desenha pelo stroke-dashoffset (efeitos.ts, desenharGiz). */
+.tc-lousa-riscos path { stroke-dasharray: 1; }
+.tc-lousa-meio { flex: none; width: 2px; margin: 3px 8px; border-radius: 1px; background: var(--tc-giz-suave); opacity: 0.55; }
+/* 36 + a moldura (4 px em volta) = 44 px: o mínimo de toque (a lousa é o botão do placar por extenso). */
+.tc-lousa--pequena { flex: none; height: 36px; padding: 2px 10px; }
+.tc-lousa--pequena .tc-lousa-numero { font-size: 22px; }
+.tc-lousa--pequena .tc-lousa-conta { gap: 6px; }
+/* Tocar na lousa abre o placar por extenso (etapa 6): a lousa vira o botão, e o balão sai embaixo. */
+.tc-lousa-com-balao { position: relative; flex: 0 1 228px; display: flex; min-width: 0; }
+.tc-lousa-com-balao--pequena { flex: none; }
+.tc-lousa-botao { display: flex; flex: 1 1 auto; min-width: 0; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.tc-lousa-botao .tc-lousa { flex: 1 1 auto; }
+
+/* ---------- O tampo: a mesa, a linha da vez, a mão e a barra do polegar ---------- */
+.tc-tampo {
+  /* O palco do PA das manilhas: o fundo (atrás da mão) e o céu (por cima de tudo) cobrem o tampo. */
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  /* A última linha é a barra do polegar; o painel da resposta ([8]) a troca e empurra a mão um pouco para cima. */
+  grid-template-rows: minmax(0, 1fr) var(--tc-alto-linha) auto minmax(var(--tc-alto-barra), auto);
+  min-height: 0;
+  margin: 6px;
+  border-radius: 22px;
+  overflow: hidden;
+}
+.tc-mesa {
+  /* Onde fica o centro da cruz das cartas: abaixo do parceiro, com folga para a carta de cima. */
+  --tc-alto-parceiro: 100px;
+  --tc-topo-dos-lados: 64px;
+  /* Com um pedido esperando resposta, a faixa do pedido ([8]) ocupa o alto da mesa e tudo desce. */
+  --tc-faixa: 0px;
+  --tc-centro-y: max(calc(50% + 19px), calc(var(--tc-alto-parceiro) + var(--tc-faixa) + var(--tc-carta-mesa) * 1.57 + 4px));
+  position: relative;
+  min-height: 0;
+}
+.tc-mesa--com-faixa { --tc-faixa: 32px; }
+.tc-mesa-selo { position: absolute; top: calc(8px + var(--tc-faixa)); right: 8px; z-index: 6; }
+.tc-mesa-cima { position: absolute; top: calc(12px + var(--tc-faixa)); left: 50%; transform: translateX(-50%); }
+.tc-mesa-esquerda { position: absolute; top: calc(var(--tc-topo-dos-lados) + var(--tc-faixa)); left: 8px; }
+.tc-mesa-direita { position: absolute; top: calc(var(--tc-topo-dos-lados) + var(--tc-faixa)); right: 8px; }
+.tc-mesa-centro { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.tc-mesa-jogada {
+  --tc-dx: 0px;
+  --tc-dy: 0px;
+  position: absolute;
+  left: 50%;
+  top: var(--tc-centro-y);
+  transform: translate(-50%, -50%) translate(var(--tc-dx), var(--tc-dy)) rotate(var(--tc-giro, 0deg));
+}
+.tc-mesa-jogada--cima { --tc-dy: calc(var(--tc-carta-mesa) * -0.87); }
+.tc-mesa-jogada--baixo { --tc-dy: calc(var(--tc-carta-mesa) * 0.87); }
+.tc-mesa-jogada--esquerda { --tc-dx: calc(var(--tc-carta-mesa) * -0.97); }
+.tc-mesa-jogada--direita { --tc-dx: calc(var(--tc-carta-mesa) * 0.97); }
+/* A vira à esquerda do centro, longe do polegar que segura o TRUCO, com o chip da manilha embaixo.
+   Tocar (na carta ou no chip) abre o balão das manilhas. */
+/* O chip fica embaixo da carta, fora da caixa do botão: a caixa (o alvo de toque) é só a da carta e
+   não passa por cima dos marcadores das vazas, à direita dela. */
+.tc-mesa-vira { position: absolute; left: 10px; bottom: calc(8px + 26px + 6px); z-index: 5; }
+.tc-mesa-vira-botao {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.tc-carta--vira { --tc-w: 54px; }
+.tc-chip-manilha {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 13px;
+  background: var(--tc-mostarda);
+  color: var(--tc-sobre-mostarda);
+  font: 800 14px/1 var(--tc-fonte-interface);
+  white-space: nowrap;
+}
+/* As 3 casinhas das vazas, ao lado da vira: um alvo só, de 44 px de altura; segurar mostra a vaza
+   mais perto do dedo. */
+.tc-mesa-vazas {
+  position: absolute;
+  left: 72px;
+  bottom: 56px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 4px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+.tc-vaza {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: #0003;
+  box-shadow: inset 0 0 0 1.5px #c9bba655;
+  color: var(--tc-texto-suave);
+  font: 900 16px/1 var(--tc-fonte-interface);
+  --tc-forma: 14px;
+}
+.tc-vaza--mostrando { box-shadow: inset 0 0 0 2px var(--tc-giz); }
+.tc-mesa-recado { position: absolute; inset: 40% 16px auto; margin: 0; color: var(--tc-giz); font: 700 22px/1.2 var(--tc-fonte-giz); text-align: center; }
+
+/* ---------- As cartas da vaza: a que ganha por cima, a vencedora em destaque, a minha na hora ---------- */
+.tc-mesa-jogada--ganhando { z-index: 2; }
+.tc-mesa-jogada--venceu { z-index: 3; }
+/* O que voa (Mesa.tsx, efeitos.ts): o lugar já tem o giro dele; o voo, o destaque e o recolher animam
+   o .tc-voo, e a vencedora fica por cima no .tc-carta. */
+.tc-voo { position: relative; display: block; }
+.tc-voo > .tc-carta { transition: transform 200ms var(--tc-ease); }
+.tc-mesa-jogada--venceu .tc-voo > .tc-carta { transform: translateY(-6px) scale(1.06); }
+/* A onda de ar do zap (5.3): um anel de giz que se abre e some, por trás da carta. */
+.tc-onda-de-ar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: calc(var(--tc-carta-mesa) * 1.5);
+  height: calc(var(--tc-carta-mesa) * 1.5);
+  border: 3px solid var(--tc-giz);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+/* O lugar da carta à minha frente, sempre medido e nunca visto: o teto do leque aberto ([6]). */
+.tc-mesa-teto { visibility: hidden; }
+
+/* ---------- Com a carta levada: "Solte para jogar" e a área "Coberta" ([7]) ---------- */
+.tc-zona-soltar {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: calc(var(--tc-alto-parceiro) + var(--tc-faixa) + 4px);
+  bottom: 8px;
+  z-index: 3;
+  display: grid;
+  place-items: start center;
+  padding-top: 10px;
+  border: 3px dashed #f2f0e699;
+  border-radius: 18px;
+  background: #f2f0e612;
+  color: var(--tc-giz);
+  font: 700 16px/1 var(--tc-fonte-giz);
+  opacity: 0;
+  transition: opacity 120ms;
+  pointer-events: none;
+}
+.tc-zona-soltar--acesa { opacity: 1; }
+/* A carta levada cobre o alto da área: o "Solte para jogar" desce para logo acima do leque (Mao.tsx). */
+.tc-zona-soltar--desceu > span { position: absolute; left: 50%; top: var(--tc-rotulo-soltar); transform: translateX(-50%); white-space: nowrap; }
+.tc-zona-soltar--quente { border-color: var(--tc-giz); background: #f2f0e626; }
+/* À direita, na altura do meio da mesa, com o desenho do verso (só na 2ª e 3ª vazas). */
+.tc-zona-coberta {
+  position: absolute;
+  right: 6px;
+  top: calc(var(--tc-centro-y) - 36px);
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: min(96px, 24vw);
+  height: 72px;
+  border-radius: 10px;
+  background-color: var(--tc-verso);
+  background-image: repeating-linear-gradient(45deg, #ffffff1a 0 3px, transparent 3px 9px);
+  box-shadow: inset 0 0 0 3px var(--tc-carta), 0 4px 10px #0007;
+  color: var(--tc-carta);
+  font: 800 15px/1 var(--tc-fonte-interface);
+  opacity: 0;
+  transition: opacity 120ms;
+  pointer-events: none;
+}
+.tc-zona-coberta span { padding: 4px 8px; border-radius: 8px; background: #000a; }
+.tc-zona-coberta--acesa { opacity: 1; }
+.tc-zona-coberta--quente { box-shadow: inset 0 0 0 3px var(--tc-mostarda), 0 0 0 3px var(--tc-giz), 0 4px 10px #0007; }
+.tc-dica-coberta {
+  position: absolute;
+  right: 6px;
+  top: calc(var(--tc-centro-y) + 42px);
+  z-index: 6;
+  max-width: min(220px, 64vw);
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--tc-carta);
+  box-shadow: 0 4px 14px #000a;
+  color: var(--tc-tinta);
+  font: 700 14px/1.3 var(--tc-fonte-interface);
+  pointer-events: none;
+}
+
+/* ---------- O balão do selo ---------- */
+.tc-selo-com-balao { position: relative; display: inline-block; }
+.tc-balao {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  width: max-content;
+  max-width: min(260px, 78vw);
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--tc-carta);
+  box-shadow: 0 4px 14px #000a;
+  color: var(--tc-tinta);
+  font: 700 15px/1.3 var(--tc-fonte-interface);
+}
+/* O balão da vira: acima dela, com a ordem das manilhas e os naipes desenhados. */
+.tc-balao--vira { top: auto; bottom: calc(100% + 6px); left: 0; right: auto; max-width: min(280px, 82vw); }
+.tc-balao-ordem { display: flex; flex-wrap: wrap; gap: 2px 4px; margin-top: 4px; font-weight: 800; }
+.tc-balao-ordem > span { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.tc-naipe { flex: none; width: 1em; height: 1em; }
+.tc-naipe--vermelho { color: var(--tc-naipe-vermelho); }
+.tc-naipe--preto { color: var(--tc-tinta); }
+/* O balão da lousa: o placar por extenso, embaixo dela. */
+.tc-balao--lousa { top: calc(100% + 8px); left: 0; right: auto; display: flex; flex-direction: column; gap: 4px; }
+.tc-balao-linha { display: flex; align-items: center; gap: 6px; }
+.tc-balao-linha .tc-forma { fill: var(--tc-cor-tinta); }
+/* Segurando os marcadores: a vaza, com os anéis das duplas, num balão escuro como a mesa. */
+.tc-balao--vaza {
+  top: auto;
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #0b1a16f2;
+  color: var(--tc-texto);
+  pointer-events: none;
+}
+.tc-balao-titulo { white-space: nowrap; }
+.tc-balao-cartas { display: flex; gap: 10px; padding: 4px 4px 6px; }
+
+/* ---------- Linha da vez, mão e barra do polegar ---------- */
+.tc-linha-da-vez { position: relative; z-index: 5; display: flex; align-items: center; justify-content: center; min-width: 0; padding: 0 8px; }
+.tc-linha-da-vez > span {
+  max-width: 100%;
+  padding: 3px 12px;
+  overflow: hidden;
+  border-radius: 13px;
+  background: #0000004d;
+  color: var(--tc-texto-suave);
+  font: 700 15px/20px var(--tc-fonte-interface);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tc-linha-da-vez b { color: var(--tc-cor); font-weight: 800; }
+.tc-linha-da-vez--sua > span {
+  background: none;
+  color: var(--tc-giz);
+  font: 700 18px/20px var(--tc-fonte-giz);
+  text-decoration: underline 2px var(--tc-giz);
+  text-underline-offset: 5px;
+}
+/* "Ainda não é sua vez." / "Esperando a resposta do truco." (subiu a carta sem poder): por cima do
+   leque aberto, que cobre a linha enquanto o dedo segura. */
+.tc-linha-da-vez--recado { z-index: 9; }
+.tc-linha-da-vez--recado > span { background: #c62828e6; color: #fff; }
+/* "Bia levou." / "Melou!" (com a linha da UFFS embaixo) e o fim de mão: até 2 linhas, crescendo
+   para cima, por cima da beira da mesa. */
+.tc-linha-da-vez--anuncio > span {
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  padding: 4px 14px;
+  background: #000000b8;
+  color: var(--tc-giz);
+  text-align: center;
+  white-space: normal;
+  transform: translateX(-50%);
+}
+.tc-anuncio-linha { font: 700 18px/22px var(--tc-fonte-giz); }
+.tc-anuncio-linha + .tc-anuncio-linha { color: var(--tc-texto-suave); font: 700 14px/18px var(--tc-fonte-interface); }
+/* A vaza em miniatura (a mão aberta não cabe acima do dedo, [6]): forma da dupla e índice. */
+.tc-linha-da-vez--miniatura { gap: 8px; }
+.tc-linha-da-vez--miniatura > .tc-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 3px 1px 6px;
+  border-radius: 12px;
+  background: #0000004d;
+  --tc-forma: 11px;
+}
+.tc-mini-carta {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--tc-carta);
+  box-shadow: 0 0 0 2px var(--tc-cor);
+  color: var(--tc-tinta);
+  font: 900 14px/1 var(--tc-fonte-interface);
+}
+.tc-mini-carta--vermelha { color: var(--tc-naipe-vermelho); }
+.tc-mini-carta .tc-naipe { width: 12px; height: 12px; }
+.tc-mini-carta--coberta { width: 15px; padding: 0; background: var(--tc-verso); box-shadow: inset 0 0 0 2px var(--tc-carta), 0 0 0 2px var(--tc-cor); }
+.tc-linha-da-vez--miniatura > .tc-mini--ganhando .tc-mini-carta { transform: translateY(-2px); }
+
+.tc-mao {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--tc-carta-mao) * 1.4 + 24px);
+  padding: 0 var(--tc-borda-gesto);
+}
+/* A minha mão fica acima da mesa (o leque sobe por cima dela) e abaixo do céu do PA. */
+.tc-mao--minha { z-index: 8; }
+.tc-tampo > .tc-mn-fundo { z-index: 7; }
+/* As vagas: lado a lado no meio da mão, fechadas; abertas, cada uma vai até o leque (Mao.tsx). */
+.tc-vaga {
+  position: relative;
+  flex: none;
+  pointer-events: none;
+  transition: transform 80ms ease-in;
+}
+.tc-vaga + .tc-vaga { margin-left: calc(var(--tc-carta-mao) * -0.12); }
+.tc-mao--aberta .tc-vaga { transition: transform 120ms var(--tc-ease); }
+.tc-mao .tc-vaga--levada { z-index: 20; transition: none; }
+.tc-mao--reduzido .tc-vaga { transition: none; }
+/* A carta na mira ganha contorno de giz; com a minha vez, as costas ganham um brilho suave ([6]). */
+.tc-vaga::before,
+.tc-vaga::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+.tc-vaga::before {
+  inset: 0;
+  border-radius: 8% / 5.714%;
+  box-shadow: 0 0 0 2px #f2f0e680, 0 0 14px 2px #f2f0e640;
+  transition: opacity 300ms;
+}
+.tc-vaga::after {
+  z-index: 50;
+  inset: -4px;
+  border: 3px solid var(--tc-giz);
+  border-radius: 11px;
+  transition: opacity 80ms;
+}
+.tc-mao--sua .tc-vaga::before,
+.tc-vaga--mira::after,
+.tc-vaga--levada::after { opacity: 1; }
+/* A área de segurar: 28 px para dentro de cada lado da tela (ali começa o "voltar" do sistema; o
+   tampo já tem 6 px de margem). */
+.tc-mao-toque {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--tc-borda-gesto) - 6px);
+  right: calc(var(--tc-borda-gesto) - 6px);
+  z-index: 30;
+  border-radius: 12px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+}
+.tc-mao--aberta .tc-mao-toque { cursor: grabbing; }
+.tc-mao-dica {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 25;
+  padding: 4px 14px;
+  border-radius: 14px;
+  background: #1b1b1bd9;
+  color: var(--tc-giz);
+  font: 700 16px/1.2 var(--tc-fonte-giz);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: opacity 120ms;
+  pointer-events: none;
+}
+.tc-mao--aberta .tc-mao-dica { opacity: 0; }
+.tc-mao--assistindo { flex-direction: column; gap: 10px; color: var(--tc-giz); font: 700 18px/1.2 var(--tc-fonte-giz); text-align: center; }
+.tc-mao--assistindo p { margin: 0; }
+.tc-barra-do-polegar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  padding: 0 12px 4px;
+}
+/* Na barra, a plaquinha de baixo deita: o avatar à esquerda; o nome, o "fora" e as costas (de quem
+   assiste: as do lugar de baixo) empilhados à direita. */
+.tc-plaquinha--barra {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas: 'avatar nome' 'avatar extra' 'avatar costas';
+  align-items: center;
+  justify-items: start;
+  column-gap: 10px;
+  row-gap: 2px;
+}
+.tc-plaquinha--barra .tc-plaquinha-avatar { grid-area: avatar; width: 40px; height: 40px; font-size: 18px; }
+.tc-plaquinha--barra .tc-plaquinha-nome { grid-area: nome; }
+.tc-plaquinha--barra .tc-plaquinha-extra { grid-area: extra; }
+.tc-plaquinha--barra .tc-plaquinha-costas { grid-area: costas; }
+.tc-plaquinha--barra .tc-selo-mao { right: auto; left: -20px; }
+/* O parceiro, em cima, leva o MÃO à esquerda: à direita ele bate no selo "N assistindo". */
+.tc-mesa-cima .tc-selo-mao { right: auto; left: -16px; }
+
+/* ---------- 320 × 600: as mesmas peças, mais apertadas ([6]) ---------- */
+@media (max-width: 340px) {
+  .tc-partida { --tc-alto-topo: 44px; --tc-alto-linha: 24px; --tc-alto-barra: 64px; }
+  .tc-partida-topo { gap: 6px; padding-left: 6px; }
+  .tc-chip-valor { height: 30px; padding: 0 10px; font-size: 14px; }
+  /* O selo "N assistindo" sobe 4 px e os lados descem 2: o MÃO de quem está à direita não fica
+     embaixo do selo. */
+  .tc-mesa-selo { top: calc(4px + var(--tc-faixa)); }
+  .tc-mesa { --tc-alto-parceiro: 80px; --tc-topo-dos-lados: 58px; --tc-centro-y: max(calc(50% + 33px), calc(var(--tc-alto-parceiro) + var(--tc-faixa) + var(--tc-carta-mesa) * 1.57 + 4px)); }
+  .tc-mesa--com-faixa { --tc-faixa: 28px; }
+  .tc-carta--vira { --tc-w: 48px; }
+  .tc-mesa-vazas { left: auto; right: 8px; bottom: 4px; }
+  .tc-balao--vaza { left: auto; right: 0; }
+  .tc-mao { height: calc(var(--tc-carta-mao) * 1.4 + 18px); }
+  .tc-plaquinha--barra .tc-plaquinha-avatar { width: 36px; height: 36px; font-size: 16px; }
+  .tc-codigo-numero { font-size: 30px; }
+}
+
+/* ================================================================== Menu da mesa ([17]) */
+.tc-folha-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: #0b1a1640;
+}
+.tc-folha {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  max-width: 560px;
+  padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+  border-radius: 18px 18px 0 0;
+  background: #10241f;
+  box-shadow: 0 -8px 24px #0009, inset 0 1px 0 #2f6a5d;
+}
+.tc-folha-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--tc-texto);
+  font: 700 17px/1.2 var(--tc-fonte-interface);
+  text-align: left;
+}
+button.tc-folha-item { cursor: pointer; }
+button.tc-folha-item:active { background: #ffffff14; }
+.tc-folha-codigo { font: 700 20px/1 var(--tc-fonte-giz); letter-spacing: 0.12em; }
+.tc-folha-item--fechar { justify-content: center; color: var(--tc-texto-suave); }
+/* Na partida, a folha fica na altura da mão e da barra (MenuDaMesa): itens mais baixos (o mínimo de
+   toque é 44) e o resto rolando por dentro, sem levar a mesa junto. */
+.tc-folha--na-mesa { overflow-y: auto; overscroll-behavior: contain; }
+.tc-folha--na-mesa .tc-folha-item { flex: none; min-height: 46px; }
+
+/* ================================================================== Regras desta mesa ([3]) */
+.tc-regras-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+  background: var(--tc-veu);
+}
+.tc-regras {
+  flex: 1;
+  width: 100%;
+  max-width: 560px;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 18px 8px;
+  border-radius: 10px 10px 0 0;
+  background: var(--tc-carta);
+  color: var(--tc-tinta);
+  font: 500 16px/1.45 var(--tc-fonte-interface);
+}
+.tc-regras h2 { margin: 0 0 10px; font: 900 20px/1.25 var(--tc-fonte-interface); outline: none; }
+.tc-regras h2 span { color: var(--tc-tinta-suave); font-size: 15px; font-weight: 700; }
+.tc-regras p { margin: 0 0 10px; }
+.tc-regras-rodape {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: 560px;
+  padding: 10px;
+  border-radius: 0 0 10px 10px;
+  background: var(--tc-carta);
+  box-shadow: 0 -1px 0 var(--tc-carta-borda);
+}
+.tc-regras-rodape .tc-botao { min-width: 160px; }
+/* No creme, o anel de giz (--tc-anel-foco) some: tinta, como no Como jogar. */
+.tc-regras-fundo :focus-visible { outline-color: var(--tc-tinta); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-plaquinha--vez .tc-plaquinha-anel-vez { animation: none; }
+  /* Nada escala nem desliza (5.5): a vencedora fica por cima, a minha carta só esmaece ao pousar. */
+  .tc-voo > .tc-carta { transition: none; }
+  .tc-mesa-jogada--venceu .tc-voo > .tc-carta { transform: none; }
+  .tc-linha-da-vez--miniatura > .tc-mini--ganhando .tc-mini-carta { transform: none; }
+  .tc-interruptor-bolinha { transition: none; }
+}
+@keyframes tc-esmaece {
+  from { opacity: 0; }
+}
+
+/* ================================================================== Truco: o grito, a resposta e os carimbos ([8], etapa 7) */
+/* Só para o leitor de tela (a região aria-live dos gritos). */
+.tc-so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- O botão de toque firme (BotaoFirme): o anel enche em --tc-toque-firme (0,15 s) ---------- */
+.tc-firme {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tc-firme--desligado { opacity: var(--tc-desligado); cursor: default; }
+
+/* O TRUCO! (SEIS!, NOVE!, DOZE!) no canto do polegar: disco mostarda com a palavra em tinta e o anel de giz por fora. */
+.tc-barra-lado--grito { position: relative; display: flex; align-items: center; justify-self: end; min-width: var(--tc-alvo-min); }
+.tc-firme--redondo { width: var(--tc-botao-truco); height: var(--tc-botao-truco); border-radius: 50%; }
+.tc-firme-anel { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tc-firme-anel-fundo { fill: none; stroke: var(--tc-texto); stroke-opacity: 0.2; stroke-width: 5; }
+/* O anel enche de 12 h no sentido do relógio, só com transform (5.3): cada meia-volta começa girada
+   para a metade de fora do seu recorte (escondida) e gira para dentro dela; a da direita na 1ª metade
+   do toque firme, a da esquerda na 2ª. Ao soltar antes, esvazia em 80 ms, na ordem contrária. */
+.tc-firme-anel-meia {
+  fill: none;
+  stroke: var(--tc-giz);
+  stroke-width: 5;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transform: rotate(-180deg);
+}
+.tc-firme-anel-meia--1 { transition: transform 40ms linear 40ms; }
+.tc-firme-anel-meia--2 { transition: transform 40ms linear; }
+.tc-firme--segurando .tc-firme-anel-meia { transform: none; }
+.tc-firme--segurando .tc-firme-anel-meia--1 { transition: transform calc(var(--tc-toque-firme) / 2) linear; }
+.tc-firme--segurando .tc-firme-anel-meia--2 { transition: transform calc(var(--tc-toque-firme) / 2) linear calc(var(--tc-toque-firme) / 2); }
+.tc-firme--disparado .tc-firme-anel-meia { transform: none; transition: none; }
+.tc-firme-disco {
+  position: absolute;
+  inset: 8px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tc-mostarda);
+  box-shadow: 0 4px 0 #8a6a12, 0 8px 16px #0008;
+  color: var(--tc-sobre-mostarda);
+  transition: transform 80ms;
+}
+.tc-firme--segurando .tc-firme-disco,
+.tc-firme--disparado .tc-firme-disco { transform: translateY(3px) scale(0.96); box-shadow: 0 1px 0 #8a6a12, 0 4px 10px #0008; }
+.tc-firme-disco .tc-palavra { width: 80%; height: auto; }
+/* "gritando…" numa linha, com folga dentro do disco redondo (56 px; 50 px em 320). */
+.tc-firme-disparado { font: 800 10px/1.1 var(--tc-fonte-interface); text-align: center; white-space: nowrap; }
+/* "Toque firme para gritar." na primeira vez do aparelho: um balão acima do botão, por cima das
+   costas da mão e acima do "Segure para ver" (some com a mão aberta). */
+.tc-dica-grito {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 46px);
+  z-index: 9;
+  width: max-content;
+  max-width: 150px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--tc-carta);
+  box-shadow: 0 4px 14px #000a;
+  color: var(--tc-tinta);
+  font: 700 14px/1.3 var(--tc-fonte-interface);
+  text-align: center;
+  pointer-events: none;
+}
+/* O fio do balão até o botão (passa ao lado do "Segure para ver"). */
+.tc-dica-grito::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: calc(var(--tc-botao-truco) / 2 - 2px);
+  width: 3px;
+  height: 40px;
+  border-radius: 0 0 2px 2px;
+  background: var(--tc-carta);
+  box-shadow: 0 2px 6px #0008;
+}
+
+/* ---------- O painel da resposta: ACEITO · CORRO · aumentar, no lugar da barra do polegar ---------- */
+.tc-painel-resposta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px 8px 6px;
+}
+.tc-painel-resposta--dois { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tc-firme--largo {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 6px 6px 9px;
+  border-radius: 12px;
+  font-family: var(--tc-fonte-interface);
+  text-align: center;
+}
+/* O "anel" do botão largo: uma barra que enche da esquerda para a direita, embaixo. */
+.tc-firme-barra {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 80ms linear;
+}
+.tc-firme--largo.tc-firme--segurando .tc-firme-barra { transform: scaleX(1); transition: transform var(--tc-toque-firme) linear; }
+.tc-firme--largo.tc-firme--disparado .tc-firme-barra { transform: scaleX(1); transition: none; }
+.tc-resposta-palavra { font: 900 18px/1.1 var(--tc-fonte-interface); letter-spacing: 0.02em; white-space: nowrap; }
+.tc-resposta-linha { display: block; width: 100%; font: 800 14px/1.15 var(--tc-fonte-interface); }
+.tc-resposta--aceito { background: var(--tc-carta); box-shadow: 0 3px 0 var(--tc-carta-borda), 0 6px 12px #0006; color: var(--tc-tinta); }
+.tc-resposta--corro { background: #10241f; box-shadow: inset 0 0 0 2px #c9bba680, 0 6px 12px #0006; color: var(--tc-texto); }
+.tc-resposta--corro .tc-resposta-linha { color: var(--tc-cor); }
+.tc-resposta--aumentar { background: var(--tc-mostarda); box-shadow: 0 3px 0 #8a6a12, 0 6px 12px #0006; color: var(--tc-sobre-mostarda); }
+/* "● Ana·Bia +1": os nomes numa linha só; sem espaço, a tela tira os nomes (LinhaDoCorro). */
+.tc-resposta-nomes { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; --tc-forma: 12px; }
+.tc-resposta-tentos { white-space: nowrap; }
+.tc-resposta-medida { position: absolute; top: 0; left: 0; visibility: hidden; white-space: nowrap; pointer-events: none; }
+
+/* ---------- A faixa do pedido no alto da mesa, até a resposta ---------- */
+/* Ela ocupa a faixa de cima da mesa (--tc-faixa): o parceiro, os lados, o selo e as cartas descem,
+   e nada fica embaixo dela. Uma linha só; o nome já vem curto. */
+.tc-faixa-pedido {
+  position: absolute;
+  left: 50%;
+  top: 5px;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: max-content;
+  max-width: calc(100% - 12px);
+  height: 26px;
+  margin: 0;
+  padding: 0 10px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--tc-tinta);
+  box-shadow: 0 3px 10px #0008;
+  color: var(--tc-carta);
+  font: 800 15px/1 var(--tc-fonte-interface);
+  white-space: nowrap;
+  transform: translateX(-50%) rotate(-1deg);
+  pointer-events: none;
+}
+.tc-faixa-grito { color: var(--tc-mostarda); letter-spacing: 0.04em; }
+.tc-faixa-nome { display: inline-flex; align-items: center; gap: 4px; color: var(--tc-cor); --tc-forma: 11px; }
+.tc-faixa-vale { white-space: nowrap; }
+
+/* ---------- Os carimbos (Carimbo.tsx): o véu cobre o tampo; o carimbo fica no meio da mesa ---------- */
+/* Filhos do tampo (grade): posicionados na 1ª linha, a da mesa, por cima de tudo, sem pegar toque. */
+.tc-carimbo-veu {
+  position: absolute;
+  inset: 0;
+  z-index: 44;
+  background: var(--tc-veu);
+  pointer-events: none;
+  animation: tc-esmaece 120ms linear;
+}
+.tc-carimbo-veu--leve { background: #0b1a1666; }
+.tc-carimbo-lugar {
+  position: absolute;
+  /* Posicionado na grade do tampo: a área da 1ª linha ("auto" esticaria até a borda de baixo). */
+  grid-row: 1 / 2;
+  grid-column: 1 / 2;
+  inset: 0;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.tc-carimbo-golpe { display: flex; flex-direction: column; align-items: center; width: 100%; filter: drop-shadow(0 8px 12px #0009); }
+.tc-carimbo-golpe .tc-carimbo-nome { font-size: 18px; }
+.tc-carimbo-linha {
+  margin-top: 8px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: var(--tc-carta);
+  box-shadow: 0 3px 10px #0008;
+  color: var(--tc-tinta);
+  font: 800 16px/1.25 var(--tc-fonte-interface);
+  text-align: center;
+}
+/* O bloco de antes, quando um aumento bate por cima: meio apagado, atrás e um pouco acima, à mostra
+   por cima do novo (2.7). Sem a faixa do nome: o nome que vale é o do grito novo. */
+.tc-carimbo-lugar--atras { opacity: 0.45; }
+.tc-carimbo-lugar--atras .tc-carimbo-golpe { transform: translate(-3%, -34%) scale(0.9) rotate(-6deg); filter: none; }
+.tc-carimbo-lugar--atras .tc-carimbo-nome { visibility: hidden; }
+/* O pó de tinta (efeitos.ts): 6 manchas paradas que espirram em volta do bloco, no creme das letras. */
+.tc-carimbo-golpe { position: relative; }
+.tc-po-de-tinta { position: absolute; inset: 0; pointer-events: none; }
+.tc-po-de-tinta > span { position: absolute; background: var(--tc-carta); opacity: 0.75; }
+/* O carimbo pequeno ("Caio é o mão"): creme com borda de tinta, sem véu (2.7). Sai com a mão dada,
+   quando a mesa ainda está vazia: fica no meio dela, sem cobrir o parceiro. */
+.tc-carimbo-pequeno-lugar {
+  position: absolute;
+  /* Posicionado na grade do tampo: a área da 1ª linha ("auto" esticaria até a borda de baixo). */
+  grid-row: 1 / 2;
+  grid-column: 1 / 2;
+  inset: 0;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.tc-carimbo-pequeno {
+  max-width: min(60vw, 260px);
+  padding: 6px 14px;
+  border: 3px solid var(--tc-tinta);
+  border-radius: 6px;
+  background: var(--tc-carta);
+  box-shadow: 0 4px 12px #0009;
+  color: var(--tc-tinta);
+  font: 900 17px/1.2 var(--tc-fonte-interface);
+  text-align: center;
+  transform: rotate(var(--tc-giro, 0deg));
+}
+
+/* 320 × 600: o TRUCO! de 64 px, o painel mais apertado ([6], [8]). */
+@media (max-width: 340px) {
+  .tc-firme--redondo { width: var(--tc-botao-truco-pequeno); height: var(--tc-botao-truco-pequeno); }
+  .tc-firme-disco { inset: 7px; }
+  .tc-dica-grito::after { right: calc(var(--tc-botao-truco-pequeno) / 2 - 2px); }
+  .tc-painel-resposta { gap: 5px; padding: 3px 6px 5px; }
+  .tc-firme--largo { min-height: 60px; padding: 5px 4px 8px; }
+  .tc-resposta-palavra { font-size: 16px; }
+  .tc-faixa-pedido { top: 4px; height: 24px; padding: 0 8px; gap: 4px; font-size: 14px; }
+  .tc-firme-disparado { font-size: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-firme-disco { transition: none; }
+  .tc-firme--segurando .tc-firme-disco,
+  .tc-firme--disparado .tc-firme-disco { transform: none; }
+  .tc-carimbo-pequeno { transform: none; }
+}
+
+/* ================================================================== Etapa 8: onze, ferro, fim e revanche */
+
+/* ---------- Mão de onze ([11]): o botão de trocar de mão, o rótulo do leque e o painel ---------- */
+/* À direita, embaixo do adversário: a mesa ainda está vazia na decisão e o leque não sobe até lá
+   (o teto dele é a borda de baixo da carta da frente). Longe de JOGAR e CORRER, que ficam na barra. */
+.tc-mesa-troca {
+  position: absolute;
+  right: 8px;
+  top: calc(var(--tc-topo-dos-lados) + var(--tc-faixa) + 108px);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  max-width: calc(50% - 8px);
+  gap: 6px; /* o espaço antes do ⇄ (no flex, o do texto some) */
+  /* Com um nome curto de 8 letras ("Ver as de Duduzin…"), o texto passa da metade da mesa: quebra
+     em duas linhas dentro do botão, em vez de o ⇄ vazar pela borda. */
+  padding-top: 4px;
+  padding-bottom: 4px;
+  line-height: 1.15;
+  text-align: center;
+  background: #0b1a16e6;
+  box-shadow: inset 0 0 0 2px var(--tc-giz-suave), 0 4px 10px #0007;
+  /* O outro dedo segura a mão: nada de pinça nem rolagem que cancele o toque. */
+  touch-action: none;
+}
+.tc-mesa-troca > span { flex: none; }
+.tc-mesa-troca[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--tc-giz), 0 4px 10px #0007; }
+/* "Suas cartas" / "Cartas de Bia": acima do leque aberto, centrado nele. */
+.tc-mao-rotulo {
+  position: absolute;
+  z-index: 31;
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: #1b1b1bd9;
+  color: var(--tc-giz);
+  font: 700 15px/1.3 var(--tc-fonte-giz);
+  white-space: nowrap;
+  transform: translate(-50%, calc(-100% - 6px));
+  pointer-events: none;
+}
+.tc-resposta--jogar { background: var(--tc-carta); box-shadow: 0 3px 0 var(--tc-carta-borda), 0 6px 12px #0006; color: var(--tc-tinta); }
+
+/* "Mão de onze · vale 3" em duas linhas (a lousa ao lado não fica espremida). */
+.tc-chip-valor--duas { flex-direction: column; justify-content: center; height: 40px; padding: 0 12px; border-radius: 12px; font-size: 13px; line-height: 1.1; text-align: center; }
+.tc-chip-valor--duas > span + span { font-size: 14px; }
+
+/* ---------- Mão de ferro ([12]): com a mão aberta, por cima do leque, como o recado ---------- */
+.tc-linha-da-vez--ferro { z-index: 9; }
+.tc-linha-da-vez--ferro > span { background: #1b1b1be6; color: var(--tc-giz); font-family: var(--tc-fonte-giz); }
+
+/* ---------- O círculo de giz da mão de onze e o sublinhado da vencedora (2.9) ---------- */
+/* O número não encolhe: com 10, 11 e 12 ele passava por cima dos riscos (quem cede espaço são os riscos). */
+.tc-lousa-numero { position: relative; flex: none; }
+.tc-lousa-circulo,
+.tc-lousa-sublinhado {
+  position: absolute;
+  fill: none;
+  stroke: var(--tc-giz);
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.tc-lousa-circulo { left: -9px; right: -9px; top: -7px; bottom: -7px; width: calc(100% + 18px); height: calc(100% + 14px); stroke-width: 2.4; opacity: 0.9; }
+.tc-lousa-sublinhado { left: -4px; right: -4px; top: 100%; width: calc(100% + 8px); height: 12px; stroke-width: 3; }
+
+/* ---------- As faixas MÃO DE ONZE / MÃO DE FERRO: no alto da mesa, com a luz caindo nas bordas ---------- */
+.tc-carimbo-veu--onze { background: radial-gradient(ellipse 75% 65% at 50% 45%, transparent 35%, #0b1a1666 100%); }
+.tc-carimbo-veu--ferro { background: radial-gradient(ellipse 70% 60% at 50% 45%, #0b1a1633 20%, #0b1a16b3 100%); }
+.tc-carimbo-lugar--alto { place-items: start center; padding-top: 18%; }
+/* A faixa embaixo ("Quem levar, leva o jogo", "Caio e Edu decidem") é mais comprida que um nome:
+   menor, e em duas linhas se ainda não couber (nunca cortada). */
+.tc-carimbo-lugar--alto .tc-carimbo-nome { max-width: 96%; font-size: 15px; letter-spacing: 0.04em; line-height: 1.2; white-space: normal; text-align: center; }
+
+/* ---------- O carimbo médio do fim da mão ([10]): tinta, creme e o "+3" na cor da dupla ---------- */
+.tc-carimbo-fim {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: min(78vw, 300px);
+  padding: 10px 18px 12px;
+  border: 3px solid var(--tc-carta);
+  border-radius: 8px;
+  background: var(--tc-tinta);
+  box-shadow: 0 6px 16px #000a;
+  color: var(--tc-carta);
+  text-align: center;
+  transform: rotate(var(--tc-giro, 0deg));
+}
+.tc-carimbo-fim-texto { font: 900 19px/1.2 var(--tc-fonte-interface); }
+.tc-carimbo-fim-tentos { display: inline-flex; align-items: center; gap: 6px; color: var(--tc-cor); font: 700 40px/1 var(--tc-fonte-giz); --tc-forma: 22px; }
+.tc-carimbo-pequeno { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.tc-carimbo-pequeno .tc-forma { fill: var(--tc-cor-tinta); --tc-forma: 13px; }
+
+/* ---------- O fim da partida ([13]) ---------- */
+.tc-fim {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-width: 560px;
+  min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: 0 auto;
+  overflow: hidden;
+}
+.tc-fim-conteudo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 16px 12px;
+  text-align: center;
+}
+.tc-fim-lousa { display: flex; justify-content: center; width: 100%; margin-bottom: 6px; }
+/* A lousa grande: as mesmas peças, maiores; o número com o sublinhado duplo da vencedora. */
+.tc-lousa--grande { flex: 0 1 340px; height: 104px; padding: 8px 14px 14px; border-radius: 8px; box-shadow: 0 0 0 6px var(--tc-lousa-moldura), 0 10px 24px #0009; }
+.tc-lousa--grande .tc-lousa-nomes { font-size: 16px; }
+.tc-lousa--grande .tc-lousa-conta { gap: 8px; }
+.tc-lousa--grande .tc-lousa-numero { font-size: 44px; }
+.tc-lousa--grande .tc-lousa-riscos { flex-basis: 76px; height: 26px; }
+.tc-lousa--grande .tc-lousa-meio { margin: 4px 12px; }
+/* Em bloco, com a forma na linha do texto: com nomes longos o título quebra e a forma fica antes do
+   primeiro nome (no flex, ela ficava sozinha à esquerda, no meio das linhas). */
+.tc-fim-titulo { margin: 0; color: var(--tc-cor); font: 900 24px/1.2 var(--tc-fonte-interface); text-align: center; text-wrap: balance; --tc-forma: 18px; }
+.tc-fim-titulo > .tc-forma { display: inline-block; margin-right: 8px; vertical-align: -0.05em; }
+.tc-fim-placar { margin: 0; color: var(--tc-giz); font: 700 30px/1 var(--tc-fonte-giz); font-variant-numeric: tabular-nums; }
+.tc-fim-resumo { margin: 0 0 6px; color: var(--tc-texto-suave); font: 700 15px/1.3 var(--tc-fonte-interface); }
+.tc-fim-botoes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.tc-fim-botoes .tc-botao { min-height: 52px; }
+.tc-fim-botoes .tc-botao--principal { font-size: 18px; }
+.tc-fim-rodape { align-items: center; }
+.tc-fim-rodape > * { align-self: stretch; }
+.tc-fim-rodape > .tc-link,
+.tc-fim-rodape > .tc-barra-de-acao { align-self: center; }
+/* Dar meu lugar · Sair da sala ([13]): lado a lado, quebrando se não couberem. */
+.tc-fim-rodape > .tc-fim-links { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 12px; align-self: center; }
+/* O confete na cor da vencedora (efeitos.ts): papeizinhos que caem e somem, sem pegar toque. */
+.tc-confete { position: absolute; inset: 0; z-index: 40; overflow: hidden; pointer-events: none; }
+.tc-confete > span { position: absolute; top: 0; border-radius: 2px; background: var(--tc-cor); }
+.tc-confete > .tc-confete-claro { background: var(--tc-giz); }
+
+/* ---------- Menu da mesa: o interruptor de quem assiste, o Encerrar e a confirmação ---------- */
+.tc-interruptor--folha { justify-content: space-between; font: 700 17px/1.2 var(--tc-fonte-interface); }
+.tc-folha-pergunta { margin: 6px 6px 12px; font: 800 17px/1.35 var(--tc-fonte-interface); text-align: center; }
+.tc-folha-botoes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 0 2px 4px; }
+.tc-folha-botoes .tc-botao { min-height: 52px; padding: 0 10px; }
+.tc-botao--perigo { background: #7a1f1a; box-shadow: inset 0 0 0 2px var(--tc-carta); color: var(--tc-carta); }
+
+@media (max-width: 340px) {
+  .tc-chip-valor--duas { height: 36px; padding: 0 9px; font-size: 12px; }
+  .tc-chip-valor--duas > span + span { font-size: 13px; }
+  .tc-mesa-troca { top: calc(var(--tc-topo-dos-lados) + var(--tc-faixa) + 92px); right: 6px; padding: 0 10px; }
+  .tc-lousa--grande { height: 92px; padding: 6px 10px 12px; }
+  .tc-lousa--grande .tc-lousa-nomes { font-size: 14px; }
+  .tc-lousa--grande .tc-lousa-numero { font-size: 38px; }
+  .tc-lousa--grande .tc-lousa-riscos { flex-basis: 60px; height: 22px; }
+  .tc-fim-titulo { font-size: 21px; }
+  .tc-carimbo-fim-texto { font-size: 17px; }
+  .tc-carimbo-lugar--alto .tc-carimbo-nome { font-size: 14px; letter-spacing: 0.03em; }
+}
+
+/* ================================================================== Etapa 9: queda, retorno, sentar no lugar, quem assiste */
+
+/* ---------- "Sem conexão. Tentando voltar…" ([14], 4.20): no topo, só neste celular ---------- */
+.tc-sem-conexao {
+  position: fixed;
+  top: env(safe-area-inset-top);
+  left: 50%;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  margin: 6px 0 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--tc-tinta);
+  box-shadow: 0 4px 14px #000a, inset 0 0 0 2px var(--tc-mostarda);
+  color: var(--tc-giz);
+  font: 800 15px/1.2 var(--tc-fonte-interface);
+  transform: translateX(-50%);
+  animation: tc-esmaece 200ms linear;
+  pointer-events: none;
+}
+.tc-sem-conexao-ponto { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--tc-mostarda); }
+/* A mão sem conexão: de costas, apagada, não abre. */
+.tc-mao--travada .tc-vaga { opacity: 0.55; }
+.tc-mao--travada .tc-mao-toque { cursor: not-allowed; }
+
+/* ---------- A faixa a giz da mesa parada ([14]): cresce para cima, por cima da beira da mesa ---------- */
+/* À direita da coluna da vira (a vira, o chip "Manilha" e os marcadores ficam à vista). */
+.tc-linha-da-vez--pausa { z-index: 6; --tc-coluna-da-vira: 112px; }
+/* (Com o seletor da linha: a regra geral `.tc-linha-da-vez > span` não deixa quebrar a linha.) */
+.tc-linha-da-vez--pausa > .tc-faixa-pausa {
+  position: absolute;
+  bottom: 1px;
+  left: calc(50% + var(--tc-coluna-da-vira) / 2 - 4px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: max-content;
+  max-width: calc(100% - var(--tc-coluna-da-vira) - 8px);
+  overflow: visible;
+  padding: 6px 14px 7px;
+  border-radius: 14px;
+  white-space: normal;
+  background: #0b1a16eb;
+  box-shadow: inset 0 0 0 2px #f2f0e640;
+  color: var(--tc-giz);
+  text-align: center;
+  transform: translateX(-50%);
+  animation: tc-esmaece 300ms linear;
+}
+.tc-faixa-pausa-titulo { font: 700 19px/24px var(--tc-fonte-giz); }
+.tc-faixa-pausa-titulo b { color: var(--tc-cor); font-weight: 800; }
+.tc-faixa-pausa-linha { color: var(--tc-texto-suave); font: 700 14px/18px var(--tc-fonte-interface); }
+.tc-faixa-pausa-linha--extra { color: var(--tc-giz); }
+/* As reticências andam: um ponto por segundo (1 Hz, abaixo dos 2 Hz), só na opacidade. */
+.tc-reticencias i { font-style: normal; }
+.tc-reticencias i:nth-child(2) { animation: tc-ponto-2 3s linear infinite; }
+.tc-reticencias i:nth-child(3) { animation: tc-ponto-3 3s linear infinite; }
+.tc-reticencias--paradas i { animation: none !important; }
+@keyframes tc-ponto-2 {
+  0%, 33.32% { opacity: 0; }
+  33.33%, 100% { opacity: 1; }
+}
+@keyframes tc-ponto-3 {
+  0%, 66.65% { opacity: 0; }
+  66.66%, 100% { opacity: 1; }
+}
+
+/* ---------- O balão de quem está no lugar pedido ([14]): acima da barra, por cima das costas da mão ---------- */
+.tc-balao-do-pedido {
+  position: absolute;
+  bottom: calc(var(--tc-alto-barra) + 4px);
+  left: 50%;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--tc-carta);
+  box-shadow: 0 6px 16px #000b;
+  color: var(--tc-tinta);
+  text-align: center;
+  transform: translateX(-50%);
+  animation: tc-esmaece 200ms linear;
+}
+/* Fora dos botões, o dedo passa para a mão embaixo (segurar abre a mão; o balão some e volta). */
+.tc-balao-do-pedido { pointer-events: none; }
+.tc-balao-do-pedido .tc-botao { pointer-events: auto; }
+.tc-balao-do-pedido-texto { font: 800 16px/1.25 var(--tc-fonte-interface); }
+.tc-balao-do-pedido-botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.tc-balao-do-pedido .tc-botao:not(.tc-botao--principal) { background: #1b3a33; color: var(--tc-texto); }
+
+/* ---------- Quem assiste, no lugar da mão ([15]) ---------- */
+.tc-mao--assistindo { justify-content: safe center; gap: 6px; padding-top: 4px; padding-bottom: 4px; }
+/* Os "Sentar no lugar de…" lado a lado (dois fora: uma linha só; o texto quebra dentro do botão). */
+.tc-assistindo-botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 100%; }
+.tc-assistindo-botoes > .tc-botao { flex: 1 1 0; min-width: 0; max-width: 260px; padding: 2px 10px; }
+.tc-mao--assistindo > * { position: relative; z-index: 1; }
+.tc-mao--assistindo > p { margin: 0; }
+.tc-assistindo-titulo { color: var(--tc-giz); font: 700 18px/1.2 var(--tc-fonte-giz); pointer-events: none; }
+.tc-assistindo-titulo--vez { color: var(--tc-mostarda); font-size: 20px; }
+.tc-assistindo-segurar,
+.tc-assistindo-linha { color: var(--tc-texto-suave); font: 700 14px/1.25 var(--tc-fonte-interface); pointer-events: none; }
+.tc-assistindo-linha { color: var(--tc-giz); }
+.tc-mao--assistindo .tc-botao { max-width: 100%; }
+/* Segurar um botão da área também mostra as mãos (Partida.tsx): sem rolar, sem o menu do toque longo. */
+.tc-mao--assistindo .tc-botao { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* A área toda segura: fora dos botões, na hora; nos botões, segurando um instante (Partida.tsx). */
+.tc-mao--assistindo > .tc-assistindo-toque {
+  position: absolute;
+  inset: 0 var(--tc-borda-gesto);
+  z-index: 0;
+  border-radius: 16px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+.tc-mao--segurando > .tc-assistindo-toque { background: #f2f0e612; box-shadow: inset 0 0 0 2px #f2f0e640; }
+
+/* As mãos de face embaixo das plaquinhas, enquanto o dedo segura: miniatura de 48 px, sobrepostas,
+   fora do fluxo (a plaquinha não muda de tamanho nem de lugar). */
+.tc-mesa .tc-plaquinha { position: relative; }
+.tc-mao-a-vista { position: absolute; top: calc(100% + 2px); left: 50%; display: flex; pointer-events: none; transform: translateX(-50%); }
+.tc-mao-a-vista > .tc-carta { box-shadow: 0 2px 6px #000a; }
+.tc-mao-a-vista > .tc-carta + .tc-carta { margin-left: -20px; }
+/* As chamas do zap parado saem ~0,36 da largura por cima da carta (15 px em 48): a fileira desce. */
+.tc-mesa .tc-mao-a-vista--chamas { top: calc(100% + 16px); }
+/* Por cima da camada dos arremessos (z 2), por baixo das cartas da mesa (z 4): uma mão à vista nunca
+   esconde a carta que alguém jogou (revisão final). */
+.tc-mesa--vendo-maos .tc-mesa-cima,
+.tc-mesa--vendo-maos .tc-mesa-esquerda,
+.tc-mesa--vendo-maos .tc-mesa-direita { z-index: 3; }
+/* A de cima não cabe embaixo da plaquinha: ali fica a carta que esse lugar jogou (o índice sumia, em
+   320 e em 360). Vai por cima da própria plaquinha, enquanto está à vista. */
+.tc-mesa-cima .tc-mao-a-vista { top: 0; }
+.tc-mesa .tc-mesa-cima .tc-mao-a-vista--chamas { top: 14px; }
+.tc-mesa-esquerda .tc-mao-a-vista { left: 0; transform: none; }
+.tc-mesa-direita .tc-mao-a-vista { left: auto; right: 0; transform: none; }
+/* A de baixo, na barra do polegar: ao lado da plaquinha (a barra não cresce). Mais encostadas que as
+   outras: com o nome curto mais largo (8 letras; 6 em 320) e 3 cartas, a 3ª passava da borda do tampo
+   e o canto redondo a cortava (8 px em 360, 14 em 320). O índice de cada uma continua à vista. */
+.tc-plaquinha--barra { position: relative; }
+.tc-plaquinha--barra .tc-mao-a-vista { top: 50%; left: calc(100% + 4px); transform: translateY(-50%); }
+.tc-plaquinha--barra .tc-mao-a-vista > .tc-carta + .tc-carta { margin-left: -28px; }
+/* A coberta de face na mesa, para quem assiste segurando: a marca "coberta" em cima. */
+.tc-marca-coberta {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--tc-tinta);
+  color: var(--tc-giz);
+  font: 800 11px/1.3 var(--tc-fonte-interface);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* ---------- Os avisos de lugar em 2 linhas ("Fabi entrou no lugar de Edu") ---------- */
+/* Em bloco, com a forma na linha do texto (no flex, ela ficava sozinha à esquerda, como no título do fim). */
+.tc-carimbo-pequeno { display: block; text-wrap: balance; }
+.tc-carimbo-pequeno > .tc-forma { display: inline-block; margin-right: 6px; vertical-align: -0.05em; }
+
+@media (max-width: 340px) {
+  .tc-linha-da-vez--pausa > .tc-faixa-pausa { padding: 5px 10px 6px; }
+  .tc-faixa-pausa-titulo { font-size: 17px; line-height: 21px; }
+  .tc-faixa-pausa-linha { font-size: 13px; line-height: 16px; }
+  .tc-mao--assistindo { gap: 4px; }
+  .tc-assistindo-titulo { font-size: 16px; }
+  .tc-mao-a-vista > .tc-carta + .tc-carta { margin-left: -24px; }
+  /* Em 320, a de baixo encosta mais e sobe um pouco: o pé não bate no canto redondo do tampo. */
+  .tc-plaquinha--barra .tc-mao-a-vista { transform: translateY(calc(-50% - 6px)); }
+  .tc-plaquinha--barra .tc-mao-a-vista > .tc-carta + .tc-carta { margin-left: -32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-sem-conexao,
+  .tc-linha-da-vez--pausa > .tc-faixa-pausa,
+  .tc-balao-do-pedido { animation-duration: 150ms; }
+}
+
+/* ================================================================== Etapa 10: arremessos e carinhas ([16]) */
+
+/* ---------- A camada: acima do feltro e das plaquinhas, abaixo de tudo o mais (5.4) ---------- */
+/* No tampo, por baixo da área de soltar (3), das cartas da mesa (4), da vira, dos marcadores e da
+   linha da vez (5), do selo (6), da mão (8) e dos carimbos (44); sem receber toque. As peças são
+   criadas e tiradas por efeitos.ts: invisíveis fora da animação (só transform e opacity animam). */
+.tc-zoeira { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+.tc-zoeira-peca { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; }
+.tc-zoeira-peca > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* Os botões ficam por cima da camada: o 😀, o TRUCO!, o painel da resposta e da onze, e a área de quem
+   assiste (a fila, o "Sentar no lugar de…"). A plaquinha de baixo fica embaixo dela: o acerto cai
+   nela, por trás dos botões ([16]). */
+.tc-botao-grito { z-index: 5; }
+.tc-painel-resposta { position: relative; z-index: 5; }
+.tc-mao--assistindo { z-index: 3; }
+/* Quem assiste segurando: as cartas de face da plaquinha de baixo (ao lado dela, na barra) ficam
+   por cima da camada, como as da mesa (.tc-mesa--vendo-maos): nada voa por cima delas. */
+.tc-plaquinha--barra.tc-plaquinha--com-maos { z-index: 7; }
+
+/* ---------- O 😀 à esquerda da barra do polegar ---------- */
+.tc-barra-do-polegar > .tc-barra-lado:first-child { display: flex; align-items: center; justify-self: start; }
+.tc-botao-carinhas {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: var(--tc-alvo-objeto);
+  height: var(--tc-alvo-objeto);
+  padding: 7px;
+  border: 0;
+  border-radius: 50%;
+  background: #0b1a16d9;
+  box-shadow: inset 0 0 0 2px #f2f0e640, 0 3px 8px #0007;
+  cursor: pointer;
+}
+.tc-botao-carinhas > svg { width: 100%; height: 100%; }
+.tc-botao-carinhas[aria-expanded='true'] { box-shadow: inset 0 0 0 2px var(--tc-giz), 0 3px 8px #0007; }
+
+/* ---------- A roda em volta da plaquinha e a fileira de carinhas ---------- */
+/* Por cima da mesa e da mão (é algo que a pessoa abriu), abaixo do céu do PA (40) e dos carimbos (44).
+   O fundo pega o toque de fora (fecha sem lançar). */
+.tc-roda { position: absolute; inset: 0; z-index: 35; }
+.tc-roda-fundo { position: absolute; inset: 0; background: #0b1a1647; }
+.tc-roda-objeto {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--tc-alvo-objeto);
+  height: var(--tc-alvo-objeto);
+  margin: calc(var(--tc-alvo-objeto) / -2) 0 0 calc(var(--tc-alvo-objeto) / -2);
+  padding: 6px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tc-tinta);
+  box-shadow: 0 0 0 2px var(--tc-carta), 0 4px 10px #000a;
+  cursor: pointer;
+  animation: tc-abre-roda 160ms var(--tc-ease-tranco) both;
+}
+.tc-roda-objeto > svg { width: 100%; height: 100%; }
+/* Na espera (ou sem conexão): apagado, e tocar não faz nada. */
+.tc-roda-objeto--esperando > svg { opacity: 0.45; }
+@keyframes tc-abre-roda {
+  from { transform: scale(0.3); opacity: 0; }
+}
+.tc-roda-pedido { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; box-shadow: inset 0 0 0 2px #2f6a5d, 0 4px 10px #000a; animation: tc-esmaece 160ms linear both; }
+.tc-fileira {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: calc(var(--tc-alto-barra) + 6px);
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 6px;
+  border-radius: 16px;
+  background: #0b1a16eb;
+  box-shadow: inset 0 0 0 2px #f2f0e640, 0 6px 16px #000b;
+}
+.tc-fileira > .tc-roda-objeto { position: relative; flex: 0 1 var(--tc-alvo-objeto); min-width: var(--tc-alvo-min); height: auto; aspect-ratio: 1; margin: 0; padding: 5px; }
+
+/* ---------- O anel da espera: duas metades que giram (só transform), a direita e depois a esquerda ---------- */
+.tc-espera { position: absolute; inset: -4px; border-radius: 50%; box-shadow: inset 0 0 0 3px #f2f0e633; pointer-events: none; }
+.tc-espera-lado { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
+.tc-espera-lado--direita { left: 50%; }
+.tc-espera-lado--esquerda { left: 0; }
+.tc-espera-lado > i {
+  position: absolute;
+  top: 0;
+  box-sizing: border-box;
+  width: 200%;
+  height: 100%;
+  border: 3px solid transparent;
+  border-top-color: var(--tc-giz);
+  border-right-color: var(--tc-giz);
+  border-radius: 50%;
+}
+.tc-espera-lado--direita > i { left: -100%; transform: rotate(-135deg); animation: tc-espera-direita var(--tc-espera) linear var(--tc-espera-atraso) both; }
+.tc-espera-lado--esquerda > i { left: 0; transform: rotate(45deg); animation: tc-espera-esquerda var(--tc-espera) linear var(--tc-espera-atraso) both; }
+@keyframes tc-espera-direita {
+  0% { transform: rotate(-135deg); }
+  50%, 100% { transform: rotate(45deg); }
+}
+@keyframes tc-espera-esquerda {
+  0%, 50% { transform: rotate(45deg); }
+  100% { transform: rotate(225deg); }
+}
+
+@media (max-width: 340px) {
+  .tc-fileira { gap: 4px; padding: 6px; }
+}
+
+/* Movimento reduzido (5.5): a roda só esmaece e o anel não gira (fica o objeto apagado até poder). */
+@media (prefers-reduced-motion: reduce) {
+  .tc-roda-objeto { animation: tc-esmaece 120ms linear both; }
+  .tc-espera-lado > i { animation: none; }
+}
+
+/* ================================================================== Etapa 11: Config ([18]), roda, mesa de arrumar */
+
+/* A Config sobe por cima do menu [17] (que a abre) e cobre só a parte de baixo: a mesa fica à vista. */
+.tc-folha-fundo--config { z-index: 60; }
+.tc-config { gap: 4px; padding-top: 12px; }
+.tc-config-titulo { margin: 0 6px 2px; font: 800 18px/1.2 var(--tc-fonte-interface); }
+.tc-config-grupo { display: flex; flex-direction: column; gap: 6px; padding: 4px 4px 2px; }
+.tc-config-rotulo { margin: 0 2px; color: var(--tc-texto-suave); font: 800 14px/1.2 var(--tc-fonte-interface); }
+.tc-config-opcoes { display: flex; gap: 6px; }
+.tc-config-opcao {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: var(--tc-alvo-min);
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: #ffffff0f;
+  box-shadow: inset 0 0 0 2px #2f6a5d;
+  color: var(--tc-texto);
+  font: 700 15px/1.15 var(--tc-fonte-interface);
+  text-align: center;
+  cursor: pointer;
+}
+/* A escolhida: o fundo claro e o contorno de giz grosso; o foco do teclado é um tracejado por fora (não se confundem). */
+.tc-config-opcao--escolhida { background: #f2f0e633; box-shadow: inset 0 0 0 3px var(--tc-giz); font-weight: 800; }
+.tc-config-opcao:focus-visible { outline: 2px dashed var(--tc-anel-foco); outline-offset: 3px; }
+.tc-config-opcoes--previa .tc-config-opcao { min-height: 64px; }
+.tc-config-opcao-texto { min-width: 0; }
+.tc-config-apoio { margin: 0 2px 2px; color: var(--tc-texto-suave); font: 600 14px/1.3 var(--tc-fonte-interface); }
+/* A prévia da mesa: o tampo com a borda, a lousa e uma carta de costas (2.3). */
+.tc-previa-mesa {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  width: 58px;
+  height: 46px;
+  padding: 0 7px;
+  border-radius: 8px;
+}
+.tc-previa-lousa { position: absolute; left: 8px; top: 8px; width: 18px; height: 12px; border-radius: 2px; background: var(--tc-lousa); box-shadow: 0 0 0 2px var(--tc-lousa-moldura); }
+.tc-previa-mesa > .tc-carta { margin-top: 6px; }
+/* O zap parado de cada estilo (as chamas do Naipe vivo saem por cima da carta). */
+.tc-previa-manilha { display: grid; flex: none; place-items: center; width: 40px; height: 54px; padding-top: 8px; }
+
+/* O ícone de som da roda dos arremessos ([16]): o alto-falante, com ondas ou riscado. */
+.tc-roda-som { background: #10241f; }
+.tc-roda-som > svg { width: 30px; height: 30px; }
+.tc-roda-som-corpo { fill: var(--tc-giz); }
+.tc-roda-som-traco { fill: none; stroke: var(--tc-giz); stroke-width: 2.6; stroke-linecap: round; }
+.tc-roda-som--mudo .tc-roda-som-corpo { opacity: 0.6; }
+
+/* Mesa de arrumar ([2]): a plaquinha de quem senta entra com um pulinho. */
+.tc-mini-mesa .tc-plaquinha { animation: tc-pulinho 320ms var(--tc-ease-tranco) backwards; }
+@keyframes tc-pulinho {
+  from { transform: translateY(8px) scale(0.7); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-mini-mesa .tc-plaquinha { animation: tc-esmaece 150ms linear backwards; }
+}
+
+/* ================================================================== Etapa 12: Como jogar ([4]), mão sem segurar, confirmações */
+
+/* ---------- Como jogar ([4]): o cartão creme por cima de tudo (como as Regras), um por vez ---------- */
+.tc-cj-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+  background: var(--tc-veu);
+}
+.tc-cj {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 420px;
+  max-height: 100%;
+  overflow: auto;
+  padding: 12px 14px 14px;
+  border-radius: 14px;
+  background: var(--tc-carta);
+  box-shadow: 0 10px 30px #000a;
+  color: var(--tc-tinta);
+}
+.tc-cj-desenho {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 150px;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 var(--tc-mesa-borda-largura) var(--tc-mesa-borda);
+}
+.tc-cj-texto { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.tc-cj-titulo { margin: 0; font: 900 20px/1.2 var(--tc-fonte-interface); }
+.tc-cj-texto p { margin: 0; font: 600 16px/1.4 var(--tc-fonte-interface); }
+.tc-cj-texto .tc-cj-leitor { padding-top: 6px; border-top: 1px solid var(--tc-carta-borda); color: var(--tc-tinta-suave); font-size: 15px; }
+.tc-cj-pontos { display: flex; justify-content: center; gap: 8px; }
+.tc-cj-ponto { width: 8px; height: 8px; border-radius: 50%; background: #1b1b1b33; }
+.tc-cj-ponto--atual { background: var(--tc-tinta); transform: scale(1.25); }
+.tc-cj-botoes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.tc-cj-botoes--um { grid-template-columns: minmax(0, 1fr); }
+.tc-cj-botoes .tc-botao { min-height: 52px; }
+.tc-cj .tc-botao:not(.tc-botao--principal) { background: transparent; box-shadow: inset 0 0 0 2px var(--tc-tinta-suave); color: var(--tc-tinta); }
+.tc-cj :focus-visible { outline-color: var(--tc-tinta); }
+
+/* Os desenhos: cada peça anima uma vez (só transform e opacity) e para no quadro final, que é o
+   estado normal dela: no movimento reduzido fica só esse quadro. */
+.tc-cj-desenho * { animation-fill-mode: both; }
+/* 1. Ganhe 2 de 3: três cartas caem; a maior acende (o contorno de giz aparece e ela sobe). */
+.tc-cj-vaza { display: flex; gap: 14px; }
+.tc-cj-cai { animation: tc-cj-cai 420ms var(--tc-ease) both; }
+.tc-cj-maior, .tc-cj-menor { position: relative; display: block; }
+.tc-cj-maior { transform: translateY(-8px) scale(1.08); animation: tc-cj-acende 300ms 1100ms var(--tc-ease) both; }
+.tc-cj-maior::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 3px solid var(--tc-giz);
+  border-radius: 9px;
+  animation: tc-esmaece 300ms 1100ms linear both;
+}
+@keyframes tc-cj-cai {
+  from { transform: translateY(-90px) rotate(-8deg); opacity: 0; }
+}
+@keyframes tc-cj-acende {
+  from { transform: none; }
+}
+/* 2. A vira manda: a vira gira; as 4 manilhas sobem, da pica-fumo ao zap (no estado parado da Config). */
+.tc-cj-vira { display: flex; align-items: flex-end; gap: 6px; padding-top: 18px; }
+.tc-cj-gira { margin-right: 2px; animation: tc-cj-gira 500ms var(--tc-ease) both; }
+.tc-cj-seta { align-self: center; color: var(--tc-giz); font: 900 26px/1 var(--tc-fonte-interface); animation: tc-esmaece 200ms 400ms linear both; }
+.tc-cj-sobe { animation: tc-cj-sobe 360ms var(--tc-ease) both; }
+@keyframes tc-cj-gira {
+  from { transform: rotate(-120deg) scale(0.6); opacity: 0; }
+}
+@keyframes tc-cj-sobe {
+  from { transform: translateY(40px); opacity: 0; }
+}
+/* 3. Segure para ver, suba para jogar: o dedo encosta, as costas viram de face e abrem; a do meio sobe. */
+.tc-cj-mao { position: relative; display: flex; align-items: flex-end; justify-content: center; width: 200px; height: 130px; }
+.tc-cj-carta-da-mao { position: absolute; bottom: 10px; left: 50%; width: 48px; height: calc(48px * 1.4); margin-left: -24px; }
+.tc-cj-carta-da-mao > span { position: absolute; inset: 0; }
+.tc-cj-carta-da-mao--0 { transform: translateX(-46px) rotate(-4deg); animation: tc-cj-abre-0 300ms 600ms var(--tc-ease) both; }
+.tc-cj-carta-da-mao--1 { transform: translateY(-46px); animation: tc-cj-sobe-a-carta 420ms 1500ms var(--tc-ease) both; z-index: 1; }
+.tc-cj-carta-da-mao--2 { transform: translateX(46px) rotate(4deg); animation: tc-cj-abre-2 300ms 600ms var(--tc-ease) both; }
+.tc-cj-verso { opacity: 0; animation: tc-cj-some 120ms 600ms linear both; }
+.tc-cj-face { animation: tc-esmaece 120ms 600ms linear both; }
+.tc-cj-dedo {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  border-radius: 50%;
+  background: #f2f0e666;
+  box-shadow: 0 0 0 3px var(--tc-giz);
+  transform: translateY(-46px);
+  animation: tc-cj-dedo 1900ms var(--tc-ease) both;
+}
+@keyframes tc-cj-abre-0 {
+  from { transform: translateX(-14px); }
+}
+@keyframes tc-cj-abre-2 {
+  from { transform: translateX(14px); }
+}
+@keyframes tc-cj-sobe-a-carta {
+  from { transform: none; }
+}
+@keyframes tc-cj-some {
+  from { opacity: 1; }
+}
+@keyframes tc-cj-dedo {
+  0% { transform: none; opacity: 0; }
+  15%, 78% { transform: none; opacity: 1; }
+  100% { transform: translateY(-46px); opacity: 1; }
+}
+/* Sem segurar: as cartas já estão de face; o dedo toca a do meio, que sobe. */
+.tc-cj-mao--a-vista .tc-cj-verso { display: none; }
+.tc-cj-mao--a-vista .tc-cj-face,
+.tc-cj-mao--a-vista .tc-cj-carta-da-mao--0,
+.tc-cj-mao--a-vista .tc-cj-carta-da-mao--2 { animation: none; }
+/* 4. Grite TRUCO!: o anel fecha sobre o botão e o carimbo bate. */
+.tc-cj-grito { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.tc-cj-carimbo { width: 62%; animation: tc-cj-carimbo 260ms 800ms var(--tc-ease-tranco, ease-out) both; }
+.tc-cj-carimbo .tc-carimbo { display: flex; flex-direction: column; align-items: center; }
+.tc-cj-carimbo .tc-carimbo > svg { width: 100%; height: auto; }
+.tc-cj-carimbo .tc-carimbo-nome { font-size: 14px; }
+.tc-cj-botao-truco {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--tc-mostarda);
+  box-shadow: 0 3px 0 #8a6a12;
+  color: var(--tc-sobre-mostarda);
+}
+.tc-cj-botao-truco-palavra { width: 78%; height: auto; }
+.tc-cj-anel { position: absolute; inset: -7px; border: 3px solid var(--tc-giz); border-radius: 50%; animation: tc-cj-anel 600ms 100ms var(--tc-ease) both; }
+@keyframes tc-cj-anel {
+  from { transform: scale(1.7); opacity: 0; }
+}
+@keyframes tc-cj-carimbo {
+  from { transform: scale(1.8); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tc-cj-desenho *,
+  .tc-cj-desenho *::after { animation: none !important; }
+}
+@media (max-width: 340px) {
+  .tc-cj { gap: 8px; padding: 10px 12px 12px; }
+  .tc-cj-desenho { height: 132px; }
+  .tc-cj-titulo { font-size: 18px; }
+  .tc-cj-texto p { font-size: 15px; }
+  .tc-cj-texto .tc-cj-leitor { font-size: 14px; }
+}
+
+/* ---------- A mão à vista ("Mostrar a mão sem segurar"): cartas de face, tocar levanta ---------- */
+/* As cartas descem para o pé da área: o fogo do zap parado (Naipe vivo) não cobre a linha da vez. */
+.tc-mao--a-vista { align-items: flex-end; padding-bottom: 4px; }
+/* A carta levantada sobe até a linha da vez: a linha fica por cima dela (o recado, "Sua vez", quem tem
+   a vez continuam legíveis), sem pegar o toque. */
+.tc-tampo--a-vista > .tc-linha-da-vez { z-index: 9; pointer-events: none; }
+/* Por cima de uma carta (creme), a pílula fica escura de verdade: o texto não some ("Sua vez" em giz também). */
+.tc-tampo--a-vista > .tc-linha-da-vez:not(.tc-linha-da-vez--pausa) > span { background: #0b1a16e6; }
+.tc-tampo--a-vista > .tc-linha-da-vez--recado > span { background: #c62828; }
+.tc-mao--a-vista .tc-vaga {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8% / 5.714%;
+  background: none;
+  color: inherit;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+  transition: transform 120ms var(--tc-ease);
+}
+.tc-mao--a-vista .tc-vaga + .tc-vaga,
+.tc-mao--a-vista .tc-mao-acoes + .tc-vaga { margin-left: calc(var(--tc-carta-mao) * -0.12); }
+.tc-mao--a-vista .tc-vaga--levantada { z-index: 5; transform: translateY(-22px); }
+.tc-mao--a-vista .tc-vaga--levantada::after { opacity: 1; }
+.tc-mao--a-vista.tc-mao--reduzido .tc-vaga { transition: none; }
+/* Jogar e Coberta: embaixo da carta levantada, por cima do pé das outras. */
+.tc-mao-acoes {
+  position: absolute;
+  bottom: 6px;
+  z-index: 30;
+  display: flex;
+  gap: 6px;
+  transform: translateX(-50%);
+}
+.tc-mao-acoes > .tc-botao { box-shadow: 0 3px 0 #8a6a12, 0 4px 12px #000a; white-space: nowrap; }
+.tc-mao-acoes > .tc-mao-acao--coberta { background: #10241f; box-shadow: inset 0 0 0 2px var(--tc-giz), 0 4px 12px #000a; }
+/* Fora da vez, o Jogar continua tocável (diz por quê), mas apagado. */
+.tc-mao-acoes > .tc-mao-acao--apagada { background: #1b3a33; box-shadow: inset 0 0 0 2px #2f6a5d, 0 4px 12px #000a; color: var(--tc-texto-suave); }
+
+/* ---------- Gritos com confirmação: o botão sem anel, e a 2ª linha da pergunta ---------- */
+.tc-firme--confirmar .tc-firme-anel-fundo { stroke-opacity: 0.35; }
+.tc-folha-linha { display: block; margin-top: 4px; color: var(--tc-texto-suave); font: 700 15px/1.3 var(--tc-fonte-interface); }
+
+/* ---------- Config: o interruptor da mão sem segurar ---------- */
+.tc-interruptor--config { justify-content: space-between; width: 100%; min-height: 44px; padding: 0 2px; font: 700 15px/1.2 var(--tc-fonte-interface); text-align: left; }
+/* Em 320 × 600 os 4 itens cabem sem rolar: o rótulo "Acessibilidade" fica só para o leitor de tela, e
+   as prévias, os espaços e o Fechar apertam um pouco. */
+@media (max-width: 340px) {
+  .tc-config { gap: 2px; padding-top: 8px; }
+  .tc-config-grupo { gap: 4px; padding: 2px 4px 0; }
+  .tc-config-opcoes--previa .tc-config-opcao { min-height: 52px; }
+  .tc-previa-mesa { height: 40px; }
+  .tc-previa-manilha { height: 46px; padding-top: 6px; }
+  .tc-config-rotulo--so-leitor { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tc-config .tc-folha-item--fechar { min-height: 44px; }
+}

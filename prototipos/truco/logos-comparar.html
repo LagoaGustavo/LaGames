@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Truco · comparar logos</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #f4f1ea; color: #22252c; }
+  h1 { font-size: 1.2rem; margin: 16px; }
+  p.nota { margin: 0 16px 16px; color: #555; max-width: 70ch; }
+  .linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; padding: 0 16px 24px; }
+  .cartao { background: #fffdf7; border-radius: 14px; padding: 14px; box-shadow: 0 1px 4px #0001; }
+  .cartao.recomendado { outline: 3px solid #F2BF2E; }
+  .cartao h2 { font-size: 1rem; margin: 0 0 10px; }
+  .grande { width: 100%; height: auto; display: block; border-radius: 12px; }
+  .icones { display: flex; gap: 16px; align-items: flex-end; margin-top: 12px; padding: 12px; border-radius: 10px; flex-wrap: wrap; }
+  .icones.escuro { background: #14121f; color: #aaa; }
+  .icones.claro { background: #ece8de; color: #555; }
+  .icones img { display: block; }
+  .icones small { flex-basis: 100%; }
+</style>
+</head>
+<body>
+<h1>Truco: as 3 propostas de logo (recomendada: 1, "Carimbo")</h1>
+<p class="nota">Cada cartão mostra o logo completo e o símbolo em 192, 96 e 48 px, no catálogo escuro do LaGames
+(#14121F) e num fundo claro. Os SVGs são gerados por <code>gerar-logos.py</code> nesta pasta.</p>
+<div class="linha">
+
+  <div class="cartao recomendado">
+    <h2>1 · Carimbo (recomendado)</h2>
+    <img class="grande" src="../../docs/jogos/truco-logos/logo-1-carimbo-completo.svg" alt="Logo 1 completo">
+    <div class="icones escuro">
+      <small>catálogo (escuro): 192 · 96 · 48 px</small>
+      <img src="../../docs/jogos/truco-logos/logo-1-carimbo-simbolo.svg" width="192" height="192" alt="">
+      <img src="../../docs/jogos/truco-logos/logo-1-carimbo-simbolo.svg" width="96" height="96" alt="">
+      <img src="../../docs/jogos/truco-logos/logo-1-carimbo-simbolo.svg" width="48" height="48" alt="">
+    </div>
+    <div class="icones claro">
+      <small>fundo claro: 192 · 96 · 48 px</small>
+      <img src="../../docs/jogos/truco-logos/logo-1-carimbo-simbolo.svg" width="192" height="192" alt="">
+      <img src="../../docs/jogos/truco-logos/logo-1-carimbo-simbolo.svg" width="96" height="96" alt="">
+      <img src="../../docs/jogos/truco-logos/logo-1-carimbo-simbolo.svg" width="48" height="48" alt="">
+    </div>
+  </div>
+
+  <div class="cartao">
+    <h2>2 · Zap</h2>
+    <img class="grande" src="../../docs/jogos/truco-logos/logo-2-zap-completo.svg" alt="Logo 2 completo">
+    <div class="icones escuro">
+      <small>catálogo (escuro): 192 · 96 · 48 px</small>
+      <img src="../../docs/jogos/truco-logos/logo-2-zap-simbolo.svg" width="192" height="192" alt="">
+      <img src="../../docs/jogos/truco-logos/logo-2-zap-simbolo.svg" width="96" height="96" alt="">
+      <img src="../../docs/jogos/truco-logos/logo-2-zap-simbolo.svg" width="48" height="48" alt="">
+    </div>
+    <div class="icones claro">
+      <small>fundo claro: 192 · 96 · 48 px</small>
+      <img src="../../docs/jogos/truco-logos/logo-2-zap-simbolo.svg" width="192" height="192" alt="">
+      <img src="../../docs/jogos/truco-logos/logo-2-zap-simbolo.svg" width="96" height="96" alt="">
+      <img src="../../docs/jogos/truco-logos/logo-2-zap-simbolo.svg" width="48" height="48" alt="">
+    </div>
+  </div>
+
+  <div class="cartao">
+    <h2>3 · Lousa</h2>
+    <img class="grande" src="../../docs/jogos/truco-logos/logo-3-lousa-completo.svg" alt="Logo 3 completo">
+    <div class="icones escuro">
+      <small>catálogo (escuro): 192 · 96 · 48 px</small>
+      <img src="../../docs/jogos/truco-logos/logo-3-lousa-simbolo.svg" width="192" height="192" alt="">
+      <img src="../../docs/jogos/truco-logos/logo-3-lousa-simbolo.svg" width="96" height="96" alt="">
+      <img src="../../docs/jogos/truco-logos/logo-3-lousa-simbolo.svg" width="48" height="48" alt="">
+    </div>
+    <div class="icones claro">
+      <small>fundo claro: 192 · 96 · 48 px</small>
+      <img src="../../docs/jogos/truco-logos/logo-3-lousa-simbolo.svg" width="192" height="192" alt="">
+      <img src="../../docs/jogos/truco-logos/logo-3-lousa-simbolo.svg" width="96" height="96" alt="">
+      <img src="../../docs/jogos/truco-logos/logo-3-lousa-simbolo.svg" width="48" height="48" alt="">
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

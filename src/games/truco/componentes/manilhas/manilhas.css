@@ -1,0 +1,37 @@
+/* =============================================================================================
+   A carta da própria mão (CartaNaMao) e o palco do PA: o que é igual nos dois estilos de manilha.
+   O efeito de cada estilo fica no CSS dele (naipe-vivo.css). Medidas: --tc-mn-w é a largura da
+   carta; --tc-mn-e, a largura / 104 (toda medida em px dos efeitos é multiplicada por ela).
+   ============================================================================================= */
+
+.tc-mn {
+  position: relative;
+  width: var(--tc-mn-w);
+  height: calc(var(--tc-mn-w) * 1.4);
+}
+.tc-mn-virar,
+.tc-mn-lado { position: absolute; inset: 0; }
+.tc-mn-lado > .tc-carta { display: block; }
+
+/* Virar: 120 ms para abrir (o verso some, depois a face entra) e 80 ms para fechar (o contrário),
+   design [7]. Em TRANSIÇÕES, não em animações: só correm quando a mão abre ou fecha, nunca ao
+   montar. Uma carta remontada com a mão fechada (o estilo mudou na Config, o pedaço da Carta rara
+   chegou) não mostra a face nem por um quadro, e nada que pause animações (aba escondida, página)
+   deixa a mão fechada com a face à vista. Parada, a mão fechada é pixel a pixel a de antes. */
+.tc-mn-lado--verso { transition: transform 40ms cubic-bezier(0, 0, 0.5, 1) 40ms; }
+.tc-mn-lado--face { transform: scaleX(0); transition: transform 40ms cubic-bezier(0.5, 0, 1, 1); }
+.tc-mn--aberta .tc-mn-lado--verso { transform: scaleX(0); transition: transform 60ms cubic-bezier(0.5, 0, 1, 1); }
+.tc-mn--aberta .tc-mn-lado--face { transform: none; transition: transform 60ms cubic-bezier(0, 0, 0.5, 1) 60ms; }
+
+/* Movimento reduzido (design 5.5): troca direta entre verso e face; nada anima nem desliza dentro
+   da carta (os laços do estilo param e ele mostra o estado parado). */
+.tc-mn--reduzido,
+.tc-mn--reduzido * { animation: none !important; transition: none !important; }
+
+/* ------------------------------------------------------------------ O palco */
+/* O fundo vai antes da mão (pinta atrás dela); o céu, por cima de tudo. */
+.tc-mn-fundo,
+.tc-mn-ceu { position: absolute; inset: 0; pointer-events: none; }
+.tc-mn-ceu { z-index: 40; }
+/* Partículas soltas no céu: nascem, voam e somem sozinhas (sessao.ts). */
+.tc-mn-p { position: absolute; display: block; pointer-events: none; will-change: transform, opacity; }

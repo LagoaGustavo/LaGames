@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Truco — manilhas: as 2 escolhidas</title>
+    <style>
+      html, body { margin: 0; background: #14121f; color: #f2f0e6; font-family: system-ui, sans-serif; }
+      header { padding: 14px 18px 6px; }
+      h1 { font-size: 20px; margin: 0 0 6px; }
+      p { margin: 0 0 6px; color: #c9bba6; font-size: 14px; max-width: 70ch; }
+      nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 18px 14px; }
+      nav button { font: inherit; font-weight: 700; padding: 10px 14px; border-radius: 10px; border: 2px solid #3a3550;
+        background: #1f1c30; color: #f2f0e6; cursor: pointer; min-height: 44px; }
+      nav button[aria-pressed="true"] { border-color: #f2bf2e; background: #2a2640; }
+      nav a { align-self: center; color: #c9bba6; font-size: 13px; margin-left: auto; }
+      iframe { display: block; width: 100%; height: calc(100vh - 150px); min-height: 820px; border: 0; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Manilhas: o "PA!" ao abrir a mão</h1>
+      <p>As duas escolhidas pelo dono (21/12/2026): <b>Naipe vivo</b> é o padrão; <b>Carta rara</b> é a opção da Config,
+        com o zap sem fogo. Segure a mão para ver, troque a manilha nos botões e use "Revelar as 4" para comparar
+        da pica-fumo ao zap. Sem som de propósito: o som contaria à mesa.</p>
+    </header>
+    <nav aria-label="Direções">
+      <button data-src="naipe-vivo.html" aria-pressed="true">Naipe vivo (padrão)</button>
+      <button data-src="carta-rara.html" aria-pressed="false">Carta rara (opção)</button>
+      <a id="abrir" href="naipe-vivo.html" target="_blank">abrir sozinha ↗</a>
+    </nav>
+    <iframe id="quadro" src="naipe-vivo.html" title="Direção escolhida"></iframe>
+    <script>
+      const quadro = document.getElementById('quadro');
+      const abrir = document.getElementById('abrir');
+      for (const b of document.querySelectorAll('nav button')) {
+        b.addEventListener('click', () => {
+          for (const o of document.querySelectorAll('nav button')) o.setAttribute('aria-pressed', String(o === b));
+          quadro.src = b.dataset.src;
+          abrir.href = b.dataset.src;
+        });
+      }
+    </script>
+  </body>
+</html>

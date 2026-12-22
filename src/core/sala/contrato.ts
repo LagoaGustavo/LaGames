@@ -33,6 +33,24 @@ export const LIMITES = {
 export const PING = 'ping';
 export const PONG = 'pong';
 
+/**
+ * Quanto cada conexão pode mandar de mensagens efêmeras (arremessos, emojis): até
+ * `rajada` seguidas, depois uma a cada `intervaloMs`, e nunca mais que `porMinuto`
+ * em 60 s. É a rede de segurança do servidor; o ritmo normal é o que o celular segura.
+ * O histórico guarda só o último minuto: a conta é exata enquanto
+ * `intervaloMs × porMinuto ≤ 60 s` (o padrão: 30 s). Com um intervalo mais lento, a
+ * rajada pode deixar passar até `rajada` a mais por minuto.
+ */
+export interface LimiteDeEfemeros {
+  intervaloMs: number;
+  rajada: number;
+  /** Até ~100: o histórico do último minuto vai no anexo da conexão, que tem 2 KB. */
+  porMinuto: number;
+}
+
+/** O limite de quem não define `limiteDeEfemeros` (docs/jogos/truco-design.md, 7.7, mudança 4). */
+export const LIMITE_DE_EFEMEROS: Readonly<LimiteDeEfemeros> = { intervaloMs: 1_500, rajada: 3, porMinuto: 20 };
+
 /** O celular manda `ping` a cada 25 s (a Cloudflare responde `pong` sem acordar a sala). */
 export const INTERVALO_PING_MS = 25_000;
 /** Sem ping por mais que isso, o servidor não conta o jogador como conectado (●). */
@@ -71,6 +89,12 @@ export interface Jogador {
   id: string;
   nome: string;
   conectado: boolean;
+  /**
+   * Só em jogos com `presencaImporta`, e só para quem está ○: desde quando (relógio do
+   * servidor, ms) está fora, isto é, desde que a última conexão fechou ou deixou de dar
+   * sinal. Com isso as regras sabem se a tolerância de saída já passou.
+   */
+  foraDesde?: number;
 }
 
 /** Apara e junta espaços repetidos. O resultado é o nome guardado e mostrado. */
@@ -126,8 +150,12 @@ export interface RegrasOnline<Estado = unknown, Acao = unknown, Visao = unknown>
   lerAcao(entrada: unknown): Acao;
   /** Aplica a ação e devolve o novo estado (sem modificar o anterior); lança AcaoInvalida para recusar. */
   aplicar(estado: Estado, acao: Acao, ctx: Contexto): Estado;
-  /** O que o jogador `para` pode ver do estado (informação escondida fica de fora). */
-  visao(estado: Estado, para: string, jogadores: readonly Jogador[]): Visao;
+  /**
+   * O que o jogador `para` pode ver do estado (informação escondida fica de fora).
+   * `agora`: relógio do servidor (ms), para a visão calcular, por exemplo, quem já
+   * passou da tolerância de saída. Opcional: as regras que não precisam o ignoram.
+   */
+  visao(estado: Estado, para: string, jogadores: readonly Jogador[], agora?: number): Visao;
   /**
    * Opcional. Quando (relógio do servidor, ms) a sala deve aplicar sozinha a
    * `ACAO_DO_PRAZO`, com o autor `AUTOR_DA_SALA` — por exemplo, o fim de um turno
@@ -136,6 +164,33 @@ export interface RegrasOnline<Estado = unknown, Acao = unknown, Visao = unknown>
    * conferir de novo se o prazo chegou (o alarme pode atrasar, nunca adiantar).
    */
   prazo?(estado: Estado): number | null;
+  /**
+   * Opcional. Valida uma mensagem efêmera (um arremesso, um emoji) e devolve o que a
+   * sala repassa a todos os conectados; lança AcaoInvalida para recusar. Efêmera:
+   * não passa por `aplicar`, não é gravada e não muda a `versao`. Jogo sem
+   * `lerEfemero` recusa toda mensagem efêmera.
+   */
+  lerEfemero?(entrada: unknown, estado: Estado, autor: string, jogadores: readonly Jogador[]): unknown;
+  /** Opcional. O limite de mensagens efêmeras por conexão; padrão `LIMITE_DE_EFEMEROS`. */
+  limiteDeEfemeros?: LimiteDeEfemeros;
+  /**
+   * Opcional. O jogo depende de quem está na sala (ex.: o Truco para quando alguém sai).
+   * Com `true`, a sala:
+   *   - entrega `Jogador.foraDesde` de quem está ○ (guardado à parte, no armazenamento);
+   *   - confere a presença sozinha no alarme e transmite de novo quando alguém entra, sai
+   *     (inclusive o celular que some sem avisar, em até `SINAL_VALIDO_MS`) ou passa da
+   *     `toleranciaDeSaidaMs`;
+   *   - avisa todos quando alguém que já existia volta (efêmero `AvisoDeVolta`) e explica o
+   *     `nomeEmUso` de quem perdeu a identidade ("Alguém entrou como D...").
+   * Sem a flag, nada disso acontece.
+   */
+  presencaImporta?: boolean;
+  /**
+   * Opcional, só com `presencaImporta`: quantos ms depois de sair alguém passa a contar
+   * como fora (ex.: 15 000 no Truco, para a tela bloqueada por um instante não parar a
+   * mesa). A sala transmite de novo quando ela vence. Padrão: 0 (fora na hora).
+   */
+  toleranciaDeSaidaMs?: number;
 }
 
 /** Só ajuda o editor a checar as regras. Não faz nada em tempo de execução. */
@@ -152,7 +207,9 @@ export type MensagemDoCelular =
    * "Voltei" (o app voltou para a tela). O ping não acorda a sala, então sem
    * isso os outros continuariam vendo esta pessoa como ○ até alguém agir.
    */
-  | { t: 'presenca' };
+  | { t: 'presenca' }
+  /** Mensagem efêmera (arremesso, emoji): repassada a todos, sem mudar o estado (`RegrasOnline.lerEfemero`). */
+  | { t: 'efemero'; dados: unknown };
 
 export interface InfoDaSala {
   codigo: string;
@@ -171,7 +228,29 @@ export type MensagemDaSala =
   | { t: 'bem-vindo'; jogadorId: string }
   /** `agora`: relógio do servidor no envio, para o celular acertar o dele (cronômetros). */
   | { t: 'estado'; versao: number; agora: number; sala: InfoDaSala; visao: unknown }
-  | { t: 'erro'; codigo: CodigoDeErro; mensagem: string };
+  | { t: 'erro'; codigo: CodigoDeErro; mensagem: string }
+  /**
+   * Mensagem efêmera, para todos os conectados (quem mandou incluso). `de`: id de quem
+   * mandou, ou `AUTOR_DA_SALA` quando é a própria sala; `em`: relógio do servidor.
+   * O celular não guarda: quem reconecta não recebe as de antes. Celulares antigos
+   * ignoram o tipo (por isso o `PROTOCOLO` não precisou subir).
+   */
+  | { t: 'efemero'; de: string; em: number; dados: unknown };
+
+/**
+ * Os `dados` do efêmero que a própria sala (`de: AUTOR_DA_SALA`) manda a todos quando
+ * alguém que já existia entra de novo, ou volta pela mesma conexão depois de a sala tê-lo
+ * visto fora (a conexão venceu: o celular dormiu sem fechar), só em jogos com
+ * `presencaImporta`. É cortesia: o estado não depende dele.
+ *   - `como`: pela chave guardada no aparelho, ou digitando o nome de quem estava fora;
+ *   - `foraMs`: quanto tempo ficou fora (0 se a sala nem chegou a vê-lo fora).
+ */
+export interface AvisoDeVolta {
+  tipo: 'voltou';
+  jogador: string;
+  como: 'chave' | 'nome';
+  foraMs: number;
+}
 
 /** Lê uma mensagem do celular; `undefined` se não for válida. Usado pelo servidor. */
 export function lerMensagemDoCelular(texto: string): MensagemDoCelular | undefined {
@@ -190,5 +269,6 @@ export function lerMensagemDoCelular(texto: string): MensagemDoCelular | undefin
   }
   if (m.t === 'acao' && 'acao' in m) return { t: 'acao', acao: m.acao };
   if (m.t === 'presenca') return { t: 'presenca' };
+  if (m.t === 'efemero' && 'dados' in m) return { t: 'efemero', dados: m.dados };
   return undefined;
 }

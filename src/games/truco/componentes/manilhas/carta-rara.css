@@ -1,0 +1,221 @@
+/* =============================================================================================
+   Manilhas, estilo "Carta rara" (a opção da Config; sem fogo no zap): as camadas de CartaRara.tsx,
+   o laço "viva" e o estado parado do movimento reduzido. O PA em si é Web Animations
+   (paDaCartaRara.ts); os laços calmos são CSS e só correm com [data-fase='viva'].
+   Desempenho: só transform e opacity animam. Luzes, raios, anéis, molduras e o prisma são camadas
+   JÁ DESENHADAS (gradientes parados); o que muda é a opacidade, a escala, o giro e a posição.
+   Cores: metais (bronze, prata, ouro), creme, branco e o prisma só dentro da carta. O bronze da
+   pica-fumo é o único metal perto do laranja: só na mão, onde não há anel de dupla (design 2.5,
+   regra 2); na mesa, o estado parado (truco.css) usa um bronze apagado. O zap não tem vermelho
+   nem nada que lembre fogo. Nada pisca acima de 2 Hz. Medidas: --tc-mn-w é a largura da carta.
+   ============================================================================================= */
+
+.tc-cr,
+.tc-cr-salto,
+.tc-cr-inclina { position: absolute; inset: 0; }
+/* A perspectiva da inclinação (o reflexo segue o dedo) só com a mão aberta: fechada, nada muda um
+   pixel dos versos. */
+.tc-mn--aberta .tc-cr-salto { perspective: calc(var(--tc-mn-w) * 6); }
+
+/* Toda camada do efeito: com a mão escondida, ou antes de o PA desta carta começar, nem existe na
+   tela (abrir não cria nem diagrama nada: só mostra). */
+.tc-cr-fx { position: absolute; pointer-events: none; }
+.tc-mn:not(.tc-mn--aberta) .tc-cr-fx,
+.tc-cr:not([data-fase]) .tc-cr-fx { visibility: hidden; }
+
+/* ------------------------------------------------------------------ Cada raridade: luz, tinta do reflexo, anel, tamanhos */
+.tc-cr-f1 {
+  --tc-cr-luz: #ebc195; --tc-cr-tinta: rgba(214, 160, 104, 0.5); --tc-cr-anel: #d9a066; --tc-cr-flash: 1.5; --tc-cr-anel-tam: 1.5;
+  --tc-cr-aura-l: 1.7; --tc-cr-aura-a: 2;
+  --tc-cr-aura-fundo: radial-gradient(closest-side, rgba(243, 208, 162, 0.6), rgba(217, 160, 102, 0.24) 55%, transparent);
+}
+.tc-cr-f2 {
+  --tc-cr-luz: #eef4f9; --tc-cr-tinta: rgba(185, 205, 225, 0.5); --tc-cr-anel: #dde5eb; --tc-cr-flash: 1.9; --tc-cr-anel-tam: 1.8;
+  --tc-cr-aura-l: 1.9; --tc-cr-aura-a: 2.2;
+  --tc-cr-aura-fundo: radial-gradient(closest-side, rgba(245, 250, 255, 0.62), rgba(200, 215, 228, 0.26) 55%, transparent);
+}
+.tc-cr-f3 {
+  --tc-cr-luz: #ffd74a; --tc-cr-tinta: rgba(242, 191, 46, 0.5); --tc-cr-anel: #f2bf2e; --tc-cr-flash: 2.3; --tc-cr-anel-tam: 2;
+  --tc-cr-aura-l: 2.2; --tc-cr-aura-a: 2.5;
+  --tc-cr-aura-fundo: radial-gradient(closest-side, rgba(255, 226, 120, 0.82), rgba(242, 191, 46, 0.34) 50%, transparent);
+}
+/* Zap, a lendária: ouro vivo, creme e branco (o prisma só dentro da carta). */
+.tc-cr-f4 {
+  --tc-cr-luz: #fff1b8; --tc-cr-tinta: rgba(255, 224, 122, 0.5); --tc-cr-anel: #ffe07a; --tc-cr-flash: 2.8; --tc-cr-anel-tam: 2.3;
+  --tc-cr-aura-l: 2.5; --tc-cr-aura-a: 2.8;
+  --tc-cr-aura-fundo: radial-gradient(closest-side, rgba(255, 252, 235, 0.98), rgba(255, 236, 160, 0.72) 30%, rgba(242, 191, 46, 0.4) 60%, transparent);
+}
+
+/* ------------------------------------------------------------------ O lampejo (atrás da carta, só no PA) */
+.tc-cr-explosao { left: 50%; top: 50%; width: 0; height: 0; }
+.tc-cr-flash, .tc-cr-anel, .tc-cr-raios-pa { position: absolute; opacity: 0; }
+.tc-cr-flash {
+  width: calc(var(--tc-mn-w) * var(--tc-cr-flash)); height: calc(var(--tc-mn-w) * var(--tc-cr-flash));
+  left: calc(var(--tc-mn-w) * var(--tc-cr-flash) / -2); top: calc(var(--tc-mn-w) * var(--tc-cr-flash) / -2); border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 12%, var(--tc-cr-luz) 30%, transparent 62%);
+}
+.tc-cr-f4 .tc-cr-flash { background: radial-gradient(circle, #fff 0 18%, #fff6d8 30%, rgba(255, 224, 122, 0.75) 44%, transparent 66%); }
+.tc-cr-anel {
+  width: calc(var(--tc-mn-w) * var(--tc-cr-anel-tam)); height: calc(var(--tc-mn-w) * var(--tc-cr-anel-tam));
+  left: calc(var(--tc-mn-w) * var(--tc-cr-anel-tam) / -2); top: calc(var(--tc-mn-w) * var(--tc-cr-anel-tam) / -2); border-radius: 50%;
+  background: radial-gradient(circle, transparent 0 55%, var(--tc-cr-anel) 60%, #fff 63%, var(--tc-cr-anel) 66%, transparent 71%);
+}
+.tc-cr-raios-pa { width: calc(var(--tc-mn-w) * 3); height: calc(var(--tc-mn-w) * 3); left: calc(var(--tc-mn-w) * -1.5); top: calc(var(--tc-mn-w) * -1.5); }
+.tc-cr-raios-pa svg, .tc-cr-aura-raios svg { display: block; width: 100%; height: 100%; }
+
+/* ------------------------------------------------------------------ Por cima da carta */
+.tc-cr-raridade { inset: 0; }
+.tc-cr-moldura, .tc-cr-moldura-viva {
+  position: absolute; display: block; overflow: visible;
+  left: -6%; top: -4.2857%; width: 112%; height: 108.5714%; /* caixa 100 × 140 com 6 de folga */
+}
+.tc-cr-moldura-viva { opacity: 0; }
+.tc-cr-f3[data-fase='viva'] .tc-cr-moldura-viva { animation: tc-cr-pulsa 1.9s ease-in-out infinite; }
+/* O ouro vivo do zap: a cópia clara sobe e desce mais (0,7 Hz, macio; nada pisca). */
+.tc-cr-f4[data-fase='viva'] .tc-cr-moldura-viva { animation: tc-cr-pulsa-viva 1.4s ease-in-out infinite; }
+
+/* O reflexo do metal: segue o dedo (transform posto pelo paDaCartaRara.ts). O tom (multiply) tinge o
+   creme sem clarear a tinta do índice; a luz branca é estreita e fraca. A mistura só liga com o
+   efeito no ar: fechada, nem ela pode mudar um pixel dos versos. */
+.tc-cr-brilho { position: absolute; inset: 0; overflow: hidden; border-radius: 8% / 5.714%; }
+/* A luz branca e o relâmpago não passam pelo canto do índice (valor e naipe: x 6–27, y 6–60 de
+   100 × 140): máscara parada, só nesta camada (a do tom em multiply mistura com a carta). */
+.tc-cr-brilho--luz {
+  -webkit-mask-image: radial-gradient(ellipse 25% 31% at 16% 23%, transparent 72%, #000 100%);
+  mask-image: radial-gradient(ellipse 25% 31% at 16% 23%, transparent 72%, #000 100%);
+}
+.tc-cr-reflexo-tinta, .tc-cr-reflexo-luz { position: absolute; top: -35%; left: 20%; width: 60%; height: 170%; transform: translateX(-30%) rotate(18deg); }
+.tc-cr-reflexo-tinta { background: linear-gradient(90deg, transparent, var(--tc-cr-tinta) 50%, transparent); }
+.tc-mn--aberta .tc-cr[data-fase] .tc-cr-reflexo-tinta { mix-blend-mode: multiply; }
+.tc-cr-reflexo-luz { background: linear-gradient(90deg, transparent 32%, rgba(255, 255, 255, 0.5) 50%, transparent 68%); }
+/* Enquanto a carta vira, o reflexo espera e depois acende: com a carta ainda estreita, as faixas
+   (da largura da carta inteira) ficavam soltas na mesa, ao lado dela. */
+.tc-mn--aberta :is(.tc-cr-reflexo-tinta, .tc-cr-reflexo-luz) { animation: tc-cr-espera 240ms linear; }
+
+/* O relâmpago: cruza a carta no PA e, depois, de tempos em tempos (mais seguido quanto mais forte). */
+.tc-cr-relampago {
+  position: absolute; top: -30%; left: 0; width: 22%; height: 160%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.92) 50%, transparent); transform: translateX(-360%) rotate(20deg);
+}
+.tc-cr-f1[data-fase='viva'] .tc-cr-relampago { animation: tc-cr-relampago 4.6s cubic-bezier(0.4, 0, 0.2, 1) 0.5s infinite; }
+.tc-cr-f2[data-fase='viva'] .tc-cr-relampago { animation: tc-cr-relampago 3.4s cubic-bezier(0.4, 0, 0.2, 1) 0.5s infinite; }
+.tc-cr-f3[data-fase='viva'] .tc-cr-relampago { animation: tc-cr-relampago 2.6s cubic-bezier(0.4, 0, 0.2, 1) 0.5s infinite; }
+/* No zap, o relâmpago branco não passa: quem passa é o prisma (que já traz o seu miolo branco). */
+
+/* O reflexo de prisma do zap: uma faixa já pintada (rosa, violeta, anil, ciano, verde e amarelo,
+   com um miolo branco; nenhum laranja) que só anda. Fica só no creme da carta: dentro do aro de
+   ouro (x 4,1 a 95,9 de 100), abaixo do diamante de cima (y 5,5 de 140), acima da faixa do
+   apelido (y 118) e fora do canto do índice (a mesma máscara da luz, refeita para esta caixa).
+   Passando por cima do ouro, o rosa com o ouro dava salmão, quase laranja. */
+.tc-cr-brilho--prisma {
+  inset: 3.929% 4.1% 15.714% 4.1%; border-radius: 4.2% 4.2% 0 0 / 3.5% 3.5% 0 0;
+  -webkit-mask-image: radial-gradient(ellipse 27.23% 38.58% at 12.96% 24.48%, transparent 72%, #000 100%);
+  mask-image: radial-gradient(ellipse 27.23% 38.58% at 12.96% 24.48%, transparent 72%, #000 100%);
+}
+.tc-cr-prisma {
+  position: absolute; top: -45%; left: 0; width: 72%; height: 190%; transform: translateX(-170%) rotate(20deg);
+  background: linear-gradient(90deg, transparent 0, rgba(255, 111, 168, 0.5) 14%, rgba(185, 139, 255, 0.55) 27%, rgba(140, 155, 255, 0.55) 38%,
+    rgba(255, 255, 255, 0.85) 50%, rgba(95, 216, 224, 0.55) 61%, rgba(126, 219, 138, 0.55) 73%, rgba(238, 227, 106, 0.5) 86%, transparent 100%);
+}
+.tc-cr-f4[data-fase='viva'] .tc-cr-prisma { animation: tc-cr-prisma 2.4s cubic-bezier(0.45, 0, 0.3, 1) 0.3s infinite; }
+
+/* A coluna de força: 1 a 4 brilhos sob o índice (forma e quantidade; não depende de cor). */
+.tc-cr-estrela { position: absolute; display: block; overflow: visible; left: 10.25%; width: 12.5%; height: calc(var(--tc-mn-w) * 0.125); }
+
+/* Cintilas nas bordas (espadilha 2, copas 3) e as 6 estrelas douradas do zap, maiores e mais demoradas. */
+.tc-cr-cintila {
+  position: absolute; display: block; overflow: visible; width: calc(var(--tc-mn-w) * 0.18); height: calc(var(--tc-mn-w) * 0.18);
+  margin: calc(var(--tc-mn-w) * -0.09) 0 0 calc(var(--tc-mn-w) * -0.09); opacity: 0; transform: scale(0);
+}
+.tc-cr[data-fase='viva'] .tc-cr-cintila { animation: tc-cr-cintila 2.6s ease-in-out infinite backwards; }
+.tc-cr-cintila--astro { width: calc(var(--tc-mn-w) * 0.26); height: calc(var(--tc-mn-w) * 0.26); margin: calc(var(--tc-mn-w) * -0.13) 0 0 calc(var(--tc-mn-w) * -0.13); }
+.tc-cr[data-fase='viva'] .tc-cr-cintila--astro { animation: tc-cr-astro 2.4s ease-in-out infinite backwards; }
+
+/* ------------------------------------------------------------------ Atrás da mão (FundoDoPA) */
+/* O véu: a mesa escurece um instante no PA do copas e do zap (a carta vira a única luz). */
+.tc-cr-veu {
+  position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  background: radial-gradient(ellipse 90% 70% at 50% 82%, #00000033, #000000d9);
+}
+/* A aura de cada força: o PA a põe no centro da manilha (transform) e no tamanho da carta na tela
+   (--tc-mn-w). Escondida até o PA. */
+.tc-cr-aura {
+  --tc-mn-w: 104px;
+  position: absolute; left: 0; top: 0; width: var(--tc-mn-w); height: calc(var(--tc-mn-w) * 1.4);
+  margin: calc(var(--tc-mn-w) * -0.7) 0 0 calc(var(--tc-mn-w) * -0.5); pointer-events: none;
+}
+.tc-cr-aura:not([data-fase]) { visibility: hidden; }
+.tc-cr-aura-in { position: absolute; inset: 0; }
+.tc-cr-aura-luz {
+  position: absolute; border-radius: 50%; background: var(--tc-cr-aura-fundo);
+  width: calc(var(--tc-mn-w) * var(--tc-cr-aura-l)); height: calc(var(--tc-mn-w) * var(--tc-cr-aura-a));
+  left: calc(50% - var(--tc-mn-w) * var(--tc-cr-aura-l) / 2); top: calc(50% - var(--tc-mn-w) * var(--tc-cr-aura-a) / 2);
+}
+.tc-cr-f1[data-fase] .tc-cr-aura-luz { animation: tc-cr-respira 3.4s ease-in-out infinite; }
+.tc-cr-f2[data-fase] .tc-cr-aura-luz { animation: tc-cr-respira 2.8s ease-in-out infinite; }
+.tc-cr-f3[data-fase] .tc-cr-aura-luz { animation: tc-cr-respira 1.9s ease-in-out infinite; }
+.tc-cr-f4[data-fase] .tc-cr-aura-luz { animation: tc-cr-respira 1.6s ease-in-out infinite; }
+.tc-cr-aura-raios {
+  position: absolute; width: calc(var(--tc-mn-w) * 2.9); height: calc(var(--tc-mn-w) * 2.9);
+  left: calc(50% - var(--tc-mn-w) * 1.45); top: calc(50% - var(--tc-mn-w) * 1.45); opacity: 0.55;
+}
+.tc-cr-f3[data-fase] .tc-cr-aura-raios { animation: tc-cr-gira 32s linear infinite; }
+/* A coroa de raios do zap: os largos mais fortes e mais ligeiros; os fachos finos, maiores, ao contrário. */
+.tc-cr-f4 .tc-cr-aura-raios { opacity: 0.85; }
+.tc-cr-f4[data-fase] .tc-cr-aura-raios { animation: tc-cr-gira 16s linear infinite; }
+.tc-cr-f4 .tc-cr-aura-raios--contra {
+  width: calc(var(--tc-mn-w) * 3.5); height: calc(var(--tc-mn-w) * 3.5);
+  left: calc(50% - var(--tc-mn-w) * 1.75); top: calc(50% - var(--tc-mn-w) * 1.75); opacity: 0.9;
+}
+.tc-cr-f4[data-fase] .tc-cr-aura-raios--contra { animation: tc-cr-gira 38s linear infinite reverse; }
+/* A onda que corre na batida do zap (só no PA; apagada em repouso). */
+.tc-cr-onda {
+  position: absolute; width: calc(var(--tc-mn-w) * 2.2); height: calc(var(--tc-mn-w) * 0.9); left: calc(50% - var(--tc-mn-w) * 1.1);
+  top: calc(100% - var(--tc-mn-w) * 0.45); border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, transparent 60%, rgba(255, 252, 235, 0.95) 71%, rgba(255, 224, 122, 0.7) 83%, transparent 100%);
+}
+
+/* ------------------------------------------------------------------ Faíscas (no céu do palco; somem sozinhas) */
+.tc-cr-p--ponto { border-radius: 50%; background: var(--tc-cr-c); box-shadow: 0 0 6px 1px var(--tc-cr-c); }
+.tc-cr-p--estrela { background: var(--tc-cr-c); clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+.tc-cr-p--brilhante {
+  background: radial-gradient(circle, #fff 0 20%, var(--tc-cr-c) 46%);
+  clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%);
+}
+
+/* ------------------------------------------------------------------ Os laços */
+@keyframes tc-cr-espera { 0%, 46% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes tc-cr-relampago {
+  0% { transform: translateX(-360%) rotate(20deg); }
+  20%, 100% { transform: translateX(680%) rotate(20deg); }
+}
+@keyframes tc-cr-respira { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+@keyframes tc-cr-gira { to { transform: rotate(360deg); } }
+@keyframes tc-cr-pulsa { 0%, 100% { opacity: 0; } 50% { opacity: 0.7; } }
+@keyframes tc-cr-pulsa-viva { 0%, 100% { opacity: 0; } 50% { opacity: 0.5; } }
+@keyframes tc-cr-prisma {
+  0% { transform: translateX(-170%) rotate(20deg); }
+  48%, 100% { transform: translateX(250%) rotate(20deg); }
+}
+@keyframes tc-cr-cintila {
+  0% { opacity: 0; transform: scale(0) rotate(0deg); }
+  9% { opacity: 1; transform: scale(1) rotate(45deg); }
+  20%, 100% { opacity: 0; transform: scale(0) rotate(90deg); }
+}
+/* A estrela dourada do zap: abre girando, fica um tanto acesa e fecha (uma vez a cada 2,4 s cada uma). */
+@keyframes tc-cr-astro {
+  0% { opacity: 0; transform: scale(0) rotate(-30deg); }
+  12% { opacity: 1; transform: scale(1.15) rotate(15deg); }
+  24% { opacity: 1; transform: scale(0.9) rotate(35deg); }
+  36%, 100% { opacity: 0; transform: scale(0) rotate(70deg); }
+}
+
+/* ------------------------------------------------------------------ Movimento reduzido: tudo parado */
+/* Nada salta, gira, pisca nem voa. Fica o que diferencia parado: a moldura (1 fio; 2 fios e tachas;
+   aro e cantoneiras; ouro vivo com lanças, diamantes e fio de prisma), os brilhos (1 a 4), a aura e
+   os raios parados (copas, zap; no zap, também os fachos finos). (Os laços da carta já estão
+   desligados pelo .tc-mn--reduzido de manilhas.css; os da aura, aqui.) */
+.tc-mn--reduzido :is(.tc-cr-relampago, .tc-cr-cintila, .tc-cr-brilho--prisma, .tc-cr-moldura-viva) { display: none; }
+.tc-cr-aura[data-reduzido] :is(.tc-cr-aura-luz, .tc-cr-aura-raios) { animation: none !important; }
+.tc-cr-aura[data-reduzido] .tc-cr-aura-raios { transform: rotate(7deg); }
+.tc-cr-aura[data-reduzido] .tc-cr-aura-raios--contra { transform: rotate(18deg); }

@@ -6,6 +6,7 @@ import { codigoValido } from '../core/sala/contrato';
 import { consultarSala } from '../net/api';
 import { salvarIdentidade } from '../net/identidade';
 import { PedirNome } from './PedirNome';
+import { JogoDesconhecido, JogoNaoLiberado } from './TelaDaSala';
 import { Tela } from './Tela';
 
 const DIGITOS_DO_CODIGO = 4;
@@ -45,6 +46,9 @@ function PedirCodigo({ aoEncontrar }: { aoEncontrar: (sala: { codigo: string; jo
   const [codigo, setCodigo] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | undefined>();
+  // A sala existe, mas o jogo dela não abre aqui: o app é velho (não conhece o jogo) ou o jogo
+  // ainda não foi liberado neste aparelho (o manifesto sem `carregar`). Os dois param antes do nome.
+  const [semJogo, setSemJogo] = useState<{ desconhecido: true } | { naoLiberado: Manifesto } | null>(null);
   const completo = codigoValido(codigo);
 
   async function enviar(evento: FormEvent) {
@@ -52,11 +56,13 @@ function PedirCodigo({ aoEncontrar }: { aoEncontrar: (sala: { codigo: string; jo
     if (!completo || ocupado) return;
     setOcupado(true);
     setErro(undefined);
+    setSemJogo(null);
     try {
       const info = await consultarSala(codigo);
       const jogo = info && buscarJogo(info.jogo);
       if (!info) setErro(`Não encontramos a sala ${codigo}. Confira o código.`);
-      else if (!jogo) setErro('Essa sala é de um jogo que esta versão do app não conhece. Atualize o app.');
+      else if (!jogo) setSemJogo({ desconhecido: true });
+      else if (!jogo.carregar) setSemJogo({ naoLiberado: jogo });
       else return aoEncontrar({ codigo, jogo });
     } catch (falha) {
       setErro(falha instanceof Error ? falha.message : 'Algo deu errado. Tente de novo.');
@@ -80,6 +86,7 @@ function PedirCodigo({ aoEncontrar }: { aoEncontrar: (sala: { codigo: string; jo
         onChange={(evento) => {
           setCodigo(evento.target.value.replace(/\D/g, '').slice(0, DIGITOS_DO_CODIGO));
           setErro(undefined);
+          setSemJogo(null);
         }}
       />
       <button className="botao botao-principal" type="submit" disabled={!completo || ocupado}>
@@ -90,6 +97,7 @@ function PedirCodigo({ aoEncontrar }: { aoEncontrar: (sala: { codigo: string; jo
           {erro}
         </p>
       )}
+      {semJogo && ('naoLiberado' in semJogo ? <JogoNaoLiberado jogo={semJogo.naoLiberado} className="aviso aviso-erro" /> : <JogoDesconhecido />)}
     </form>
   );
 }

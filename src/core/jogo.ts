@@ -76,6 +76,19 @@ export interface EstadoDaSala<Visao = unknown> {
   ajusteDoRelogio: number;
 }
 
+/**
+ * Uma mensagem efêmera que chegou da sala (um arremesso, um emoji, um aviso da própria
+ * sala). Não fica em `atual`: quem reconecta não recebe as de antes.
+ */
+export interface Efemero {
+  /** Id de quem mandou, ou `'sala'` (`AUTOR_DA_SALA`) quando é a própria sala. */
+  de: string;
+  /** Relógio do servidor (ms) quando a sala repassou; `Date.now() + ajusteDoRelogio` é o "agora" dele. */
+  em: number;
+  /** O que as regras do jogo aceitaram (`RegrasOnline.lerEfemero`). */
+  dados: unknown;
+}
+
 /** A sala online, entregue ao jogo em `kit.sala` (docs/fase-1-salas.md, seção 5). */
 export interface Sala<Visao = unknown> {
   readonly codigo: string;
@@ -85,6 +98,19 @@ export interface Sala<Visao = unknown> {
   enviar(acao: unknown): void;
   /** Avisa a cada mudança em `atual`. Devolve a função que cancela. */
   assinar(aoMudar: () => void): () => void;
+  /**
+   * Manda uma mensagem efêmera (só jogos com `lerEfemero`): a sala repassa a todos,
+   * sem mudar o estado. Sem conexão, é descartada em silêncio (não vira `aviso`).
+   */
+  enviarEfemero(dados: unknown): void;
+  /** Avisa a cada mensagem efêmera que chega (as minhas também). Devolve a função que cancela. */
+  aoEfemero(ouvinte: (efemero: Efemero) => void): () => void;
+  /**
+   * Confere a conexão na hora (um ping com prazo curto, como ao voltar para o app): para o jogo que
+   * mandou uma ação e não teve resposta. Uma conexão calada (Wi-Fi → 4G) cai em segundos, não no
+   * próximo ping. Sem conexão aberta, não faz nada (a reconexão já está andando).
+   */
+  conferirConexao(): void;
 }
 
 /** Desfaz tudo o que `montar` criou (eventos, timers, elementos). */

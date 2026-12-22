@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1248 400" width="1248" height="400" role="img" aria-labelledby="c3-titulo">
+  <title id="c3-titulo">Truco</title>
+  <!-- fundo de visualizacao: remover quando a tela ja tiver o fundo do tema -->
+  <rect id="fundo" width="1248" height="400" rx="40" fill="#22302B"/>
+  <!-- ===== SIMBOLO (512 -> 320) ===== -->
+  <g transform="translate(40 40) scale(0.625)">
+    <!-- moldura de madeira e lousa -->
+    <rect width="512" height="512" rx="114" fill="#6B4428"/>
+    <rect x="34" y="34" width="444" height="444" rx="84" fill="#22302B"/>
+    <ellipse cx="170" cy="110" rx="100" ry="22" fill="#F2F0E6" opacity="0.04"/><ellipse cx="360" cy="250" rx="80" ry="14" fill="#F2F0E6" opacity="0.04"/>
+    <!-- paus desenhado a giz -->
+    <g transform="translate(256 168) scale(0.78)" fill="#F2F0E6" opacity="0.95"><circle cx="0" cy="-52" r="46"/><circle cx="-50" cy="10" r="46"/><circle cx="50" cy="10" r="46"/><circle cx="0" cy="0" r="30"/><path d="M-12 10 C-10 55 -26 80 -48 98 H48 C26 80 10 55 12 10 Z"/></g>
+    <!-- linha do placar e os riscos de cada dupla, na cor da dupla -->
+    <path d="M256 290 Q259.0 363.0 256 436" stroke="#F2F0E6" stroke-opacity="0.55" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <path d="M84 302 Q80.0 363.0 86 424 M116 302 Q123.0 363.0 118 424 M148 302 Q144.0 363.0 150 424 M180 302 Q187.0 363.0 182 424 M64 404 Q138.0 363.0 204 322" stroke="#7DB8FF" stroke-width="20" stroke-linecap="round" fill="none"/>
+    <path d="M318 302 Q322.0 363.0 316 424 M350 302 Q343.0 363.0 348 424 M382 302 Q386.0 363.0 380 424" stroke="#FFA552" stroke-width="20" stroke-linecap="round" fill="none"/>
+  </g>
+  <!-- ===== NOME: giz, sombra de cada letra alternando as cores das duplas ===== -->
+  <g transform="translate(410.00 115.00) scale(1.7)"><path transform="translate(6 8) rotate(-3 42.0 50)" d="M0 0 H84 V34 H72 V24 H55 V88 H64 V100 H20 V88 H29 V24 H12 V34 H0 Z" fill="#7DB8FF" fill-rule="evenodd"/><path transform="translate(0 0) rotate(-3 42.0 50)" d="M0 0 H84 V34 H72 V24 H55 V88 H64 V100 H20 V88 H29 V24 H12 V34 H0 Z" fill="#F2F0E6" fill-rule="evenodd"/><path transform="translate(102 8) rotate(2 42.0 50)" d="M0 0 H52 C72 0 82 13 82 31 C82 46 74 55 61 59 L84 88 V100 H58 L36 62 H28 V88 H36 V100 H0 V88 H6 V12 H0 Z M28 22 V42 H50 C56 42 59 38 59 32 C59 26 56 22 50 22 Z" fill="#FFA552" fill-rule="evenodd"/><path transform="translate(96 0) rotate(2 42.0 50)" d="M0 0 H52 C72 0 82 13 82 31 C82 46 74 55 61 59 L84 88 V100 H58 L36 62 H28 V88 H36 V100 H0 V88 H6 V12 H0 Z M28 22 V42 H50 C56 42 59 38 59 32 C59 26 56 22 50 22 Z" fill="#F2F0E6" fill-rule="evenodd"/><path transform="translate(198 8) rotate(-2 42.0 50)" d="M0 0 H34 V12 H28 V62 C28 73 33 78 42 78 C51 78 56 73 56 62 V12 H50 V0 H84 V12 H78 V64 C78 88 64 100 42 100 C20 100 6 88 6 64 V12 H0 Z" fill="#7DB8FF" fill-rule="evenodd"/><path transform="translate(192 0) rotate(-2 42.0 50)" d="M0 0 H34 V12 H28 V62 C28 73 33 78 42 78 C51 78 56 73 56 62 V12 H50 V0 H84 V12 H78 V64 C78 88 64 100 42 100 C20 100 6 88 6 64 V12 H0 Z" fill="#F2F0E6" fill-rule="evenodd"/><path transform="translate(294 8) rotate(3 40.0 50)" d="M80 34 H56 C54 25 49 21 42 21 C32 21 27 31 27 50 C27 69 32 79 42 79 C49 79 54 75 56 66 H80 C77 88 63 100 42 100 C16 100 2 82 2 50 C2 18 16 0 42 0 C63 0 77 12 80 34 Z" fill="#FFA552" fill-rule="evenodd"/><path transform="translate(288 0) rotate(3 40.0 50)" d="M80 34 H56 C54 25 49 21 42 21 C32 21 27 31 27 50 C27 69 32 79 42 79 C49 79 54 75 56 66 H80 C77 88 63 100 42 100 C16 100 2 82 2 50 C2 18 16 0 42 0 C63 0 77 12 80 34 Z" fill="#F2F0E6" fill-rule="evenodd"/><path transform="translate(386 8) rotate(-1 42.0 50)" d="M42 0 C68 0 82 18 82 50 C82 82 68 100 42 100 C16 100 2 82 2 50 C2 18 16 0 42 0 Z M42 21 C32 21 27 31 27 50 C27 69 32 79 42 79 C52 79 57 69 57 50 C57 31 52 21 42 21 Z" fill="#7DB8FF" fill-rule="evenodd"/><path transform="translate(380 0) rotate(-1 42.0 50)" d="M42 0 C68 0 82 18 82 50 C82 82 68 100 42 100 C16 100 2 82 2 50 C2 18 16 0 42 0 Z M42 21 C32 21 27 31 27 50 C27 69 32 79 42 79 C52 79 57 69 57 50 C57 31 52 21 42 21 Z" fill="#F2F0E6" fill-rule="evenodd"/></g>
+</svg>

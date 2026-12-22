@@ -3,12 +3,15 @@
  *
  * - Reconecta sozinho quando a rede cai (0,5 s, 1 s, 2 s... até 8 s).
  * - Manda `ping` a cada 25 s; sem `pong` em 10 s, dá a conexão como morta.
- * - Ao voltar para o app ou para a internet, confere a conexão na hora (3 s).
+ * - Ao voltar para o app ou para a internet, confere a conexão na hora (3 s); também quando o
+ *   jogo pede (`conferirConexao`: uma ação sem resposta).
  * - Fechamentos 4000–4999 são definitivos: não reconecta, mostra o motivo.
  * - Nunca reenvia ações: o estado completo que chega corrige a tela.
  * - Acerta o relógio pelo `agora` de cada estado e pelo ping/pong (relogio.ts).
+ * - Mensagens efêmeras (arremessos, emojis) só passam pelos ouvintes de `aoEfemero`,
+ *   sem entrar em `atual`. Mensagem de tipo desconhecido é ignorada.
  */
-import type { EstadoDaSala, Sala } from '../core/jogo';
+import type { Efemero, EstadoDaSala, Sala } from '../core/jogo';
 import {
   FECHAMENTO,
   INTERVALO_PING_MS,
@@ -50,6 +53,7 @@ export class ClienteDaSala<Visao = unknown> implements Sala<Visao> {
 
   private readonly opcoes: OpcoesDoCliente;
   private readonly ouvintes = new Set<() => void>();
+  private readonly ouvintesDeEfemero = new Set<(efemero: Efemero) => void>();
   private socket: WebSocket | null = null;
   private tentativas = 0;
   private fechadoDePropósito = false;
@@ -92,6 +96,23 @@ export class ClienteDaSala<Visao = unknown> implements Sala<Visao> {
     } else {
       this.avisar('Sem conexão com a sala. Tente de novo em instantes.');
     }
+  }
+
+  enviarEfemero(dados: unknown): void {
+    // Sem conexão, some: é só zoeira, não vale um aviso.
+    if (this.socket?.readyState === WebSocket.OPEN && this.atual.eu) {
+      this.socket.send(JSON.stringify({ t: 'efemero', dados }));
+    }
+  }
+
+  aoEfemero = (ouvinte: (efemero: Efemero) => void): (() => void) => {
+    this.ouvintesDeEfemero.add(ouvinte);
+    return () => this.ouvintesDeEfemero.delete(ouvinte);
+  };
+
+  conferirConexao(): void {
+    const ws = this.socket;
+    if (ws?.readyState === WebSocket.OPEN) this.conferir(ws, PRAZO_AO_VOLTAR_MS);
   }
 
   /* ------------------------------------------------------------ Ciclo de vida */
@@ -198,6 +219,13 @@ export class ClienteDaSala<Visao = unknown> implements Sala<Visao> {
           this.avisar(mensagem.mensagem);
         }
         break;
+      case 'efemero': {
+        // Não entra em `atual`: só passa pelos ouvintes, na hora.
+        const efemero: Efemero = { de: mensagem.de, em: mensagem.em, dados: mensagem.dados };
+        for (const ouvinte of this.ouvintesDeEfemero) ouvinte(efemero);
+        break;
+      }
+      // Tipo desconhecido (de um servidor mais novo): ignorado.
     }
   }
 

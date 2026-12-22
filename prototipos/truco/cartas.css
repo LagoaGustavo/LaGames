@@ -1,0 +1,87 @@
+/* Página de conferência (cartas.tsx): a seção das manilhas. O resto do estilo da página está no
+   <style> do cartas.html. O que é do jogo vem de src/ (truco.css e componentes/manilhas/*.css);
+   aqui fica só o que faz o papel da mão (Mao.tsx, etapa 6) e a moldura da página. */
+
+.secao-manilhas { padding: 18px 16px 8px; }
+.secao-manilhas h2 { margin: 0 0 6px; font-size: 22px; }
+.secao-manilhas h3 { margin: 22px 0 10px; font-size: 15px; font-weight: 800; color: #c9bba6; letter-spacing: 0.02em; }
+.secao-manilhas .nota { margin: 0 0 8px; max-width: 80ch; font-size: 14px; line-height: 1.45; color: #c9bba6; }
+.secao-manilhas .nota b { color: #f2f0e6; }
+
+.chaves { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin: 12px 0 6px; }
+.par { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; font-weight: 700; font-size: 14px; }
+.chave { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; font-size: 14px; }
+.chave input { width: 20px; height: 20px; accent-color: #f2bf2e; margin: 0; }
+.chave select { font: inherit; min-height: 40px; padding: 4px 8px; border-radius: 8px; border: 2px solid #3a3550; background: #1f1c30; color: #f2f0e6; }
+.botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.botao {
+  font: inherit; font-weight: 800; font-size: 14px; min-height: 44px; padding: 8px 14px; border-radius: 10px;
+  border: 2px solid #3a3550; background: #1f1c30; color: #f2f0e6; cursor: pointer;
+}
+.botao[aria-pressed='true'], .botao[aria-checked='true'] { border-color: #f2bf2e; background: #2a2640; }
+.botao:disabled { opacity: 0.55; cursor: default; }
+.botao--forte { background: #f2bf2e; border-color: #f2bf2e; color: #1b1b1b; }
+.botao:focus-visible, .toque:focus-visible, .fileira-vaga:focus-visible { outline: 3px solid #f2bf2e; outline-offset: 3px; }
+
+.manilhas-grade { display: flex; flex-wrap: wrap; gap: 20px 32px; align-items: flex-start; margin-top: 10px; }
+.coluna-celular { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 10px; }
+.coluna-controles { flex: 1 1 340px; min-width: 0; max-width: 720px; }
+.status { font-size: 14px; color: #c9bba6; min-height: 20px; text-align: center; }
+.status b { color: #f2bf2e; }
+
+/* ---------- O celular: a mesa com a mão (o palco do PA) ---------- */
+.tc.celular {
+  position: relative; min-height: 0; width: var(--tela-w); height: var(--tela-h); border-radius: 30px; overflow: hidden; flex: none;
+  box-shadow: inset 0 0 0 var(--tc-mesa-borda-largura) var(--tc-mesa-borda), 0 0 0 9px #0b0a12, 0 0 0 10px #34304a, 0 24px 60px #000a;
+}
+.celular .tremor { position: absolute; inset: 0; }
+.centro-da-mesa { position: absolute; left: 0; right: 0; top: 21%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.rotulo-vira { font: 600 14px/1.35 var(--tc-fonte-giz); color: var(--tc-texto-suave); text-align: center; }
+.rotulo-vira b { color: var(--tc-texto); font-size: 16px; font-weight: 700; }
+.mao-demo { position: absolute; left: 0; right: 0; bottom: 0; height: var(--mao-h); }
+
+/* A vaga de cada carta: é a Mao.tsx quem posiciona (leque de 1,1×, giro e altura do design [7]). */
+.vaga {
+  position: absolute; width: var(--vaga-w); height: calc(var(--vaga-w) * 1.4); transform-origin: 50% 100%;
+  transition: transform 80ms ease-in; pointer-events: none;
+}
+.vaga.aberta {
+  transform: translateY(var(--vaga-ergue)) rotate(var(--vaga-giro)) scale(1.1);
+  transition: transform 120ms var(--tc-ease);
+}
+.reduzido .vaga { transition: none; }
+
+.toque {
+  position: absolute; top: 0; bottom: 0; left: 28px; right: 28px; z-index: 30;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent; cursor: grab;
+}
+.toque:active { cursor: grabbing; }
+.dica {
+  position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; pointer-events: none;
+  font: 800 15px/1 var(--tc-fonte-interface); color: var(--tc-texto); letter-spacing: 0.02em; transition: opacity 120ms;
+}
+.mao-demo.aberta .dica { opacity: 0; }
+
+/* ---------- As 4 lado a lado ---------- */
+.rolagem { overflow-x: auto; padding-bottom: 6px; }
+.tc.fileira { min-height: 0; width: max-content; min-width: 100%; box-sizing: border-box; border-radius: 18px; overflow: hidden; }
+.fileira-tremor { position: relative; display: flex; justify-content: center; gap: 56px; padding: 150px 48px 20px; }
+.fileira-item { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.fileira-vaga { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* A pílula escura segura o nome por cima dos raios da Carta rara. */
+.fileira-nome { font: 800 15px/1.2 var(--tc-fonte-interface); color: var(--tc-texto); text-align: center; padding: 3px 10px; border-radius: 10px; background: #000000a8; }
+.fileira-nome small { display: block; margin-top: 3px; font-weight: 700; font-size: 13px; color: var(--tc-texto-suave); }
+.botao-revelar { margin-top: 12px; }
+
+/* ---------- Na mesa e sem PA ---------- */
+.tc.mesa-demo {
+  min-height: 0; display: flex; flex-wrap: wrap; gap: 26px 18px; align-items: flex-end;
+  padding: 34px 18px 16px; border-radius: 14px;
+}
+.mesa-demo .rotulo { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; color: var(--tc-texto-suave); }
+
+/* Fora da tela, os laços do CSS do painel param (só nesta página; ver usePausarForaDaTela). A virada
+   da carta (.tc-mn-lado) nunca para: pausada no meio de fechar, a mão fechada ficava com a face à
+   vista (o verso preso em scaleX(0) e a face em scaleX(1)) até o painel voltar à tela. */
+.tc.celular[data-fora] :not(.tc-mn-lado), .tc.fileira[data-fora] :not(.tc-mn-lado) { animation-play-state: paused !important; }

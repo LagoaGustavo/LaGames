@@ -229,11 +229,11 @@ Cada fase termina com algo **usável e publicado**.
 | **1 — Salas online** ✅ (no ar; testada com celulares reais) | Motor de salas genérico + o **Mural** (app de teste) usando ele. | A parte mais difícil e arriscada funciona antes de qualquer jogo depender dela. |
 | **2 — Papelito em um aparelho** ✅ (no ar; jogado em celulares reais) | Papelito completo passando o celular, com save. | O contrato de jogo e a separação entre regras e tela funcionam. |
 | **3 — Papelito em vários aparelhos** ✅ (no ar; jogado em celulares reais — [fase-3-papelito.md](fase-3-papelito.md)) | Papelito cada um no seu, sobre as salas da Fase 1. | As mesmas regras da Fase 2 rodando no servidor; visão por jogador. |
-| **4 — Sudoku** 🟡 (estudo e design aprovados; plano em [fase-4-sudoku.md](fase-4-sudoku.md)) | Sudoku 9×9 num celular, offline: 5 níveis pela técnica exigida, puzzle do dia, dicas que ensinam. | Um jogo solo com motor próprio (gerador e avaliador) cabe no contrato e roda bem no celular. |
-| **Depois** | Novos jogos, um de cada vez (Truco, ...). A lista cresce sempre. | Adicionar um jogo é barato e não toca no shell. |
+| **4 — Sudoku** 🟡 (no ar desde a v0.1.12; falta medir na Bancada e jogar em celular real — [fase-4-sudoku.md](fase-4-sudoku.md)) | Sudoku 9×9 num celular, offline: 5 níveis pela técnica exigida, puzzle do dia, dicas que ensinam. | Um jogo solo com motor próprio (gerador e avaliador) cabe no contrato e roda bem no celular. |
+| **5 — Truco** 🟡 (construído e verificado em abas, sem commit; falta o teste de mesa com 5 celulares, a mão com TalkBack e o deploy — [fase-5-truco.md](fase-5-truco.md)) | Truco Paulista em 4 celulares na mesma roda, 2 duplas, com espectadores, arremessos e revanche. | Um jogo de cartas escondidas, com gritos ao vivo e quedas, roda justo sobre as salas. |
+| **Depois** | Novos jogos, um de cada vez (Truco Mineiro, ...). A lista cresce sempre. | Adicionar um jogo é barato e não toca no shell. |
 
-✅ **Foco atual: Sudoku** (o Papelito está pronto nos dois modos). Os outros jogos aparecem no
-catálogo como "Em breve".
+✅ **Foco atual: Truco** (o Papelito está pronto nos dois modos; o Sudoku está no ar).
 
 ✅ **Por que as salas vêm antes do primeiro jogo:** a parte online é a mais difícil e a
 mais desconhecida (servidor, conexão, gente entrando no meio, celular sem sinal). O

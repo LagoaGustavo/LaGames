@@ -5,3 +5,7 @@ dev-dist/
 .dev.vars*
 *.log
 coverage/
+
+# Capturas das verificações do Truco (etapa-*.png, 18 MB): ficam só no disco de quem verificou; o
+# histórico do plano as cita. As das manilhas (prototipos/truco/manilhas/capturas/) vão, o LEIAME as usa.
+prototipos/truco/capturas/

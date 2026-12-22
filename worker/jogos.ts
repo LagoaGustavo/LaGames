@@ -1,6 +1,7 @@
 import type { RegrasOnline } from '../src/core/sala/contrato';
 import { regrasDoMural } from '../src/games/mural/regras';
 import { regrasDoPapelito } from '../src/games/papelito/regras';
+import { regrasDoTruco } from '../src/games/truco/regras';
 
 /**
  * As regras de cada jogo online, para o servidor.
@@ -12,6 +13,7 @@ import { regrasDoPapelito } from '../src/games/papelito/regras';
 export const REGRAS: Readonly<Record<string, RegrasOnline>> = {
   mural: regrasDoMural as RegrasOnline,
   papelito: regrasDoPapelito as RegrasOnline,
+  truco: regrasDoTruco as RegrasOnline,
 };
 
 export function regrasDe(jogo: string): RegrasOnline | undefined {

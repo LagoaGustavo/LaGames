@@ -1,0 +1,141 @@
+/* Truco — identidade "Boteco" (proposta de design; tokens prontos para src/games/truco/truco.css).
+   Mesa de feltro verde ou de madeira (à escolha de cada um, na Config), parede de azulejo, lousa a giz,
+   carta creme e o carimbo dos gritos. Sem claro/escuro: o que muda é só o estilo de mesa. Contrastes WCAG 2.x calculados
+   por script e escritos ao lado de cada par: ver docs/jogos/truco-design.md (seção 2.5).
+   Prefixo .tc / --tc- para não vazar no shell nem nos outros jogos. */
+
+.tc {
+  color-scheme: dark;
+
+  /* ---------- Superfícies ---------- */
+  --tc-azulejo: #0f3b33;          /* fundo: parede de azulejo (lobby, menus, bordas da tela) */
+  --tc-azulejo-rejunte: #174a40;  /* linhas do azulejo, 1 px a cada 32 px (só textura) */
+
+  /* Estilo de mesa (Config, só no próprio celular). Padrão: FELTRO VERDE, a toalha de mesa de jogo.
+     O verde foi escurecido até as cores de dupla passarem como texto (o verde clássico #1C5A36 dava
+     azul 4,0:1). A classe .tc-mesa-madeira (abaixo) troca mesa, verso e lousa de uma vez. */
+  --tc-mesa: #174b30;             /* feltro: azul 4,9:1 · laranja 5,2:1 · giz 8,8:1 · carta 9,5:1 · mostarda 5,9:1 */
+  --tc-mesa-textura: radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, #00000033 100%); /* só escurece a borda */
+  --tc-mesa-borda: #6b4428;       /* borda de madeira da mesa de jogo: separa o feltro do azulejo */
+  --tc-mesa-borda-largura: 6px;
+  --tc-lousa: #262a29;            /* grafite: a lousa verde sumiria no feltro (azul 7,0 · laranja 7,4 · giz 12,7) */
+  --tc-lousa-moldura: #6b4428;    /* moldura de madeira escura, a mesma da borda */
+
+  /* ---------- Texto ---------- */
+  --tc-texto: #f2f0e6;            /* sobre feltro 8,8:1 · madeira 10,2:1 · azulejo 10,9:1 · lousa 12,1:1 ou mais */
+  --tc-texto-suave: #c9bba6;      /* secundário: sobre feltro 5,3:1 · madeira 6,2:1 · azulejo 6,6:1 */
+  --tc-giz: #f2f0e6;              /* giz branco na lousa (12,1:1 ou mais) */
+  --tc-giz-suave: #a9b5ae;        /* giz apagado, rótulos da lousa (6,5:1 na verde, 6,9:1 na grafite) */
+
+  /* ---------- Carta ---------- */
+  --tc-carta: #fff8ec;            /* face creme; sobre o feltro 9,5:1 · madeira 11,1:1 */
+  --tc-carta-borda: #d8cbb5;      /* filete de 1,5 px */
+  --tc-carta-sombra: 0 2px 0 #00000040, 0 6px 14px #00000059;
+  --tc-tinta: #1b1b1b;            /* índice e naipe preto: 16,3:1 sobre a carta */
+  --tc-tinta-suave: #6b5f52;      /* texto miúdo na carta e nos papéis creme: 5,9:1 */
+  --tc-naipe-vermelho: #c62828;   /* copas e ouros: 5,3:1 sobre a carta */
+  --tc-naipe-preto: #1b1b1b;      /* espadas e paus */
+  --tc-cor-copas: var(--tc-naipe-vermelho);
+  --tc-cor-ouros: var(--tc-naipe-vermelho);
+  --tc-cor-espadas: var(--tc-naipe-preto);
+  --tc-cor-paus: var(--tc-naipe-preto);
+  --tc-verso: #6b1e2a;            /* feltro: verso vinho (o azulejo sumiria no verde), filete creme 9,5:1 sobre o feltro, losango mostarda */
+  --tc-raio-carta: 8%;            /* da largura da carta */
+  --tc-proporcao-carta: 5 / 7;
+
+  /* ---------- Mostarda: letreiro, carimbo e brilho das manilhas ---------- */
+  --tc-mostarda: #f2bf2e;         /* sobre o feltro 5,9:1 · madeira 6,8:1 */
+  --tc-sobre-mostarda: #1b1b1b;   /* 10,1:1 */
+  /* REGRA: mostarda nunca carrega informação de dupla. Laranja × mostarda na deuteranopia: ΔE 4,4. */
+
+  /* ---------- Cores de dupla (o "color code") ---------- */
+  /* Tom "giz": sobre superfícies escuras (mesa, lousa, azulejo, faixa de tinta). */
+  --tc-azul: #7db8ff;             /* feltro 4,9:1 · madeira 5,7:1 · lousa 7,0/6,7:1 · azulejo 6,0:1 · tinta 8,3:1 */
+  --tc-laranja: #ffa552;          /* feltro 5,2:1 · madeira 6,0:1 · lousa 7,4/7,1:1 · azulejo 6,4:1 · tinta 8,8:1 */
+  /* Tom "tinta": só para texto sobre papel creme (folhas, resumo da partida). */
+  --tc-azul-tinta: #1f5faf;       /* carta 6,0:1 */
+  --tc-laranja-tinta: #a8490b;    /* carta 5,5:1 (nunca encostado num naipe vermelho: ΔE 3,0 na deuteranopia) */
+  /* Azul × laranja (tom giz): ΔE2000 46,8 normal · 53,4 deuteranopia · 49,6 protanopia · 65,2 tritanopia.
+     Mesma luminância (1,06:1): por isso cada dupla tem também uma FORMA (● azul, ◆ laranja). */
+
+  /* Cada elemento de dupla/jogador recebe uma destas classes e usa só --tc-cor e --tc-cor-tinta. */
+  --tc-cor: var(--tc-texto);
+  --tc-cor-tinta: var(--tc-tinta);
+
+  /* ---------- Vez, foco e estados ---------- */
+  --tc-anel-vez: #f2f0e6;         /* anel de giz em volta do jogador da vez (não é cor de dupla) */
+  --tc-anel-foco: #f2f0e6;        /* foco do teclado: 2 px, afastado 2 px */
+  --tc-veu: #0b1a16cc;            /* véu atrás do carimbo e da mão de onze */
+  --tc-desligado: 0.4;
+
+  /* ---------- Tipografia ---------- */
+  --tc-fonte-interface: 'Nunito Truco', system-ui, sans-serif;       /* @fontsource-variable/nunito (já no projeto) */
+  --tc-fonte-giz: 'Shantell Truco', 'Nunito Truco', system-ui, sans-serif; /* @fontsource-variable/shantell-sans (já no projeto) */
+  /* Gritos e índices da carta: desenhados em SVG (mesmo alfabeto do logo), sem fonte. */
+  --tc-peso-nome: 700;
+  --tc-tam-nome: 1rem;            /* nome do jogador: mínimo 16 px */
+  --tc-tam-miudo: 0.875rem;       /* nada abaixo de 14 px */
+  --tc-tam-placar: 2rem;          /* número do placar, Shantell 700, tabular-nums */
+
+  /* ---------- Tamanhos ---------- */
+  --tc-carta-mao: clamp(84px, calc(50vw - 76px), 150px); /* design 6: 84 px em 320, 104 px em 360 */
+  --tc-leque-escala: 1.1;         /* design [7]: carta aberta até 1,1× em telas de até 360 px */
+  --tc-leque-passo: 0.62;         /* design [7]: cartas abertas sobrepostas, passo = 0,62 × largura */
+  --tc-carta-mesa: clamp(60px, 18vw, 96px);     /* carta jogada no centro */
+  --tc-indice: 0.30;              /* altura do valor = 30% da largura da carta (29 px a 96 px) */
+  --tc-indice-naipe: 0.20;        /* naipe sob o valor = 20% da largura */
+  --tc-borda-dupla: 4px;          /* anel na cor da dupla em volta da carta jogada (fica sobre a mesa) */
+  --tc-alvo-min: 44px;            /* design 6: nenhum alvo de toque abaixo disso */
+  --tc-alvo-objeto: 48px;         /* design 6: objetos da roda de arremesso e o botão de som */
+  --tc-botao-truco: 72px;         /* design [8] e 6 */
+  --tc-botao-truco-pequeno: 64px; /* design [8]: em 320 × 600 */
+  --tc-borda-gesto: 28px;         /* design [7]: faixa lateral onde o gesto da mão não começa (voltar do sistema) */
+
+  /* ---------- Movimento (substituíveis pela seção de efeitos) ---------- */
+  --tc-carimbo-entrada: 160ms;    /* cai de 140% para 100% com um tranco */
+  --tc-carimbo-fica: 1200ms;      /* design 2.7 e 5.3 */
+  --tc-tremor: 220ms;             /* tela treme 6 px no TRUCO!, 9 px no DOZE! */
+  --tc-carta-voa: 260ms;          /* design 5.3 */
+  --tc-arremesso: 650ms;          /* design 5.4: voo do tomate etc. */
+  --tc-arremesso-some: 800ms;     /* design [16]: acerto ~0,8 s (total ≤ 2 s) */
+  --tc-ease-tranco: cubic-bezier(0.2, 1.6, 0.4, 1);
+  --tc-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  font-family: var(--tc-fonte-interface);
+  color: var(--tc-texto);
+  background: var(--tc-azulejo);
+}
+
+/* ---------- Duplas (só 4 jogadores: não há mano a mano) ---------- */
+.tc-dupla-azul { --tc-cor: var(--tc-azul); --tc-cor-tinta: var(--tc-azul-tinta); }
+.tc-dupla-laranja { --tc-cor: var(--tc-laranja); --tc-cor-tinta: var(--tc-laranja-tinta); }
+
+/* ---------- Estilo de mesa: madeira (o feltro é o padrão do .tc) ---------- */
+.tc.tc-mesa-madeira,
+.tc-mesa-madeira {
+  --tc-mesa: #4e321d;             /* tampo de madeira: azul 5,7:1 · laranja 6,0:1 · giz 10,2:1 · carta 11,1:1 */
+  --tc-mesa-veio: #5e3e25;        /* veios (só textura, nunca atrás de texto pequeno) */
+  --tc-mesa-textura: repeating-linear-gradient(176deg, transparent 0 22px, var(--tc-mesa-veio) 22px 25px, transparent 25px 61px);
+  --tc-mesa-borda: #3a2414;       /* quina do tampo */
+  --tc-mesa-borda-largura: 3px;
+  --tc-lousa: #22302b;            /* lousa verde (azul 6,7 · laranja 7,1 · giz 12,1) */
+  --tc-lousa-moldura: #9a6b3f;    /* moldura de pinho, mais clara, para não sumir junto do tampo escuro */
+  --tc-verso: #0f3b33;            /* verso de azulejo, filete creme 11:1 sobre a madeira */
+}
+
+/* ---------- Receitas de superfície (só CSS, sem imagem) ---------- */
+.tc-fundo-azulejo {
+  background-color: var(--tc-azulejo);
+  background-image:
+    linear-gradient(var(--tc-azulejo-rejunte) 1px, transparent 1px),
+    linear-gradient(90deg, var(--tc-azulejo-rejunte) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.tc-fundo-mesa {
+  background-color: var(--tc-mesa);
+  background-image: var(--tc-mesa-textura);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc { --tc-tremor: 0ms; --tc-carimbo-entrada: 0ms; --tc-carta-voa: 120ms; --tc-arremesso: 0ms; }
+}

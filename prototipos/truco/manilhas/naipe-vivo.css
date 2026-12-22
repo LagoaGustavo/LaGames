@@ -1,0 +1,382 @@
+/* =============================================================================================
+   Manilhas, direção "Naipe vivo" (protótipo; ver naipe-vivo.tsx).
+   Desempenho: só transform e opacity animam. Auras, anéis, aros e brilhos são camadas JÁ
+   DESENHADAS (box-shadow e gradientes parados); o que muda é a opacidade e a escala delas.
+   Escala: --nv-e = largura da carta / 104 px; toda medida em px é multiplicada por ela.
+   ============================================================================================= */
+
+html, body { margin: 0; background: #14121f; color: #f2f0e6; }
+body { font-family: 'Nunito Truco', system-ui, sans-serif; }
+
+/* ------------------------------------------------------------------ Página */
+.tc.nv { min-height: 0; background: #14121f; padding: 18px 18px 48px; }
+.nv h1 { margin: 0 0 6px; font-size: 24px; font-weight: 900; }
+.nv h1 span { color: var(--tc-mostarda); }
+.nv h2 { margin: 0; font-size: 19px; font-weight: 900; }
+.nv-texto { margin: 0 0 8px; color: var(--tc-texto-suave); font-size: 15px; line-height: 1.45; max-width: 70ch; }
+.nv-texto b { color: var(--tc-texto); }
+.nv-principal { display: flex; flex-wrap: wrap; gap: 24px 32px; align-items: flex-start; margin-top: 18px; }
+.nv-coluna-celular { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 12px; }
+.nv-coluna-controles { flex: 1 1 340px; min-width: 0; max-width: 640px; display: flex; flex-direction: column; gap: 22px; }
+.nv-grupo h3 { margin: 0 0 8px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tc-texto-suave); }
+.nv-botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.nv-botao {
+  font: inherit; font-weight: 800; font-size: 15px; min-height: 44px; padding: 8px 14px; border-radius: 10px;
+  border: 2px solid #3a3550; background: #1f1c30; color: var(--tc-texto); cursor: pointer;
+}
+.nv-botao[aria-pressed='true'] { border-color: var(--tc-mostarda); background: #2a2640; }
+.nv-botao--forte { background: var(--tc-mostarda); border-color: var(--tc-mostarda); color: var(--tc-sobre-mostarda); }
+.nv-botao:focus-visible, .nv-toque:focus-visible, .nv-fileira .nv-vaga:focus-visible { outline: 3px solid var(--tc-mostarda); outline-offset: 3px; }
+.nv-chaves { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; }
+.nv-chave { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; font-size: 15px; }
+.nv-chave input { width: 20px; height: 20px; accent-color: var(--tc-mostarda); margin: 0; }
+.nv-chave select { font: inherit; font-weight: 700; min-height: 40px; padding: 4px 8px; border-radius: 8px; border: 2px solid #3a3550; background: #1f1c30; color: var(--tc-texto); }
+.nv-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.nv-lista li {
+  padding: 10px 12px; border-radius: 10px; background: #1b1929; border-left: 5px solid var(--nv-cor-linha, #3a3550);
+  font-size: 14.5px; line-height: 1.45; color: var(--tc-texto-suave);
+}
+.nv-lista b { color: var(--tc-texto); }
+.nv-lista i { font-style: normal; color: var(--tc-texto); }
+.nv-status { font-size: 14px; color: var(--tc-texto-suave); min-height: 20px; text-align: center; }
+.nv-status b { color: var(--tc-mostarda); }
+
+/* ------------------------------------------------------------------ Palcos (celular e fileira) */
+.tc.nv-palco { min-height: 0; position: relative; }
+
+.nv-celular {
+  width: var(--nv-pw); height: var(--nv-ph); border-radius: 30px; overflow: hidden; flex: none;
+  box-shadow: inset 0 0 0 var(--tc-mesa-borda-largura) var(--tc-mesa-borda), 0 0 0 9px #0b0a12, 0 0 0 10px #34304a, 0 24px 60px #000a;
+}
+.nv-celular .nv-tremor { position: absolute; inset: 0; }
+.nv-centro { position: absolute; left: 0; right: 0; top: 21%; z-index: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.nv-rotulo-vira { font: 600 14px/1.35 var(--tc-fonte-giz); color: var(--tc-texto-suave); text-align: center; }
+.nv-rotulo-vira b { color: var(--tc-texto); font-size: 16px; font-weight: 700; }
+.nv-mao { position: absolute; left: 0; right: 0; bottom: 0; height: var(--nv-mao-h); z-index: 2; }
+.nv-toque {
+  position: absolute; top: 0; bottom: 0; left: 28px; right: 28px; z-index: 30;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent; cursor: grab;
+}
+.nv-toque:active { cursor: grabbing; }
+.nv-dica {
+  position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; pointer-events: none;
+  font: 800 15px/1 var(--tc-fonte-interface); color: var(--tc-texto); letter-spacing: 0.02em; transition: opacity 120ms;
+}
+.nv-mao.aberta .nv-dica { opacity: 0; }
+.nv-ceu { position: absolute; inset: 0; pointer-events: none; z-index: 40; }
+
+/* Clarão do zap: um disco de luz já desenhado, atrás das cartas, que acende a mesa por um instante. */
+.nv-clarao {
+  position: absolute; left: 0; top: 0; z-index: 1; width: 560px; height: 560px; margin: -280px 0 0 -280px;
+  border-radius: 50%; pointer-events: none; opacity: 0; will-change: transform, opacity;
+  background: radial-gradient(circle, rgba(255, 253, 240, 0.95) 0 6%, rgba(255, 240, 190, 0.75) 14%, rgba(255, 229, 154, 0.32) 30%, rgba(255, 229, 154, 0) 58%);
+}
+
+.nv-secao-fileira { margin-top: 40px; }
+.nv-fileira-cabeca { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 12px; }
+.nv-fileira-cabeca .nv-texto { margin: 0; font-size: 14px; }
+.nv-fileira-rolagem { overflow-x: auto; padding-bottom: 6px; }
+.tc.nv-fileira { width: max-content; min-width: 100%; box-sizing: border-box; border-radius: 18px; overflow: hidden; }
+.nv-fileira .nv-tremor { position: relative; display: flex; justify-content: center; gap: 56px; padding: 150px 48px 20px; }
+.nv-fileira-item { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.nv-fileira .nv-vaga { position: relative; pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nv-fileira-nome { font: 800 15px/1.2 var(--tc-fonte-interface); color: var(--tc-texto); text-align: center; }
+.nv-fileira-nome small { display: block; margin-top: 3px; font-weight: 700; font-size: 13px; color: var(--tc-texto-suave); }
+
+/* ------------------------------------------------------------------ Vaga: posição, virar, subir */
+.nv-vaga {
+  position: absolute; width: var(--nv-w); height: calc(var(--nv-w) * 1.4); transform-origin: 50% 100%;
+  transition: transform 80ms ease-in; pointer-events: none;
+}
+.nv-vaga.aberta {
+  transform: translateY(var(--nv-ergue, 0px)) rotate(var(--nv-giro, 0deg)) scale(var(--nv-cresce, 1));
+  transition: transform 120ms var(--tc-ease);
+}
+.nv-desvio, .nv-estrela, .nv-pulo, .nv-virar, .nv-lado { position: absolute; inset: 0; }
+.nv-lado > .tc-carta { display: block; }
+
+/* Virar (120 ms para abrir, 80 ms para fechar), como em [7]. */
+.nv-lado--face { transform: scaleX(0); }
+.nv-vaga.aberta .nv-lado--verso { animation: nv-lado-some 60ms cubic-bezier(0.5, 0, 1, 1) forwards; }
+.nv-vaga.aberta .nv-lado--face { animation: nv-lado-entra 60ms 60ms cubic-bezier(0, 0, 0.5, 1) both; }
+.nv-vaga.fechou .nv-lado--face { animation: nv-lado-some 40ms cubic-bezier(0.5, 0, 1, 1) forwards; }
+.nv-vaga.fechou .nv-lado--verso { animation: nv-lado-entra 40ms 40ms cubic-bezier(0, 0, 0.5, 1) both; }
+@keyframes nv-lado-some { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes nv-lado-entra { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* A manilha fica mais alta que as outras: 4, 8, 12, 16 px (uma escada que se lê sem cor).
+   Só com a mão aberta; ao fechar, volta NA HORA (uma descida lenta entregaria a manilha). */
+.nv-f1 { --nv-sobe: calc(4px * var(--nv-e)); }
+.nv-f2 { --nv-sobe: calc(8px * var(--nv-e)); }
+.nv-f3 { --nv-sobe: calc(12px * var(--nv-e)); }
+.nv-f4 { --nv-sobe: calc(16px * var(--nv-e)); }
+.nv-vaga.aberta .nv-estrela[data-fase] { transform: translateY(calc(var(--nv-sobe, 0px) * -1)); transition: transform 280ms var(--tc-ease); }
+.nv-vaga:not(.aberta) .nv-estrela { transform: none; transition: none; }
+.nv-pulo { will-change: transform; }
+
+/* Toda camada de efeito começa apagada; com a mão escondida, nem existe na tela. */
+.nv-fx { position: absolute; pointer-events: none; opacity: 0; }
+.nv-vaga:not(.aberta) .nv-fx,
+.nv-estrela:not([data-fase]) .nv-fx { visibility: hidden; }
+.nv-aura, .nv-ondas, .nv-fogo, .nv-metades, .nv-tinge, .nv-luz, .nv-brasas { inset: 0; }
+
+/* ------------------------------------------------------------------ Aura (atrás da carta), por naipe */
+/* O miolo é pintado com a cor de dentro do halo: quando a aura cresce mais que a carta (no PA), não
+   aparece um "buraco" escuro em volta dela. */
+.nv-aura { border-radius: 8% / 5.714%; will-change: transform, opacity; }
+.nv-f1 .nv-aura { background: rgba(242, 191, 46, 0.8); }
+.nv-f2 .nv-aura { background: rgba(244, 246, 247, 0.85); }
+.nv-f3 .nv-aura { background: rgba(255, 220, 208, 0.75); }
+.nv-f4 .nv-aura { background: rgba(255, 248, 220, 0.9); }
+.nv-f1 .nv-aura {
+  box-shadow:
+    0 0 calc(12px * var(--nv-e)) calc(3px * var(--nv-e)) rgba(242, 191, 46, 0.8),
+    0 0 calc(26px * var(--nv-e)) calc(6px * var(--nv-e)) rgba(242, 191, 46, 0.35);
+}
+.nv-f2 .nv-aura {
+  box-shadow:
+    0 0 0 calc(1.5px * var(--nv-e)) rgba(255, 255, 255, 0.85),
+    0 0 calc(16px * var(--nv-e)) calc(5px * var(--nv-e)) rgba(236, 240, 242, 0.6),
+    0 0 calc(34px * var(--nv-e)) calc(8px * var(--nv-e)) rgba(200, 208, 214, 0.3);
+}
+/* Copas: brilho vermelho VIVO e curto, colado na carta. Um vermelho largo e meio transparente sobre o
+   feltro verde vira marrom (cores opostas); com as ondas em volta, parecia uma caixa suja atrás da carta. */
+.nv-f3 .nv-aura {
+  box-shadow:
+    0 0 calc(6px * var(--nv-e)) calc(3px * var(--nv-e)) rgba(255, 226, 218, 0.9),
+    0 0 calc(14px * var(--nv-e)) calc(5px * var(--nv-e)) rgba(255, 74, 61, 0.9),
+    0 0 calc(28px * var(--nv-e)) calc(6px * var(--nv-e)) rgba(255, 74, 61, 0.22);
+}
+.nv-f4 .nv-aura {
+  box-shadow:
+    0 0 calc(10px * var(--nv-e)) calc(4px * var(--nv-e)) rgba(255, 248, 220, 0.9),
+    0 0 calc(28px * var(--nv-e)) calc(12px * var(--nv-e)) rgba(242, 191, 46, 0.8),
+    0 0 calc(60px * var(--nv-e)) calc(22px * var(--nv-e)) rgba(214, 40, 34, 0.55);
+}
+
+/* ------------------------------------------------------------------ Por cima da face */
+/* Duas tampas do tamanho da carta: .nv-tinge (multiply: tinge o creme e a tinta continua tinta) e
+   .nv-luz (luz normal). As duas têm um "furo" no índice do canto: número e naipe sempre legíveis. */
+.nv-tinge, .nv-luz {
+  border-radius: 8% / 5.714%; overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse 24% 30% at 16% 23%, transparent 70%, #000 100%);
+  mask-image: radial-gradient(ellipse 24% 30% at 16% 23%, transparent 70%, #000 100%);
+}
+.nv-tinge { mix-blend-mode: multiply; }
+.nv-aro, .nv-calor, .nv-incandescente, .nv-aco-borda { position: absolute; inset: 0; border-radius: inherit; }
+
+.nv-f1 .nv-aro { box-shadow: inset 0 0 0 calc(2.5px * var(--nv-e)) #f2bf2e, inset 0 0 calc(12px * var(--nv-e)) calc(2px * var(--nv-e)) rgba(242, 191, 46, 0.6); }
+.nv-f3 .nv-aro { box-shadow: inset 0 0 0 calc(2.5px * var(--nv-e)) #e0352b, inset 0 0 calc(10px * var(--nv-e)) calc(2px * var(--nv-e)) rgba(224, 53, 43, 0.4); }
+.nv-f3 .nv-calor { background: radial-gradient(ellipse 78% 72% at 55% 55%, transparent 52%, rgba(240, 105, 105, 0.6) 100%); }
+.nv-f4 .nv-aro {
+  box-shadow:
+    inset 0 0 0 calc(2.5px * var(--nv-e)) #8e1b16,
+    inset 0 0 calc(10px * var(--nv-e)) calc(4px * var(--nv-e)) rgba(242, 191, 46, 0.85),
+    inset 0 0 calc(22px * var(--nv-e)) calc(6px * var(--nv-e)) rgba(214, 43, 34, 0.45);
+}
+.nv-f4 .nv-calor { background: radial-gradient(ellipse 80% 75% at 50% 55%, transparent 48%, rgba(242, 191, 46, 0.5) 78%, rgba(214, 43, 34, 0.55) 100%); }
+.nv-incandescente { opacity: 0; box-shadow: inset 0 0 0 calc(2px * var(--nv-e)) #fff, inset 0 0 calc(14px * var(--nv-e)) calc(5px * var(--nv-e)) rgba(255, 248, 220, 0.95); }
+
+/* ---------- OUROS (pica-fumo): estrelinhas de ouro que cintilam sobre os naipes ---------- */
+.nv-brilho {
+  position: absolute; width: calc(22px * var(--nv-e)); height: calc(22px * var(--nv-e)); margin: calc(-11px * var(--nv-e)) 0 0 calc(-11px * var(--nv-e));
+  transform: scale(0); will-change: transform;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 26 26'%3E%3Cpath d='M12 0C12.8 7.5 16.5 11.2 24 12C16.5 12.8 12.8 16.5 12 24C11.2 16.5 7.5 12.8 0 12C7.5 11.2 11.2 7.5 12 0Z' fill='%23E8A90C' stroke='%231B1B1B' stroke-opacity='.55' stroke-width='.9'/%3E%3Cpath d='M12 5.5C12.4 9.6 14.4 11.6 18.5 12C14.4 12.4 12.4 14.4 12 18.5C11.6 14.4 9.6 12.4 5.5 12C9.6 11.6 11.6 9.6 12 5.5Z' fill='%23FFFDF4'/%3E%3C/svg%3E");
+}
+.nv-brilho--a { left: 57%; top: 25%; }
+.nv-brilho--b { left: 71%; top: 49%; }
+.nv-brilho--c { left: 57%; top: 71%; }
+
+/* ---------- ESPADAS (espadilha): aro de aço, lâmina de luz, brilho que percorre ---------- */
+.nv-aco-borda {
+  box-shadow:
+    inset 0 0 0 calc(1.5px * var(--nv-e)) rgba(255, 255, 255, 0.95),
+    inset 0 0 0 calc(3px * var(--nv-e)) #a7b0b5,
+    inset 0 0 0 calc(4px * var(--nv-e)) rgba(27, 27, 27, 0.45);
+}
+/* A faixa de aço: cinza nas beiradas e branca no meio (o branco sozinho sumiria no creme). */
+.nv-aco-faixa, .nv-aco-aro-faixa {
+  position: absolute; left: -100%; width: 300%; top: 50%; height: calc(46px * var(--nv-e)); margin-top: calc(-23px * var(--nv-e));
+  transform: rotate(-54.46deg) translateY(calc(-120px * var(--nv-e))); will-change: transform;
+}
+.nv-aco-faixa {
+  background: linear-gradient(to bottom, transparent 0%, rgba(96, 106, 114, 0.22) 28%, rgba(255, 255, 255, 0.95) 47%, rgba(255, 255, 255, 0.95) 53%, rgba(96, 106, 114, 0.22) 72%, transparent 100%);
+}
+/* O mesmo brilho correndo pela borda, por fora: um anel de 3 px (máscara parada). */
+.nv-aco-aro {
+  inset: calc(-3px * var(--nv-e)); padding: calc(3px * var(--nv-e)); border-radius: calc(11.3px * var(--nv-e)); overflow: hidden;
+  background: rgba(214, 220, 224, 0.55);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.nv-aco-aro-faixa { background: linear-gradient(to bottom, transparent 0%, rgba(255, 255, 255, 0.4) 30%, #fff 50%, rgba(255, 255, 255, 0.4) 70%, transparent 100%); }
+
+/* A lâmina: um risco de luz na diagonal (do canto de cima à direita ao de baixo à esquerda, longe do
+   índice), maior que a carta. Contorno cinza fino para aparecer no creme; brilho branco para a mesa. */
+.nv-lamina {
+  left: 50%; top: 50%; width: calc(300px * var(--nv-e)); height: calc(18px * var(--nv-e));
+  margin: calc(-9px * var(--nv-e)) 0 0 calc(-150px * var(--nv-e)); transform: rotate(-54.46deg); z-index: 3;
+}
+.nv-lamina-fio {
+  position: absolute; inset: 0; transform-origin: 100% 50%; transform: scaleX(0); will-change: transform;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 255, 255, 0.95) 0 16%, rgba(255, 250, 235, 0.5) 40%, transparent 72%);
+}
+.nv-lamina-fio::after {
+  content: ''; position: absolute; left: 7%; right: 7%; top: 50%; height: calc(2.4px * var(--nv-e)); margin-top: calc(-1.2px * var(--nv-e));
+  border-radius: 2px; background: linear-gradient(90deg, transparent, #fff 16%, #fff 84%, transparent);
+  box-shadow: 0 0 0 calc(0.8px * var(--nv-e)) rgba(60, 66, 72, 0.55), 0 0 calc(6px * var(--nv-e)) rgba(255, 255, 255, 0.9);
+}
+/* As duas metades da carta cortada (só no PA completo, por ~0,2 s). */
+.nv-metade { position: absolute; inset: 0; will-change: transform; }
+.nv-metade > .tc-carta { display: block; }
+.nv-metade--a { clip-path: polygon(0 0, 100% 0, 0 100%); }
+.nv-metade--b { clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+/* O reflexo na ponta da lâmina (canto de cima à direita). */
+.nv-glint { left: 100%; top: 0; width: calc(30px * var(--nv-e)); height: calc(30px * var(--nv-e)); margin: calc(-15px * var(--nv-e)) 0 0 calc(-15px * var(--nv-e)); z-index: 3; }
+.nv-glint-estrela {
+  position: absolute; inset: 0; transform: scale(0); will-change: transform;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 26 26'%3E%3Cpath d='M12 0C12.6 8.5 15.5 11.4 24 12C15.5 12.6 12.6 15.5 12 24C11.4 15.5 8.5 12.6 0 12C8.5 11.4 11.4 8.5 12 0Z' fill='%23FFFFFF' stroke='%2350595F' stroke-width='.9'/%3E%3C/svg%3E");
+}
+
+/* ---------- COPAS: ondas com a forma da carta, saindo de trás dela ---------- */
+/* Vermelho vivo com filete creme por dentro e brilho por fora: continua vermelho ao sumir no feltro
+   (um vermelho escuro meio transparente virava marrom no verde). */
+.nv-onda {
+  position: absolute; inset: 0; border-radius: 8% / 5.714%; opacity: 0; will-change: transform, opacity;
+  border: calc(3.5px * var(--nv-e)) solid #ff4a3d;
+  /* Sem brilho vermelho para DENTRO: sumindo sobre o verde, ele escurecia o miolo da onda. */
+  box-shadow:
+    inset 0 0 0 calc(2px * var(--nv-e)) #ffe3dc,
+    0 0 calc(10px * var(--nv-e)) calc(3px * var(--nv-e)) rgba(255, 74, 61, 0.65);
+}
+
+/* ---------- PAUS (zap): onda de choque, línguas de fogo pela borda, brasas ---------- */
+.nv-choque {
+  left: 50%; top: 50%; width: calc(150px * var(--nv-e)); height: calc(150px * var(--nv-e)); margin: calc(-75px * var(--nv-e)) 0 0 calc(-75px * var(--nv-e));
+  border-radius: 50%; border: calc(4px * var(--nv-e)) solid #ffe59a; will-change: transform, opacity;
+  box-shadow: inset 0 0 0 calc(2px * var(--nv-e)) rgba(255, 255, 255, 0.8), 0 0 calc(12px * var(--nv-e)) rgba(255, 229, 154, 0.6);
+}
+.nv-fogo { will-change: transform, opacity; }
+/* Cada língua: vermelho, mostarda e creme chapados (nunca laranja), com a base escondida atrás da carta. */
+.nv-lingua {
+  position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%);
+  width: calc(var(--h) * 0.5px * var(--nv-e)); height: calc(var(--h) * 1px * var(--nv-e));
+  margin-left: calc(var(--h) * -0.25px * var(--nv-e)); margin-top: calc(var(--h) * -0.7px * var(--nv-e));
+  transform-origin: 50% 100%; transform: rotate(var(--r)); will-change: transform;
+  background: center / 100% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 80' preserveAspectRatio='none'%3E%3Cpath fill='%23D62B22' d='M20 0C22 14 38 28 38 50C38 67 30 80 20 80C10 80 2 67 2 50C2 36 10 30 13 18C16 26 19 28 20 22C21 14 20 6 20 0Z'/%3E%3Cpath fill='%23F2BF2E' d='M20 24C22 34 32 42 32 57C32 70 27 80 20 80C13 80 8 70 8 57C8 47 14 43 16 35C18 41 19 41 20 37Z'/%3E%3Cpath fill='%23FFF3C4' d='M20 46C22 54 27 60 27 68C27 76 24 80 20 80C16 80 13 76 13 68C13 61 18 56 20 46Z'/%3E%3C/svg%3E");
+}
+/* A lambida das línguas e a subida das brasas no "viva" são Web Animations (lacoDasLinguas e
+   lacoDasBrasas no .tsx): 24 laços CSS dessincronizados custavam um recálculo de estilo por quadro. */
+.nv-brasa {
+  position: absolute; left: calc(var(--x) * 1%); top: 1%; opacity: 0; border-radius: 50%; will-change: transform, opacity;
+  width: calc(var(--t) * 1px * var(--nv-e)); height: calc(var(--t) * 1px * var(--nv-e)); margin-left: calc(var(--t) * -0.5px * var(--nv-e));
+  background: radial-gradient(circle, #fffbea 0 30%, #ffe59a 55%, rgba(242, 191, 46, 0) 72%);
+}
+.nv-brasa--rubra { background: radial-gradient(circle, #ffe3c8 0 22%, #e53935 52%, rgba(229, 57, 53, 0) 72%); }
+
+/* ------------------------------------------------------------------ Partículas soltas (no céu do palco) */
+.nv-p { position: absolute; display: block; pointer-events: none; will-change: transform, opacity; }
+.nv-p--losango {
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath d='M10 1L19 12L10 23L1 12Z' fill='%23F2BF2E' stroke='%231B1B1B' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M10 4L15.5 12L10 12Z' fill='%23FFF3C4'/%3E%3C/svg%3E");
+}
+.nv-p--risco { border-radius: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff6d6 55%, #fff); box-shadow: 0 0 4px rgba(255, 240, 200, 0.85); }
+.nv-p--coracao {
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 26 24'%3E%3Cpath d='M12 21C5 15 1 11 1 6.5C1 3 3.6 1 6.6 1C9 1 11 2.6 12 4.6C13 2.6 15 1 17.4 1C20.4 1 23 3 23 6.5C23 11 19 15 12 21Z' fill='%23E0352B' stroke='%231B1B1B' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cellipse cx='7' cy='6' rx='2.3' ry='1.5' fill='%23FFE3DC'/%3E%3C/svg%3E");
+}
+.nv-p--brasa { border-radius: 50%; background: radial-gradient(circle, #fffbea 0 28%, #ffe59a 52%, rgba(242, 191, 46, 0) 72%); }
+.nv-p--branca { border-radius: 50%; background: radial-gradient(circle, #fff 0 40%, rgba(255, 251, 234, 0.8) 55%, rgba(255, 251, 234, 0) 72%); }
+.nv-p--rubra { border-radius: 50%; background: radial-gradient(circle, #ffe3c8 0 20%, #e53935 50%, rgba(229, 57, 53, 0) 72%); }
+
+/* ------------------------------------------------------------------ "Viva": o laço calmo depois do PA */
+@keyframes nv-respira { from { opacity: var(--nv-de); } to { opacity: var(--nv-ate); } }
+
+/* Pica-fumo: aura dourada respirando; uma estrelinha cintila de cada vez (uma a cada 0,8 s). A aura
+   do viva fica abaixo da da espadilha (0,3-0,55 contra 0,6-0,85): o ouro chamava mais que o aço e,
+   lado a lado, a ordem 1 < 2 se invertia. */
+.nv-f1[data-fase='viva'] .nv-aura { --nv-de: 0.3; --nv-ate: 0.55; animation: nv-respira 1.2s ease-in-out infinite alternate; }
+.nv-f1[data-fase='viva'] .nv-tinge { opacity: 0.9; }
+.nv-f1[data-fase='viva'] .nv-luz { opacity: 1; }
+.nv-f1[data-fase='viva'] .nv-brilho { animation: nv-cintila 2.4s ease-in-out infinite; }
+.nv-f1[data-fase='viva'] .nv-brilho--b { animation-delay: 0.8s; }
+.nv-f1[data-fase='viva'] .nv-brilho--c { animation-delay: 1.6s; }
+@keyframes nv-cintila {
+  0%, 100% { transform: scale(0) rotate(0deg); }
+  9% { transform: scale(1) rotate(45deg); }
+  20% { transform: scale(0) rotate(90deg); }
+}
+
+/* Espadilha: aro de aço; o brilho percorre face e borda a cada 3,2 s e a ponta reluz. */
+.nv-f2[data-fase='viva'] .nv-aura { --nv-de: 0.6; --nv-ate: 0.85; animation: nv-respira 1.6s ease-in-out infinite alternate; }
+.nv-f2[data-fase='viva'] .nv-luz,
+.nv-f2[data-fase='viva'] .nv-aco-aro,
+.nv-f2[data-fase='viva'] .nv-glint { opacity: 1; }
+.nv-f2[data-fase='viva'] .nv-aco-faixa,
+.nv-f2[data-fase='viva'] .nv-aco-aro-faixa { animation: nv-aco 3.2s infinite; }
+.nv-f2[data-fase='viva'] .nv-glint-estrela { animation: nv-glint 3.2s infinite; }
+@keyframes nv-aco {
+  0% { transform: rotate(-54.46deg) translateY(calc(-120px * var(--nv-e))); animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1); }
+  24%, 100% { transform: rotate(-54.46deg) translateY(calc(120px * var(--nv-e))); }
+}
+@keyframes nv-glint {
+  0%, 8% { transform: scale(0) rotate(0deg); }
+  14% { transform: scale(1.1) rotate(30deg); }
+  24%, 100% { transform: scale(0) rotate(60deg); }
+}
+
+/* Copas: continua batendo, tum-tum a cada 1,6 s; uma onda por batida; o calor sobe e desce uma vez
+   por ciclo (nada pisca acima de 2 Hz). */
+.nv-f3[data-fase='viva'] .nv-pulo { animation: nv-coracao 1.6s infinite; }
+.nv-f3[data-fase='viva'] .nv-aura { animation: nv-aura-coracao 1.6s ease-out infinite; }
+.nv-f3[data-fase='viva'] .nv-tinge,
+.nv-f3[data-fase='viva'] .nv-ondas { opacity: 1; }
+.nv-f3[data-fase='viva'] .nv-calor { animation: nv-calor-coracao 1.6s ease-out infinite; }
+.nv-f3[data-fase='viva'] .nv-onda--0 { --nv-onda-max: 1.42; animation: nv-onda-viva 1.6s cubic-bezier(0.2, 0.7, 0.4, 1) 0.06s infinite; }
+.nv-f3[data-fase='viva'] .nv-onda--1 { --nv-onda-max: 1.26; animation: nv-onda-viva 1.6s cubic-bezier(0.2, 0.7, 0.4, 1) 0.31s infinite; }
+@keyframes nv-coracao {
+  0% { transform: scale(1); animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1); }
+  6% { transform: scale(1.045); animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+  14% { transform: scale(1.012); animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1); }
+  20% { transform: scale(1.032); animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+  36%, 100% { transform: scale(1); }
+}
+@keyframes nv-aura-coracao { 0% { opacity: 0.65; } 7% { opacity: 1; } 40% { opacity: 0.7; } 100% { opacity: 0.65; } }
+@keyframes nv-calor-coracao { 0% { opacity: 0.35; } 7% { opacity: 1; } 45% { opacity: 0.4; } 100% { opacity: 0.35; } }
+@keyframes nv-onda-viva {
+  0% { transform: scale(1); opacity: 0; }
+  3% { opacity: 0.8; }
+  50%, 100% { transform: scale(var(--nv-onda-max, 1.4)); opacity: 0; }
+}
+
+/* Zap: fogo lambendo a borda, brasas subindo sem parar, aura quente respirando. */
+.nv-f4[data-fase='viva'] .nv-aura { --nv-de: 0.65; --nv-ate: 0.95; animation: nv-respira 0.65s ease-in-out infinite alternate; }
+.nv-f4[data-fase='viva'] .nv-fogo,
+.nv-f4[data-fase='viva'] .nv-tinge,
+.nv-f4[data-fase='viva'] .nv-luz,
+.nv-f4[data-fase='viva'] .nv-brasas { opacity: 1; }
+.nv-f4[data-fase='viva'] .nv-calor { --nv-de: 0.7; --nv-ate: 1; animation: nv-respira 0.55s ease-in-out infinite alternate; }
+
+/* ------------------------------------------------------------------ Movimento reduzido: tudo parado */
+/* As 4 continuam distintas: estrelinhas (ouros), risco de luz e reflexo (espadas), ondas congeladas
+   (copas), fogo parado e brasas (paus), e a escada de altura 4/8/12/16 px. */
+.nv-reduzido .nv-vaga,
+.nv-reduzido .nv-vaga * { animation: none !important; transition: none !important; }
+.nv-reduzido .nv-vaga.aberta .nv-lado--verso { transform: scaleX(0); }
+.nv-reduzido .nv-vaga.aberta .nv-lado--face { transform: none; }
+.nv-reduzido .nv-f1[data-fase] .nv-aura { opacity: 0.4; }
+.nv-reduzido .nv-f1[data-fase] .nv-brilho--a,
+.nv-reduzido .nv-f1[data-fase] .nv-brilho--c { transform: scale(0.85) rotate(45deg); }
+.nv-reduzido .nv-f2[data-fase] .nv-aura { opacity: 0.7; }
+.nv-reduzido .nv-f2[data-fase] .nv-lamina { opacity: 0.5; }
+.nv-reduzido .nv-f2[data-fase] .nv-lamina-fio { transform: scaleX(1) scaleY(0.55); }
+.nv-reduzido .nv-f2[data-fase] .nv-glint-estrela { transform: scale(0.9) rotate(30deg); }
+.nv-reduzido .nv-f3[data-fase] .nv-aura { opacity: 0.8; }
+.nv-reduzido .nv-f3[data-fase] .nv-calor { opacity: 0.7; }
+.nv-reduzido .nv-f3[data-fase] .nv-onda--0 { opacity: 0.75; transform: scale(1.14); }
+.nv-reduzido .nv-f3[data-fase] .nv-onda--1 { opacity: 0.4; transform: scale(1.3); }
+.nv-reduzido .nv-f4[data-fase] .nv-aura { opacity: 0.95; }
+.nv-reduzido .nv-f4[data-fase] .nv-calor { opacity: 1; }
+.nv-reduzido .nv-f4[data-fase] .nv-brasa {
+  opacity: 0.9; transform: translate(calc(var(--dx) * 1px * var(--nv-e)), calc(var(--sobe) * -0.45px * var(--nv-e))) scale(0.7);
+}

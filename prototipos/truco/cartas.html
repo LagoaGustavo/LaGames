@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Truco — conferência das cartas</title>
+    <style>
+      html, body { margin: 0; background: #14121f; color: #f2f0e6; font-family: system-ui, sans-serif; }
+      body.cinza { filter: grayscale(1); }
+      header.topo { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center;
+        padding: 10px 16px; background: #14121fee; border-bottom: 1px solid #2c2840; }
+      header.topo h1 { font-size: 18px; margin: 0 12px 0 0; }
+      header.topo label { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; }
+      .mesas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 620px), 1fr)); gap: 16px; padding: 16px; }
+      .painel { padding: 18px 16px 28px; border-radius: 14px; min-height: 0; }
+      .painel h2 { margin: 0 0 4px; font-size: 20px; }
+      .painel h3 { margin: 26px 0 10px; font-size: 15px; font-weight: 800; color: var(--tc-texto-suave); letter-spacing: .02em; }
+      .painel p.nota { margin: 0 0 8px; font-size: 14px; color: var(--tc-texto-suave); }
+      .grade { display: flex; flex-wrap: wrap; gap: 14px 10px; align-items: flex-end; }
+      .linha-posto { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+      .rotulo { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: var(--tc-texto-suave); }
+      .carimbos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px 16px; align-items: center; justify-items: center; }
+      .carimbos .tc-carimbo { --tc-carimbo-largura: 100%; }
+      .carimbos .tc-carimbo--sangra { --tc-carimbo-largura: 112%; }
+      .canto-selo { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+      .logos { display: flex; gap: 18px; align-items: flex-end; flex-wrap: wrap; }
+      .logos img { display: block; max-width: 100%; height: auto; }
+      .lousa-demo { display: inline-flex; gap: 14px; padding: 8px 14px; border-radius: 6px; background: var(--tc-lousa);
+        box-shadow: 0 0 0 4px var(--tc-lousa-moldura); font-weight: 800; }
+      .lousa-demo span { display: inline-flex; gap: 6px; align-items: center; color: var(--tc-cor); }
+    </style>
+  </head>
+  <body>
+    <div id="raiz"></div>
+    <script type="module" src="./cartas.tsx"></script>
+  </body>
+</html>

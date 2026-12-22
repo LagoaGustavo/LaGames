@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { forcarAtualizacao } from '../core/atualizacao';
 import { buscarJogo } from '../core/catalogo';
-import type { Kit } from '../core/jogo';
+import type { Kit, Manifesto } from '../core/jogo';
 import { corDaBarra } from './barra';
 import { capturarVoltar, sairParaCatalogo } from '../core/rotas';
 import { codigoValido } from '../core/sala/contrato';
@@ -119,6 +119,14 @@ function Conectada({
     if (fim?.motivo === 'nomeEmUso') aoPrecisarDeOutroNome(fim.mensagem);
   }, [fim, codigo, aoPrecisarDeOutroNome]);
 
+  // Jogo que ainda não abre neste aparelho (sem `carregar`): sai da sala, para não ficar na mesa
+  // dos outros como alguém assistindo (e recebendo o que quem assiste recebe) sem ver nada.
+  const jogo = estado.jogo ? buscarJogo(estado.jogo) : undefined;
+  const naoLiberado = jogo !== undefined && !jogo.carregar;
+  useEffect(() => {
+    if (naoLiberado) cliente.fechar();
+  }, [naoLiberado, cliente]);
+
   if (fim) {
     switch (fim.motivo) {
       case 'substituida':
@@ -146,7 +154,6 @@ function Conectada({
     }
   }
 
-  const jogo = estado.jogo ? buscarJogo(estado.jogo) : undefined;
   if (!estado.jogo) {
     return (
       <Tela titulo={`Sala ${codigo}`}>
@@ -156,10 +163,17 @@ function Conectada({
       </Tela>
     );
   }
-  if (!jogo?.carregar) {
+  if (!jogo) {
     return (
       <Tela titulo={`Sala ${codigo}`}>
-        <p className="aviso">Essa sala é de um jogo que esta versão do app não conhece. Atualize o app.</p>
+        <JogoDesconhecido />
+      </Tela>
+    );
+  }
+  if (!jogo.carregar) {
+    return (
+      <Tela titulo={`Sala ${codigo}`}>
+        <JogoNaoLiberado jogo={jogo} />
       </Tela>
     );
   }
@@ -172,6 +186,56 @@ function Conectada({
         </p>
       )}
       <Hospedeiro jogo={jogo} kit={kit} carregar={jogo.carregar} />
+    </>
+  );
+}
+
+/** Sem versão nova depois disso, aparece também o "Recarregar". */
+const ESPERA_PELA_VERSAO_NOVA_MS = 4_000;
+
+/**
+ * O jogo da sala existe no catálogo, mas ainda não abre neste aparelho (um jogo sendo feito, cujo
+ * manifesto não dá `carregar` aqui): atualizar o app não adianta, então não há botão.
+ */
+export function JogoNaoLiberado({ jogo, className = 'aviso' }: { jogo: Manifesto; className?: string }) {
+  return (
+    <p className={className} role="alert">
+      O {jogo.nome} ainda não está liberado neste aparelho.
+    </p>
+  );
+}
+
+/**
+ * O jogo da sala nem existe nesta versão do app (o app está velho): busca a versão nova e, se ela
+ * demorar, deixa recarregar (como em `Atualizando`).
+ */
+export function JogoDesconhecido() {
+  const [pediu, setPediu] = useState(false);
+  const [demorou, setDemorou] = useState(false);
+  useEffect(() => {
+    if (!pediu) return;
+    const t = setTimeout(() => setDemorou(true), ESPERA_PELA_VERSAO_NOVA_MS);
+    return () => clearTimeout(t);
+  }, [pediu]);
+  return (
+    <>
+      <p className="aviso">Essa sala é de um jogo que esta versão do app não conhece. Atualize o app.</p>
+      <button
+        className="botao botao-principal"
+        type="button"
+        disabled={pediu && !demorou}
+        onClick={() => {
+          setPediu(true);
+          forcarAtualizacao();
+        }}
+      >
+        {pediu && !demorou ? 'Atualizando…' : 'Atualizar o app'}
+      </button>
+      {demorou && (
+        <button className="botao" type="button" onClick={() => window.location.reload()}>
+          Recarregar
+        </button>
+      )}
     </>
   );
 }

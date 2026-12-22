@@ -12,7 +12,8 @@
 > entre si, o conflito está dito, não escondido.
 > Revisão crítica: regras conferidas de novo no regulamento da UFFS, no Pagat, no Rulespal e na
 > Wikipédia PT; viabilidade conferida contra a Fase 1, a Fase 3 e o código da sala.
-> Status: ⏳ aguardando as decisões do dono. Depois delas vem o `truco-design.md`.
+> Status: ✅ decisões do dono tomadas em 20/12/2026 (seção 9.0, que vale sobre a tabela 9).
+> Próximo passo: o `truco-design.md`.
 
 ---
 
@@ -712,7 +713,41 @@ identidade. O apelido da manilha (Zap, Copas, Espadilha, Pica-fumo) aparece como
 
 ## 9. Decisões do dono
 
-Cada pergunta traz a recomendação. Respondendo estas, o próximo passo é o `truco-design.md`.
+### 9.0 O que o dono decidiu (20/12/2026)
+
+**A premissa que muda tudo:** o Truco do LaGames é para jogar **todos juntos no mesmo lugar**,
+cada um com o seu celular. Os sinais, a conversa e a bronca em quem demora acontecem ao vivo,
+na mesa de verdade. O app só cuida das cartas, das regras e da graça.
+
+| # | Decisão | Onde muda a recomendação da tabela abaixo |
+|---|---|---|
+| 1, 2, 2b, 7, 8, 8b, 9, 11, 12, 17, 18, 19 | **Aceitas como recomendadas.** Só Paulista; 2 ou 4 jogadores (quem sobra assiste); o anfitrião configura; empate nas três não pontua; mão de onze no mano a mano com as próprias 3 cartas; pedido que já daria o jogo não aparece; segurar para gritar; nunca um toque só para jogar; sons sintetizados; selo de manilha ligado; gírias neutras. Na 9, **melhor de 1 ou de 3**, padrão melhor de 1 | — |
+| 3 | **Sem bot nenhum**, nem substituto | Muda: era "só o bot substituto" |
+| 5 | **Sem relógio.** Ninguém joga pelo outro; só um aviso discreto "vez de Fulano". Quem demora leva bronca ao vivo | Muda: era prazo de ~30 s |
+| 6 | **Quem cai faz o jogo parar** ("Esperando D") até voltar. Quem está só assistindo (ex.: E, o 5º celular) pode tocar **"Sentar no lugar de D"** e o jogo segue com E | Muda: não há bot nem "jogar por ele" |
+| 6b | Entrar no lugar de quem caiu (pelo nome ou pelo botão) **é livre, mas sempre anunciado a todos** com carimbo: "Bem-vindo de volta, D" ou "E entrou no lugar de D". Se D volta depois, assiste ou pede o lugar de volta | Muda: sem pedir o "sim" da mesa; o aviso basta |
+| 4 | **Sem sinais dentro do jogo.** Os sinais são físicos, à mesa; sinal pelo app daria chance ao outro time de interceptar e é estranho | Muda: era opção da sala |
+| 13 | **Sem conferência do baralho.** Quem embaralha é o servidor e cada celular só recebe as suas cartas; trapaça entre jogadores não tem por onde. Fica só o sorteio criptográfico no servidor (barato) | Muda: era commit-reveal no fim |
+| 14 | **Sem chat e sem falas prontas em texto. Com emojis e arremessos:** tocar num jogador e jogar nele um tomate, ovo, flor, chinelo, beijo..., que cruza a mesa em todas as telas com um barulhinho. Só efeito cômico: nunca cobre cartas nem botões, some em 1–2 s, tem intervalo mínimo entre arremessos e um botão para silenciar os sons | Muda: era falas prontas + emojis |
+| 15 | **Identidade "Boteco"**, com o carimbo do Cordel nos picos. **Pode ter uma cervejinha, discreta** (ex.: um copo suado no canto da mesa, um porta-copo), sem poluir | Muda: era "zero álcool" |
+| 16 | **Placar por cor de dupla, não "NÓS × ELES".** Cada dupla tem a sua cor, que aparece no placar, no nome dos jogadores e na borda da carta jogada. Cores distinguíveis por daltônicos (ex.: azul × laranja) e a sua dupla sempre embaixo, para a cor não ser a única pista. No mano a mano, uma cor por jogador | Muda |
+| novo | **Segurar para ver:** com todos lado a lado, a mão fica escondida e só aparece enquanto o dedo segura a tela, para o vizinho não espiar | Novo |
+
+#### Segunda rodada de decisões (20/12/2026) — vale sobre a tabela acima
+
+| # | Decisão |
+|---|---|
+| 2 | **Só 4 jogadores, 2 duplas. Sem mano a mano** ("não dá para jogar truco com 2"). Quem sobra na sala assiste e pode ficar **de próximo** (fila para entrar na revanche ou num lugar vago) |
+| 9 | **Partida única, melhor de 1** (até 12). No fim: **Revanche**. Antes da revanche o anfitrião pode mexer em quem joga e em que time cada um fica (e quem estava de próximo entra). Sem "melhor de 3" |
+| 1 | **Só Paulista** na v1; o Mineiro entra depois sobre o mesmo motor |
+| 8 | **Mão de ferro (11 a 11): às cegas de verdade.** Ninguém vê as próprias cartas, nem consegue abrir; na sua vez você escolhe **uma das cartas viradas** sem saber qual é. A mão de onze de uma só dupla segue o estudo (a dupla vê as 6 cartas e decide jogar ou correr) |
+| 7 | **"Melou"** = a carta mais forte de cada dupla na vaza tem o mesmo valor. 1ª melou → leva quem ganhar a 2ª; 1ª e 2ª melaram → quem ganhar a 3ª; alguém ganhou a 1ª e a 2ª melou → quem ganhou a 1ª; 1 a 1 e a 3ª melou → quem ganhou a 1ª; as 3 melaram → ninguém pontua (quase impossível). Confirmado pelo dono, igual à UFFS |
+| 8b | **Mão de onze de uma dupla só:** a dupla vê a própria mão e, por um **botão de trocar**, a mão do parceiro; decidem jogar (vale 3) ou correr (1 ponto aos adversários e dá de novo). Sem truco nessa mão |
+| 11 | **Pedir truco tem que ser quase instantâneo**: a demora mata a intenção. Segurar ~0,4 s é demais. O botão responde a um toque firme (~0,15 s no máximo), bem longe das cartas |
+| 18 | **Manilhas com brilho por força:** cada manilha tem o seu efeito, crescendo com a força (ouros < espadas < copas < paus/zap, ex.: o zap "pegando fogo"). Substitui o selo simples |
+| 19 | **Só o vocabulário do jogo** (Truco!, Seis!, Corro, Aceito, manilha, zap...). Nada de gírias ou falas do app: quem conversa são as pessoas, ao vivo |
+
+A tabela abaixo é a recomendação original, mantida como registro.
 
 | # | Pergunta | Recomendação |
 |---|---|---|
