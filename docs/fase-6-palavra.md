@@ -7,12 +7,12 @@
 > Referência: [telas nos dois temas](../prototipos/palavra/index.html), [movimento](../prototipos/palavra/acerto.html) e
 > [capas](../prototipos/palavra/capas.html). O CSS de `../prototipos/palavra/telas/palavra.css` já usa `.pl` e `pl-`.
 >
-> Status: 🟡 **etapas 1 a 11 prontas, sem commit** (22/12/2026), com a corrida **refeita por quantidade de palavras**. **Próxima: a 12, publicar.**
+> Status: 🟡 **no ar desde 22/12/2026** (commit `19b1303`), com a corrida **por quantidade de palavras**. Testado no site publicado, em abas: mesma palavra do dia em 2 navegadores, corrida de 4 com atraso, queda, plateia e revanche, nenhuma resposta antes do fim. **Falta jogar em celular real.**
 > **Etapa 1:** `motor/` com 100% de cobertura; duas contas iguais em 1.577.536 pares. O filtro grava as listas direto em
 > `src/games/palavra/palavras/`: a pasta `saida/` acabou, para não haver duas cópias.
 > **Etapa 2:** calendário sorteado uma vez, com o 1º dia em 22/12/2026: 500 palavras do dia e 756 livres; listas com 28,1 KB
 > gzip. Trava testada numa cópia, com o `wrangler` trocado por um aviso: recusa sem o calendário e com outro no lugar. A impressão
-> digital (`ferramentas/palavra/impressao.json`) nasce no 1º deploy, se renova a cada 30 dias e **vai no commit seguinte**.
+> digital (`ferramentas/palavra/impressao.json`) nasce no 1º deploy depois de 22/12/2026, se renova a cada 30 dias e **vai no commit seguinte**.
 > **Etapa 3:** `solo/` e `preferencias.ts`; a tela só precisa de `abrirSolo` (`solo/sessao.ts`). Conferido no Edge, no app montado:
 > partida do dia retomada, a mesma palavra em dois aparelhos, livre inteira sem internet.
 > **Verificação das etapas 1 a 3** (22/12/2026, por outro agente): trava atacada num clone (sem calendário, trocado, deploy falhando,
