@@ -1,0 +1,4 @@
+10x10 Facil   pares 10-12 n=41 tentativas 554 média 282.0 p90 595 pior 1373 ms | únicas conferidas 8
+10x10 Medio   pares 10-12 n=54 tentativas 238 média 205.4 p90 484 pior 960 ms | únicas conferidas 8
+10x10 Dificil pares 10-12 n=54 tentativas 186 média 202.8 p90 424 pior 938 ms | únicas conferidas 8
+10x10 Mestre  pares 10-12 n=45 tentativas 179 média 244.4 p90 499 pior 1016 ms | únicas conferidas 8

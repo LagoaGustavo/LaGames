@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connect: prévia do jogo</title>
+<meta name="claude:search" content="Prévia jogável de um quebra-cabeça de ligar pares iguais num tabuleiro, sem cruzar caminhos e preenchendo todas as casas. Os caminhos viram piso de cacos de cerâmica. Tem o jogo para experimentar com o dedo, as telas em tema claro e escuro, as cores com simulação de daltonismo e três ícones.">
+<style>/*FONTE*/
+/*CSS*/</style>
+</head>
+<body class="claro">
+<header class="topo"><h1><!--LOGO-->Connect</h1>
+<div class="seg" role="group" aria-label="Parte da prévia"><button data-aba="jogar">Jogar</button><button data-aba="telas">Telas</button><button data-aba="cores">Cores</button><button data-aba="icone">Ícone</button></div>
+<div class="seg" role="group" aria-label="Tema"><button data-tema="claro">Claro</button><button data-tema="escuro">Escuro</button></div></header>
+<main>
+<section id="jogar"><div class="mesa">
+<div class="linha"><select id="tam" aria-label="Tamanho"><option value="5">5×5<option value="6">6×6<option value="7" selected>7×7<option value="8">8×8<option value="9">9×9</select><select id="niv" aria-label="Nível"><option value="0">Fácil<option value="1" selected>Médio<option value="2">Difícil<option value="3">Mestre</select><button class="bt fim" id="outro">Outra fase</button></div>
+<div class="quadro" id="quadro"><div class="halo" id="halo"></div></div>
+<div class="linha"><p class="recado" id="recado" aria-live="polite"></p><button class="bt fim" id="apa" hidden>Apagar este caminho</button></div>
+<div class="linha" id="botoes"><button class="bt" id="desf">Desfazer</button><button class="bt" id="ref">Refazer</button><button class="bt" id="rec">Recomeçar</button></div>
+<div class="cartao" id="fim" hidden><h2>Piso pronto!</h2><p></p><button class="bt ppal" id="prox">Próxima fase</button></div>
+<div class="linha"><button class="bt" id="som" aria-pressed="true">Som ligado</button><button class="bt" id="blo">Outra cor: corta</button></div>
+<p class="nota">Ligue cada par de peças iguais sem cruzar os caminhos e sem deixar casa vazia. Arraste, ou toque numa peça e depois numa casa em linha reta. Nesta prévia as fases são amostras, e a dica aparece só nas telas.</p>
+</div></section>
+<section id="telas" hidden></section><section id="cores" hidden></section><section id="icone" hidden></section>
+</main>
+<script type="application/json" id="fases">/*FASES*/</script>
+<script>/*JS*/</script>
+</body></html>

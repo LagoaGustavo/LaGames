@@ -1,0 +1,4 @@
+5x5 Facil   pares 4-5 n=80 tentativas 2 média 0.3 p90 1 pior 3 ms | únicas conferidas 8
+5x5 Medio   pares 4-4 n=80 tentativas 11 média 1.0 p90 2 pior 5 ms | únicas conferidas 8
+5x5 Dificil pares 4-4 n=80 tentativas 69 média 6.3 p90 14 pior 28 ms | únicas conferidas 8
+5x5 Mestre  pares 4-4 n=80 tentativas 870 média 79.6 p90 183 pior 403 ms | únicas conferidas 8

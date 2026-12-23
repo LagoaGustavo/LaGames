@@ -1,0 +1,1 @@
+8x8 K=8 tent 1.6 aval 1565 ms mediana 467 pior 1836 | direto 100% antecipações 8 maior 1

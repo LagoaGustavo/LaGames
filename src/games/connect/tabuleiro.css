@@ -1,0 +1,152 @@
+/* Connect — o piso de cacos e o dedo sobre ele (docs/jogos/connect-design.md, seções 2, 3 e 5 a 7).
+   Os tons gerais (--chao, --casa, --tinta…) vêm de connect.css. */
+
+/* As 10 cores do piso: o caco comum (c), o mais claro (a), o mais escuro (b), o contorno (o) e o
+   símbolo (t). Os valores são os de paleta.ts, e paleta.test.ts confere um por um. */
+.cn {
+  --c0: light-dark(#C93A01, #E0451B);
+  --a0: light-dark(#CC440E, #E24E26);
+  --b0: light-dark(#BF3701, #D5421A);
+  --o0: light-dark(#6F2605, #E45B36);
+  --t0: light-dark(#FFFDF7, #17130F);
+  --c1: light-dark(#254CE3, #3375F6);
+  --a1: light-dark(#3055E4, #3D7CF6);
+  --b1: light-dark(#2348D8, #306FEA);
+  --o1: light-dark(#202F71, #4B86F7);
+  --t1: light-dark(#FFFDF7, #17130F);
+  --c2: light-dark(#F0A620, #F7C30F);
+  --a2: light-dark(#F1AA2B, #F7C61B);
+  --b2: light-dark(#E49E1E, #EBB90E);
+  --o2: light-dark(#825A14, #F8CA2C);
+  --t2: light-dark(#17130F, #17130F);
+  --c3: light-dark(#348960, #6DC28A);
+  --a3: light-dark(#3E8F68, #74C590);
+  --b3: light-dark(#31825B, #68B883);
+  --o3: light-dark(#284C32, #7FC998);
+  --t3: light-dark(#17130F, #17130F);
+  --c4: light-dark(#3DBEE5, #CED8DC);
+  --a4: light-dark(#47C1E6, #D0DADE);
+  --b4: light-dark(#3AB5DA, #C4CDD1);
+  --o4: light-dark(#2C6672, #D4DDE0);
+  --t4: light-dark(#17130F, #17130F);
+  --c5: light-dark(#AD6590, #BE749A);
+  --a5: light-dark(#B16D96, #C17B9F);
+  --b5: light-dark(#A46089, #B56E92);
+  --o5: light-dark(#623B49, #C685A6);
+  --t5: light-dark(#17130F, #17130F);
+  --c6: light-dark(#4A1A61, #D2AEF7);
+  --a6: light-dark(#532569, #D4B2F7);
+  --b6: light-dark(#46195C, #C8A5EB);
+  --o6: light-dark(#321733, #D7B8F8);
+  --t6: light-dark(#FFFDF7, #17130F);
+  --c7: light-dark(#642C1F, #8D766B);
+  --a7: light-dark(#6C372A, #937D72);
+  --b7: light-dark(#5F2A1D, #867066);
+  --o7: light-dark(#3F2013, #9B867D);
+  --t7: light-dark(#FFFDF7, #17130F);
+  --c8: light-dark(#8CC07E, #C1FB9B);
+  --a8: light-dark(#92C384, #C4FBA0);
+  --b8: light-dark(#85B678, #B7EE93);
+  --o8: light-dark(#526741, #C8FBA7);
+  --t8: light-dark(#17130F, #17130F);
+  --c9: light-dark(#A9B0AE, #FFF9E3);
+  --a9: light-dark(#ADB4B2, #FFF9E4);
+  --b9: light-dark(#A1A7A5, #F2EDD8);
+  --o9: light-dark(#605F58, #FFFAE6);
+  --t9: light-dark(#17130F, #17130F);
+}
+
+/* ---------- O piso ---------- */
+.cn-piso { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+.cn-p-casa { fill: var(--casa); }
+/* Ligou tudo e sobrou chão. */
+.cn-p-casa--falta { stroke: var(--vazia); stroke-width: 7; stroke-dasharray: 14 11; }
+.cn-p-rejunte { fill: var(--rejunte); opacity: 0; }
+.cn-p-caco { stroke: var(--junta); stroke-width: 3.4; stroke-linejoin: round; }
+.cn-p-borda { fill: none; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+.cn-p-friso { fill: none; stroke-width: 3; opacity: 0.38; }
+.cn-piso--pronto .cn-p-rejunte { opacity: 1; }
+.cn-piso--pronto .cn-p-caco { stroke: var(--trinca); }
+
+/* ---------- O tabuleiro ---------- */
+.cn-tabuleiro {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+/* As casas de verdade, para o teclado e o leitor de tela: invisíveis, por cima do desenho. */
+.cn-tabuleiro__grade { position: absolute; display: grid; grid-auto-rows: 1fr; }
+.cn-tabuleiro__linha { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.cn-tabuleiro__casa { border-radius: 14%; }
+.cn .cn-tabuleiro__casa:focus-visible { outline: 3px solid var(--acao); outline-offset: -1px; box-shadow: inset 0 0 0 5px var(--folha); }
+.cn-tabuleiro__fala { position: absolute; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* O aro em volta do dedo. Fixo na tela: perto da borda ele sai do tabuleiro sem criar rolagem. */
+.cn-tabuleiro__halo {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 84px;
+  height: 84px;
+  margin: -42px;
+  border: 3px solid;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms;
+}
+.cn-tabuleiro__halo--aceso { opacity: 0.6; }
+
+/* ---------- As marcas ---------- */
+.cn-p-alvo { fill: none; stroke: var(--tinta); stroke-width: 8; opacity: 0.9; }
+.cn-p-marca { fill: none; stroke: var(--tinta); stroke-linejoin: round; stroke-linecap: round; }
+.cn-p-marca--olhar { stroke-width: 7; }
+.cn-p-marca--trecho { stroke-width: 14; stroke-dasharray: 4 24; }
+.cn-p-marca--apoio { stroke-width: 8; stroke-dasharray: 2 14.33; }
+.cn-p-marca--bloqueio { stroke-width: 9; }
+.cn-p-marca--erro { stroke: var(--acao); stroke-width: 8; stroke-dasharray: 22 18; stroke-linecap: butt; }
+/* A base que faz a marca aparecer sobre qualquer caco. */
+.cn-p-marca--base { stroke: var(--folha); }
+.cn-p-marca--base.cn-p-marca--olhar { stroke-width: 13; }
+.cn-p-marca--base.cn-p-marca--trecho { stroke-width: 24; }
+.cn-p-marca--base.cn-p-marca--apoio { stroke-width: 15; }
+.cn-p-marca--base.cn-p-marca--bloqueio { stroke-width: 18; }
+.cn-p-marca--base.cn-p-marca--erro { stroke-width: 14; stroke-dasharray: none; }
+
+/* ---------- O movimento ---------- */
+.cn-p-c { transform-box: fill-box; transform-origin: center; }
+.cn-p-c--nova { animation: cn-assenta 110ms ease-out; }
+.cn-p-c--pulo { animation: cn-pulo 280ms ease-out; }
+@keyframes cn-assenta {
+  from { opacity: 0.35; transform: scale(0.86); }
+}
+@keyframes cn-pulo {
+  40% { transform: scale(1.12); }
+}
+
+/* Piso pronto, 1,6 s: o rejunte corre a partir da última casa e uma onda de brilho atravessa o piso.
+   --espera é de cada casa. */
+.cn-piso--festa .cn-p-rejunte { animation: cn-corre 300ms var(--espera, 0s) both; }
+.cn-piso--festa .cn-p-caco { transition: stroke 300ms var(--espera, 0s); }
+.cn-p-brilho { fill: #fff; opacity: 0; pointer-events: none; }
+.cn-piso--festa .cn-p-brilho { animation: cn-onda 420ms ease-in-out var(--espera, 0s); }
+@keyframes cn-corre {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes cn-onda {
+  45% { opacity: 0.5; }
+}
+
+/* Menos movimento: nada pula nem atravessa; o rejunte aparece por inteiro. */
+.cn-piso--reduzido .cn-p-c { animation: none; }
+.cn-piso--reduzido .cn-p-brilho { display: none; }
+.cn-piso--reduzido.cn-piso--festa .cn-p-rejunte { animation: cn-corre 400ms both; }
+.cn-piso--reduzido.cn-piso--festa .cn-p-caco { transition-delay: 0s; }

@@ -1,0 +1,4 @@
+7x7 Facil   pares 6-7 n=80 tentativas 10 média 2.4 p90 5 pior 19 ms | únicas conferidas 8
+7x7 Medio   pares 6-7 n=80 tentativas 15 média 6.6 p90 17 pior 27 ms | únicas conferidas 8
+7x7 Dificil pares 6-7 n=80 tentativas 17 média 8.7 p90 18 pior 38 ms | únicas conferidas 8
+7x7 Mestre  pares 5-6 n=80 tentativas 41 média 25.5 p90 57 pior 139 ms | únicas conferidas 8

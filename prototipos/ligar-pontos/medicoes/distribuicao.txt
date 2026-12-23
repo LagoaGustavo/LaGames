@@ -1,0 +1,17 @@
+5x5 K=4 cobre 67% 0.11ms aval 0.1ms | única 88% (sem buraco 84%) | direto,1,2-3,4-6,7-12,13+,não: 76 10 1 1 0 0 12
+5x5 K=5 cobre 49% 0.05ms aval 0.0ms | única 99% (sem buraco 97%) | direto,1,2-3,4-6,7-12,13+,não: 95 4 0 0 0 0 1
+6x6 K=5 cobre 63% 0.10ms aval 0.4ms | única 73% (sem buraco 65%) | direto,1,2-3,4-6,7-12,13+,não: 36 20 11 4 1 0 27
+6x6 K=6 cobre 53% 0.07ms aval 0.1ms | única 89% (sem buraco 87%) | direto,1,2-3,4-6,7-12,13+,não: 68 20 1 0 0 0 11
+7x7 K=5 cobre 32% 0.54ms aval 1.2ms | única 37% (sem buraco 22%) | direto,1,2-3,4-6,7-12,13+,não: 6 4 4 5 3 6 72
+7x7 K=6 cobre 50% 0.22ms aval 1.4ms | única 57% (sem buraco 44%) | direto,1,2-3,4-6,7-12,13+,não: 13 13 7 9 6 3 49
+7x7 K=7 cobre 48% 0.15ms aval 1.0ms | única 72% (sem buraco 65%) | direto,1,2-3,4-6,7-12,13+,não: 26 21 12 9 4 0 28
+8x8 K=6 cobre 16% 1.48ms aval 1.6ms | única 24% (sem buraco 16%) | direto,1,2-3,4-6,7-12,13+,não: 0 0 1 0 2 2 95
+8x8 K=7 cobre 34% 0.56ms aval 2.5ms | única 44% (sem buraco 34%) | direto,1,2-3,4-6,7-12,13+,não: 3 4 3 6 4 5 75
+8x8 K=8 cobre 41% 0.38ms aval 2.7ms | única 61% (sem buraco 54%) | direto,1,2-3,4-6,7-12,13+,não: 7 12 13 9 7 4 48
+9x9 K=7 cobre 6% 5.52ms aval 2.3ms | única 23% (sem buraco 13%) | direto,1,2-3,4-6,7-12,13+,não: 0 0 0 0 0 1 99
+9x9 K=8 cobre 17% 1.86ms aval 3.3ms | única 30% (sem buraco 15%) | direto,1,2-3,4-6,7-12,13+,não: 1 0 1 1 2 2 94
+9x9 K=9 cobre 29% 0.84ms aval 4.6ms | única 45% (sem buraco 28%) | direto,1,2-3,4-6,7-12,13+,não: 2 2 5 4 3 4 80
+9x9 K=10 cobre 32% 0.62ms aval 5.3ms | única 65% (sem buraco 58%) | direto,1,2-3,4-6,7-12,13+,não: 6 7 7 8 10 8 54
+10x10 K=9 cobre 6% 6.73ms aval 5.1ms | única 15% (sem buraco 10%) | direto,1,2-3,4-6,7-12,13+,não: 0 0 0 0 0 2 97
+10x10 K=10 cobre 15% 2.61ms aval 5.8ms | única 30% (sem buraco 23%) | direto,1,2-3,4-6,7-12,13+,não: 0 0 0 0 1 2 97
+10x10 K=12 cobre 22% 1.18ms aval 8.5ms | única 45% (sem buraco 43%) | direto,1,2-3,4-6,7-12,13+,não: 1 3 6 4 6 6 74

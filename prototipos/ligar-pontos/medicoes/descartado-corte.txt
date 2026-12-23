@@ -1,0 +1,17 @@
+contagens iguais à força bruta: 578
+5x5 K=4 únicas 7.0% mediana de soluções 4 ms/contagem 0.1 pico 66
+5x5 K=5 únicas 19.5% mediana de soluções 3 ms/contagem 0.0 pico 60
+6x6 K=5 únicas 2.5% mediana de soluções 16 ms/contagem 0.2 pico 181
+6x6 K=6 únicas 7.0% mediana de soluções 8 ms/contagem 0.1 pico 190
+7x7 K=6 únicas 0.0% mediana de soluções 115 ms/contagem 0.7 pico 783
+7x7 K=7 únicas 0.0% mediana de soluções 44 ms/contagem 0.6 pico 738
+7x7 K=8 únicas 1.5% mediana de soluções 30 ms/contagem 0.4 pico 318
+8x8 K=7 únicas 0.0% mediana de soluções 1600 ms/contagem 3.2 pico 2291
+8x8 K=8 únicas 0.0% mediana de soluções 570 ms/contagem 2.3 pico 2449
+8x8 K=9 únicas 0.0% mediana de soluções 200 ms/contagem 1.5 pico 1583
+9x9 K=8 únicas 0.0% mediana de soluções 52510 ms/contagem 15.9 pico 10776
+9x9 K=9 únicas 0.0% mediana de soluções 14576 ms/contagem 8.7 pico 5341
+9x9 K=10 únicas 0.0% mediana de soluções 3120 ms/contagem 7.8 pico 4057
+10x10 K=9 únicas 0.0% mediana de soluções 2527988 ms/contagem 71.7 pico 34637
+10x10 K=10 únicas 0.0% mediana de soluções 816980 ms/contagem 43.6 pico 34804
+10x10 K=12 únicas 0.0% mediana de soluções 135389 ms/contagem 23.4 pico 11617

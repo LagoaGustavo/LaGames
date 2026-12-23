@@ -28,6 +28,8 @@ export default defineConfig({
         'src/games/palavra/motor/**/*.ts',
         'src/games/palavra/corrida/**/*.ts',
         'src/games/palavra/anuncios.ts',
+        'src/games/connect/motor/**/*.ts',
+        'src/games/connect/gesto.ts',
       ],
       exclude: ['**/*.test.ts'],
       reporter: ['text-summary', 'text'],
