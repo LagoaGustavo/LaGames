@@ -1,0 +1,7 @@
+# Palavras com destino conhecido. Se uma sair do lugar, o script para e não grava nada.
+# "sorteio": tem de poder ser resposta. "palpite": é aceita, mas nunca sorteada. "fora": nem aceita.
+sorteio: canto lápis tênis beijo navio verde campo feliz livro chuva praia noite areia limão barco
+sorteio: piano garoa açude vírus antes nunca cinco longe lilás pires chute mundo juízo ideia
+palpite: gatos casas leões sente falou fazem linda clara minha desde porto pizza março merda morte
+palpite: sabia forca carne caqui termo terno negro burro veado kombi email diaba estou
+fora: abcde qwert house david bicha viado bugre cantá corôa idéia

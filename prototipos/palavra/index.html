@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Letras: as telas</title>
+<link rel="stylesheet" href="telas/palavra.css">
+<style>
+body{margin:0;font:600 16px/1.4 'Nunito Palavra',system-ui,sans-serif;background:#e6e8f0;color:#11131c}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;padding:28px 32px}
+header img{height:72px;display:block}header p{margin:0;flex:1;min-width:260px;max-width:60ch}header a{color:inherit;font-weight:800}
+section{padding:28px 32px 40px}section>h1{margin:0 0 20px;font-size:26px;font-weight:900;line-height:1.1}
+#claro{background:#e6e8f0;color:#11131c}#escuro{background:#04050a;color:#f3f4f9}
+.fila{display:grid;grid-template-columns:repeat(auto-fill,360px);gap:32px 28px}
+figure{margin:0}figcaption{margin-top:12px;text-align:center;font-weight:700;opacity:.8}
+.tela{width:360px;height:780px;border-radius:36px;overflow:hidden}
+#escuro .tela{box-shadow:0 0 0 1px #2b2f3d}
+@media (max-width:420px){header,section{padding-inline:0}header{padding-inline:20px}section>h1{padding-left:20px}.fila{justify-content:center}}
+</style>
+<body>
+<header>
+  <img src="../../docs/jogos/palavra-logos/logo-1-l-de-pecas-completo.svg" alt="Letras">
+  <p>As telas principais em 360 × 780, nos dois temas. Veja também <a href="acerto.html">o acerto em movimento</a>, <a href="capas.html">as três capas</a> e <a href="telas/index.html?tela=ajuda">as outras telas, uma por vez</a>.</p>
+</header>
+<section id="claro"><h1>Tema claro</h1><div class="fila"></div></section>
+<section id="escuro"><h1>Tema escuro</h1><div class="fila"></div></section>
+<script src="telas/telas.js"></script>
+<script>
+const TELAS = [['entrada', 'Entrada'], ['dia', 'Palavra do dia, no meio'], ['vitoria', 'Vitória: o instante'], ['folha', 'Vitória: a folha'],
+  ['preparar', 'Corrida: sala de espera'], ['corrida', 'Corrida: em andamento'], ['placar', 'Corrida: resultado'], ['amostra', 'As dicas, em cor e em cinza']];
+for (const tema of ['claro', 'escuro']) for (const [tela, nome] of TELAS) {
+  const f = document.createElement('figure');
+  f.innerHTML = `<div class="tela" inert></div><figcaption>${nome}</figcaption>`;
+  Letras.montar(f.firstChild, tela, tema);
+  document.querySelector(`#${tema} .fila`).append(f);
+}
+</script>
+</body>
+</html>

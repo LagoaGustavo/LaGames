@@ -1,0 +1,18 @@
+# Nomes de gente, de lugar e de personagem com 5 letras, escritos por nós. Não são sorteados, mesmo
+# quando também são palavra comum (CLARA, PORTO): quem descobre uma delas acha que errou a regra.
+# Não entram aqui os que quase todo mundo lê primeiro como palavra comum (NORMA, ROCHA, COSTA).
+# Uma lista por linha, sem acento e com ç = c.
+adele agnes aldir alana alice aline amara amaro andre angel anita apolo artur atila avila barry benta berta bosco breno
+bruna bruno calum candi carla carlo carol celia celso cesar chiba chico cicero clara clark cline clive clovis curie
+daisy dalai dalva dante dario david dembe diana diego dilma dirce dumbo durga edgar edite edson elena elias elina
+elisa elise emily eneas enzo erica ester etore fabia fabio felix frida gauss genia gilda goias grace greta guida guido helga
+helia henri hilda homer iagos iline irene irina isaac ivana ivete ivone jaffe jaime jamil janet janio jessa jesse jesus jimbo
+joana jonas jorge josue juana judas judit julia julio karen karla katia laila laura leila lenir leone lidia ligia lilia lissa livia
+lorca lucas lucia lucio lucca luana luisa luiza luzia maari magda mahdi mandi marga maria mario marta marte mauro maura meire melba
+micha mirna mirza moema nadia nadir naldo nando neide nelma nelia nelio nilda nilza nuria odete odila olavo omaha oscar osmar
+otelo otoni pablo patel paula paulo pedro petra petro pluto rambo ramon regis renan robin roger romeu ronan roque rubem ruben
+rubio russo sacha samir sansa sarah selma silas silva simao simon sofia sonia sousa souza tadeu tales tania telma tiago tobin
+tomas tulio uriel valda valdo valia vanda vania vasco vilma vitor wagner wanda zaire zelia zilda
+argel asura bagda bahia belem butao cairo canaa chile china congo dubai egito gabao galia gales gouda haiti havai india jango
+japao jeova libia londo lapao macau malta maori miami milao natal nepal niger padua paris parma porto quito salem samoa siria
+sucre sudao texas tibet timor tonga tunis turim vegas viena

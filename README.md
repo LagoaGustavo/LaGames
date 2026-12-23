@@ -22,11 +22,18 @@ npm run dev          # o app, http://localhost:5173 (repassa /api para o Worker)
 | Comando | O que faz |
 |---|---|
 | `npm test` | Testes da lógica pura (motor das salas, regras dos jogos) |
+| `npm run cobertura` | Os mesmos testes, exigindo 100% de cobertura nos motores |
 | `npm run checar` | Checa os tipos do app e do Worker |
 | `npm run build` | Checa, testa e gera o app em `dist/` |
 | `npm run deploy` | Build + publica na Cloudflare (precisa de `npx wrangler login` uma vez) |
 | `npm run icones` | Regera os ícones do PWA a partir de `public/icone.svg` |
 | `npm run tipos-worker` | Regera `worker-configuration.d.ts` após mudar o `wrangler.jsonc` |
+| `npm run palavra:dia` | Gera as palavras do Letras a partir do calendário (roda sozinho antes dos outros) |
+| `npm run palavra:trava` | Confere o calendário do Letras (roda sozinho no deploy) |
+
+**O calendário do Letras é segredo:** a palavra do dia não pode estar num repositório público, então ele fica só no disco de quem
+publica, em `ferramentas/palavra/privado/`. Sem ele, dá para jogar e testar com um de exemplo, e o deploy é recusado. As listas de
+palavras têm licença própria: [CREDITOS.md](ferramentas/palavra/CREDITOS.md).
 
 ## Estrutura
 
@@ -38,6 +45,7 @@ src/
   shell/     telas do LaGames: catálogo, entrar em sala, abrir jogo, sala
   games/     um jogo por pasta
 worker/      Cloudflare Worker: /api/* e o Durable Object de cada sala
+ferramentas/ programas que rodam no computador, como o das listas de palavras do Letras
 public/      ícones do PWA
 docs/        plano, desenhos técnicos e regras dos jogos
 ```

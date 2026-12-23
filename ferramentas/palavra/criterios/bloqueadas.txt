@@ -1,0 +1,18 @@
+# Palavras que o jogo NÃO aceita nem como palpite: insulto contra grupos de pessoas.
+# Só entra aqui a palavra cujo sentido vivo é o insulto. A que tem outro sentido comum (VEADO, JAPAS,
+# TIÇÃO, NEGÃO) e o palavrão comum continuam aceitos como palpite e nunca são sorteados.
+# Uma por linha, sem acento e com ç = c. Vale para qualquer grafia com as mesmas letras.
+# O arquivo existe para impedir o uso destas palavras, não para divulgá-las.
+bicha
+bixas
+boche
+bugra
+bugre
+cafra
+cafre
+fufas
+mongo
+monhe
+sapas
+viada
+viado

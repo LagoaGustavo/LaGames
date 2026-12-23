@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img">
+  <title>Letras</title>
+  <clipPath id="i"><rect width="512" height="512" rx="114"/></clipPath>
+  <rect width="512" height="512" rx="114" fill="#2237FF"/>
+  <g clip-path="url(#i)"><path d="M226 256H700" fill="none" stroke="#FFFFFF" stroke-width="300" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <path transform="translate(157.5 352) scale(0.2723)" fill="#2237FF" d="M157.3 0Q112.9 0 88.6 -24.5Q64.2 -49 64.2 -93.5V-613Q64.2 -658.4 88.1 -682.2Q111.9 -706.1 156.3 -706.1Q200.7 -706.1 224.3 -682.2Q247.8 -658.4 247.8 -613V-153.1H492.4Q530.3 -153.1 550.5 -133.3Q570.8 -113.6 570.8 -76.7Q570.8 -39.9 550.5 -19.9Q530.3 0 492.4 0Z"/>
+</svg>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Letras: as três capas</title>
+<link rel="stylesheet" href="telas/palavra.css">
+<style>
+body{margin:0;font:600 16px/1.4 'Nunito Palavra',system-ui,sans-serif;background:#e6e8f0;color:#11131c}
+main{max-width:1180px;margin:auto;padding:32px 24px 40px}
+h1{margin:0 0 4px;font-size:32px;font-weight:900;line-height:1.15}main>p{margin:0 0 24px;max-width:70ch}
+section{display:grid;grid-template-columns:300px 1fr 1fr;gap:16px;align-items:stretch;margin-top:16px}
+h2{margin:0 0 6px;font-size:22px;font-weight:900;line-height:1.2}section p{margin:0;color:#565b6e;font-size:15px}
+.escolhida{display:inline-block;margin:0 0 10px;padding:3px 12px;border-radius:99px;background:#11131c;color:#fff;font-size:14px;font-weight:800}
+.texto{display:grid;align-content:center;padding-right:8px}.texto .escolhida{justify-self:start}
+.claro,.escuro{border-radius:28px;padding:24px;display:grid;gap:20px;justify-items:center;align-content:center}
+.claro{background:#f6f7fb}.escuro{background:#0f1118}
+.claro>img,.escuro>img{height:120px;max-width:100%}.fila{display:flex;gap:20px;align-items:center}.fila img{display:block}
+@media (max-width:960px){section{grid-template-columns:1fr}.texto{padding:12px 0 0}}
+</style>
+<body>
+<main>
+  <h1>As três capas</h1>
+  <p>Todas nascem das peças do jogo: a peça cheia, o anel e a barra que aparece quando elas se juntam. Em cada fundo, a versão completa e o símbolo em 112, 48 e 32 px.</p>
+</main>
+<script>
+const CAPAS = [
+  ['1-l-de-pecas', 'O L de peças', 'Quatro peças já se juntaram num L e a quinta ainda é um anel, a um passo de entrar. No completo, o pé do L cresce e vira a palavra.', true],
+  ['2-barra', 'A barra', 'A primeira letra numa barra que segue para fora do ícone. No completo, a barra inteira, como na hora da vitória.'],
+  ['3-tentativas', 'As tentativas', 'Um anel, duas peças juntas, três. São seis peças para as seis letras do nome: L, ET, RAS.'],
+];
+const pasta = '../../docs/jogos/palavra-logos/logo-';
+for (const [arq, nome, texto, escolhida] of CAPAS) {
+  const fundo = tema => `<div class="${tema}"><img src="${pasta}${arq}-completo.svg" alt="Letras"><div class="fila">${[112, 48, 32].map(t => `<img src="${pasta}${arq}-simbolo.svg" width="${t}" height="${t}" alt="">`).join('')}</div></div>`;
+  document.querySelector('main').insertAdjacentHTML('beforeend', `<section><div class="texto">${escolhida ? '<span class="escolhida">Escolhida</span>' : ''}<h2>${nome}</h2><p>${texto}</p></div>${fundo('claro')}${fundo('escuro')}</section>`);
+}
+</script>
+</body>
+</html>

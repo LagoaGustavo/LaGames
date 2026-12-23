@@ -6,6 +6,16 @@ dev-dist/
 *.log
 coverage/
 
+# As cópias de trabalho de outros chats (git worktree): cada uma é um repositório à parte.
+.claude/worktrees/
+
+# Letras: a palavra do dia é segredo, e o repositório é público. O calendário fica só no disco e no
+# OneDrive; os dois módulos saem dele com `npm run palavra:dia` (docs/fase-6-palavra.md, 2.2). O * pega
+# também a cópia de conflito do OneDrive (dia-NOMEDOPC.ts).
+ferramentas/palavra/privado/
+src/games/palavra/palavras/dia*.ts
+src/games/palavra/palavras/livre*.ts
+
 # Capturas das verificações do Truco (etapa-*.png, 18 MB): ficam só no disco de quem verificou; o
 # histórico do plano as cita. As das manilhas (prototipos/truco/manilhas/capturas/) vão, o LEIAME as usa.
 prototipos/truco/capturas/

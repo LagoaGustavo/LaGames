@@ -1,0 +1,74 @@
+# Decisões tomadas na conferência palavra por palavra (22/12/2026). O script obedece a este arquivo.
+#   "- motivo: palavras"  saem do sorteio (continuam valendo como palpite)
+#   "+ criterio: palavras" passam por aquele critério, que as cortaria sem razão
+# Escreva com o acento certo. Dúvida é "sai": perder uma palavra boa é barato, sortear uma ruim não.
+
+# --- SAEM ---------------------------------------------------------------------------------------
+
+# Pouca gente conhece, ou só quem é da área.
+- obscura: adido álamo amina áster bardo bário begum bétel borla bóson cápua chaco charo chino cholo
+- obscura: clava cobro cômea corso dâmar dingo drago falco fantã flaco fóton fusco ganga golem gonzo
+- obscura: graal grado hadji hasta honor iaque ímpio jante landó lanço legba liana machê magno malho
+- obscura: mamba mango manju melro mingo minor mitra moira molhe mungo nagar nandu nardo neuro nitro
+- obscura: omnes padma palos parca perla píper placê prior psico purim rebel regal rotor rumba sable
+- obscura: sândi saxão septo sigma sutra tabor taiga tálio tamba tâmil tarso turba turfa varga visco
+- obscura: vizir xelim xerez xisto xogum celta corça coche bufão hélix polca
+- obscura: abade ardil bemol soldo
+
+# Pode ofender, constranger ou lembrar coisa pesada: classe, corpo, crença, crime, tragédia.
+- sensivel: abate babão burca cegar césio corão corja débil edema enema ereto facho fecal fêmea gueto
+- sensivel: harém ladra letal maçom macho mercê meter michê mouro murro ogiva órfão pária parva pobre
+- sensivel: porca prega ranho rifle rinha rosca seita símio sinhá temer unção veado viril viúva viúvo
+- sensivel: basco belga curdo persa sírio torpe
+
+# Quase todo mundo lê primeiro como nome de gente, de lugar, de marca ou de orixá.
+- nome: adela babel bento braga creta hélio janja morse nobel papua siena tesla troia volvo zorro
+- nome: hertz zumba cunha oxalá
+
+# Escrita de outra língua, mesmo que usada aqui.
+- estrangeira: alter bacon blitz blues chili clear cocoa color coupé dolce drive enter focus gumbo jeans
+- estrangeira: later login maple maxim modus mouse noise pager pence remix rouge score slide tease toner
+
+# Feminino, plural, conjugação ou aumentativo que o dicionário traz como verbete.
+- forma: afegã apaga ataca atado ativa azeda baixa basta berra bocão caída caído calce cante chata chavo
+- forma: chefa chega cheia chuto clips cospe corra cruza cruzo curta curte cuspo custa deita deixa dobre
+- forma: épica falsa faxes feita ferra fiada frita funda gases gatão grita íamos justa larga limpa linda
+- forma: loira loura magra manda manja molha monta morna morra ocupa oiçam passa pisca plana poupa ronca
+- forma: saído salva santa solta tanja tensa tenta tinha torna vazia velha viajo vindo volte zomba
+
+# O acento, a letra ou a forma mais usada é outra: quem acertasse estranharia.
+- grafia: cânon cidra perca píton quota rasto ródeo tíner sesta
+# MANHA e PAREÔ também são palavras conhecidas (a contagem as confunde com acento esquecido).
+- grafia: manhã páreo
+
+# Usada só numa região ou em Portugal.
+- regional: caril duche facto guião parvo penso tarte tecto venta zoada
+
+# Existe, mas metade das pessoas ia perguntar o que é; ou é pedaço de expressão.
+- dubia: afora bílis bipar cabal choco chula chulo cólon cromo danar focal fujão galgo garbo hidra hurra
+- dubia: invés junco lauda liceu mando micro moção ótico óvulo papão parir pelve penal perua pomba posta qualé
+- dubia: racha recém risca salve sedar servo telex tento tuíte ultra varão veste vitro
+
+# Nomes de modos ou de jogos de outros. São palavras comuns, mas aqui pareceriam referência.
+- dubia: dueto termo terno
+
+# --- FICAM --------------------------------------------------------------------------------------
+
+# Parecem plural, mas não são.
++ S1: antes lilás menos pires
+
+# Parece só conjugação, mas é substantivo conhecido que falta nas duas fontes.
++ S2: chute
+
+# Também dão nome a gente, lugar ou jornal, mas todo mundo lê primeiro como palavra comum.
++ S5: carma choro leste lírio mídia mundo natal norte verde
+
+# Bem conhecidas no Brasil e raras em legenda de filme estrangeiro, que é de onde vem a contagem.
++ S9: ábaco abono ácaro açude afago aguar baião baobá beiço bicar boldo brado bufar bujão
++ S9: bulbo búzio canga chaga cisma coeso coifa coxão crase cuíca dengo
++ S9: datar derme dosar dúbio ecoar fiapo fitar fosco frevo friso fuzuê garoa
++ S9: guizo hiato horto jambo jegue jorro légua meada melar miado moela mofar
++ S9: mugir munir nódoa ofurô opaco orçar orixá papar penar pifar pilão pirão pixel
++ S9: povão prumo quati quibe ranço rifar roçar roído rojão róseo rubro rufar rumar sagui sarau
++ S9: sarda sarja sépia sismo sopão tacho tátil taxar tenro tinir tosar trena
++ S9: turvo untar ureia vaiar vazão vedar vinco visar

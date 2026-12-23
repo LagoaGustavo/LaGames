@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Letras: uma tela por vez</title>
+<!-- Abra com ?tela=dia&tema=escuro. As telas estão no objeto T, em telas.js. -->
+<link rel="stylesheet" href="palavra.css">
+<style>html,body{height:100%;margin:0}</style>
+<body>
+<script src="telas.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+Letras.capa = '../' + Letras.capa;
+Letras.montar(document.body, q.get('tela') ?? 'dia', q.get('tema') ?? 'claro');
+</script>
+</body>
+</html>

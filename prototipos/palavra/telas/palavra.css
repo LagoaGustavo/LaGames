@@ -1,0 +1,132 @@
+/* Letras: o visual do design (docs/jogos/palavra-design.md). Tudo mora em .pl e toda classe começa com pl-.
+   Aqui ficam só os estados parados; o movimento está em ../acerto.html e mexe só em transform e opacity. */
+@font-face{font-family:'Nunito Palavra';src:url('../../../node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2');font-weight:200 1000;font-display:block}
+
+.pl{color-scheme:light dark;
+--fundo:light-dark(#f6f7fb,#0f1118);--superficie:light-dark(#fff,#1a1d27);--tecla:light-dark(#fff,#262a37);
+--tinta:light-dark(#11131c,#f3f4f9);--sobre-tinta:light-dark(#fff,#0f1118);--suave:light-dark(#565b6e,#a6abbd);--apagada:light-dark(#6a6f82,#7e8498);
+--contorno:light-dark(#858ba0,#6e7488);--ponto:light-dark(#858ba0,#666c80);--fio:light-dark(#dadde8,#2b2f3d);
+--certo:light-dark(#2237ff,#4a62ff);--sobre-certo:#fff;--anel:light-dark(#2237ff,#8295ff);--festa:light-dark(#ff5a3c,#ff7a5c);
+container-type:size;height:100%;position:relative;overflow:hidden;background:var(--fundo);color:var(--tinta);
+font:600 16px/1.35 'Nunito Palavra',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+.pl[data-tema=claro]{color-scheme:light}.pl[data-tema=escuro]{color-scheme:dark}
+.pl *,.pl *::before,.pl *::after{box-sizing:border-box}
+.pl i{font-style:normal}.pl p,.pl h2,.pl ul,.pl ol{margin:0;padding:0;list-style:none}
+.pl button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.pl :focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+.pl-dentro{--vao:clamp(4px,1.6cqw,8px);--fila:clamp(48px,8.75cqh,60px);
+--casa:min(62px,(100cqw - 32px - 4*var(--vao))/5,(100cqh - 44px - 28px - 3*var(--fila) - 48px - 32px - 5*var(--vao))/6);
+height:100%;display:flex;flex-direction:column}
+/* casa e vão em pixels inteiros: em fração, cada emenda da barra ganha um dentinho */
+@supports (width:round(1px,1px)){.pl-dentro{--vao:round(clamp(4px,1.6cqw,8px),1px);
+--casa:round(down,min(62px,(100cqw - 32px - 4*var(--vao))/5,(100cqh - 44px - 28px - 3*var(--fila) - 48px - 32px - 5*var(--vao))/6),1px)}}
+
+/* topo: três colunas, para o título e o progresso da corrida ficarem no centro exato */
+.pl-topo{height:44px;flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 4px}
+.pl-topo>:last-child{justify-self:end}.pl-topo b{font-weight:800;font-size:17px}
+.pl-icone{width:44px;height:44px;display:grid;place-items:center}.pl svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* a corrida: "3 de 10" e a trilha, que enche a cada acerto. Azul, só a minha */
+.pl-progresso{width:128px;display:grid;gap:5px;text-align:center;line-height:1;font-variant-numeric:tabular-nums}.pl-topo .pl-progresso b{font-size:20px;font-weight:900}
+.pl-trilha{display:block;height:10px;border-radius:99px;background:var(--fio);overflow:hidden}
+.pl-trilha i{display:block;height:100%;border-radius:99px;background:var(--contorno);transition:transform 240ms ease-out}
+.pl-progresso .pl-trilha{height:7px}.pl-progresso .pl-trilha i,.pl-placar .pl-eu .pl-trilha i{background:var(--certo)}
+
+/* a grade */
+.pl-meio{flex:1;min-height:0;display:grid;place-items:center}
+.pl-grade{grid-area:1/1;display:grid;gap:var(--vao)}
+.pl-linha{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(5,var(--casa));gap:var(--vao);height:var(--casa)}
+.pl-casa{position:relative;display:grid;place-items:center;font-size:calc(var(--casa)*.56);line-height:1;font-weight:800}
+.pl-casa span{position:relative;z-index:2;display:block;padding-top:.05em}
+.pl-livre .pl-casa::before,.pl-vazia::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--ponto)}
+.pl-trilho{position:absolute;inset:0 calc(var(--vao)*-.5);border-radius:999px;background:var(--superficie);box-shadow:inset 0 0 0 1.5px var(--contorno)}
+.pl-vazia.pl-cursor::before{width:3px;height:44%;border-radius:2px;background:var(--tinta)}
+
+/* as dicas: cheia, anel, solta. A ponte vai do centro de uma peça certa ao centro da vizinha certa */
+.pl-certo{color:var(--sobre-certo)}
+.pl-certo::before{content:'';position:absolute;inset:0;border-radius:50%;background:var(--certo)}
+.pl-ponte::after{content:'';position:absolute;top:0;bottom:0;left:calc(50% - 1px);width:calc(var(--casa) + var(--vao) + 2px);background:var(--certo)}
+.pl-outro::before{content:'';position:absolute;inset:1px;border-radius:50%;box-shadow:inset 0 0 0 max(2.5px,var(--casa)*.065) var(--anel)}
+.pl-outro span{font-size:.9em}
+.pl-nada{color:var(--apagada);font-weight:600}.pl-nada span{font-size:.8em}
+
+/* a vitória: uma barra só, um pouco maior que a linha */
+.pl-barra{position:absolute;inset:-3px -4px;border-radius:999px;background:var(--certo);overflow:hidden;z-index:1}
+.pl-luz{position:absolute;inset:-20% auto -20% 0;width:30%;background:linear-gradient(90deg,transparent,rgb(255 255 255/.1) 25%,rgb(255 255 255/.45) 50%,rgb(255 255 255/.1) 75%,transparent);transform:translateX(150%) skewX(-18deg)}
+.pl-brilho{position:absolute;inset:0;border-radius:999px;box-shadow:0 0 34px 8px var(--certo);opacity:.4}
+.pl-venceu .pl-casa{color:var(--sobre-certo);font-weight:900}
+.pl-festa .pl-linha:not(.pl-venceu){opacity:.4}
+.pl-faisca{position:absolute;z-index:3;border-radius:50%;translate:-50% -50%}
+
+/* recado, teclado e TENTAR */
+.pl-recado{height:28px;flex:none;display:grid;place-items:center;font-size:15px;font-weight:700;color:var(--suave);white-space:nowrap}
+.pl-recado b{color:var(--tinta);font-weight:900;font-size:24px;line-height:1}
+.pl-teclado{padding:0 5px;flex:none;touch-action:none}
+.pl-fila{display:flex;height:var(--fila);justify-content:center}
+.pl-tecla{flex:0 0 10%;padding:3px 2px!important}
+.pl-tecla i{display:grid;place-items:center;height:100%;border-radius:12px;background:var(--tecla);font-size:20px;font-weight:700;box-shadow:inset 0 0 0 1px var(--fio)}
+.pl-tecla:active i{transform:scale(.92)}
+.pl-tecla.pl-c i{background:var(--certo);color:var(--sobre-certo);box-shadow:none;font-weight:800}
+.pl-tecla.pl-o i{box-shadow:inset 0 0 0 2.5px var(--anel);font-weight:800}
+.pl-tecla.pl-n i{background:none;box-shadow:none;color:var(--apagada);font-size:16px;font-weight:600}
+.pl-larga{flex:0 0 15%}
+.pl-pe{padding:8px;display:flex;gap:8px;flex:none}
+.pl-botao{height:48px;flex:1;border-radius:999px;font-weight:800!important;font-size:16px!important;box-shadow:inset 0 0 0 1.5px var(--contorno)}
+.pl-cheio{background:var(--tinta)!important;color:var(--sobre-tinta)!important;box-shadow:none}
+.pl-tentar{font-size:17px!important;letter-spacing:.04em}
+.pl-tentar:not(.pl-cheio){color:var(--suave);box-shadow:inset 0 0 0 1.5px var(--fio)}
+.pl-pular{flex:0 0 84px;font-weight:700!important;font-size:15px!important}
+.pl-morta .pl-teclado,.pl-morta .pl-pe{opacity:.35}
+.pl-fita{display:flex;gap:6px;font-size:14px;color:var(--tinta)}
+.pl-fita>span{position:relative;isolation:isolate;height:24px;padding:0 10px;border-radius:99px;display:flex;gap:5px;align-items:center;box-shadow:inset 0 0 0 1px var(--contorno);overflow:hidden}
+.pl-fita .pl-trilha{position:absolute;inset:0;z-index:-1;height:auto;border-radius:0;background:none;opacity:.16}.pl-fita .pl-trilha i{border-radius:0;background:currentColor}
+.pl-fita b{font-size:inherit;color:inherit;font-weight:900}.pl-fita .pl-eu{background:var(--tinta);color:var(--sobre-tinta);box-shadow:none}
+
+/* a folha do resultado ocupa o lugar do teclado: a grade fica inteira à vista */
+.pl-folha{position:absolute;inset:auto 0 0;min-height:calc(3*var(--fila) + 64px);background:var(--superficie);border-radius:28px 28px 0 0;padding:20px 20px 16px;display:grid;align-content:space-between;gap:14px;text-align:center;text-wrap:balance;box-shadow:0 -1px 0 var(--fio)}
+.pl-folha h2,.pl-tela h2{font-size:28px;font-weight:900;line-height:1.15;letter-spacing:-.01em}.pl-folha p{color:var(--suave);margin-top:4px}
+.pl-botoes{display:grid;gap:8px}.pl-botoes .pl-botao{flex:none}
+.pl-revelada{--casa:44px;--vao:6px;justify-self:center;margin-top:8px}
+.pl-revelada::before{content:'';position:absolute;inset:0;border-radius:99px;box-shadow:inset 0 0 0 2px var(--tinta)}
+
+/* as outras telas */
+.pl-tela{flex:1;min-height:0;padding:8px 20px 16px;display:flex;flex-direction:column;gap:16px;overflow:hidden auto}
+.pl-rola{flex:0 1 auto;min-height:88px;overflow:hidden auto}
+.pl-fim{margin-top:auto}.pl-centro{text-align:center;text-wrap:balance}.pl-suave{color:var(--suave)}.pl-miudo{font-size:14px;color:var(--suave)}.pl-rotulo{font-weight:800}
+.pl-nome{font-size:44px;font-weight:900;letter-spacing:-.01em;line-height:1.1}
+.pl .pl-cartao:not(.pl-cheio){background:var(--superficie)}
+.pl-cartao{border-radius:24px;padding:16px 20px!important;text-align:left;display:grid;gap:2px;box-shadow:inset 0 0 0 1px var(--fio)}
+.pl-cartao b{font-size:19px;font-weight:800}.pl-cartao small{font-size:14px;color:var(--suave)}
+.pl-cartao.pl-cheio small{color:inherit;opacity:.8}
+.pl-links{display:flex;justify-content:space-between;font-weight:700;font-size:15px}.pl-links button{min-height:44px;padding:0 6px}
+.pl-codigo{font-size:56px;font-weight:900;letter-spacing:.12em;margin-right:-.12em;line-height:1.05}
+.pl-trio{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:32px;background:var(--superficie);box-shadow:inset 0 0 0 1.5px var(--contorno)}
+.pl-trio button{min-height:44px;border-radius:28px;font-weight:700;font-size:14px;line-height:1.2}.pl-trio b{display:block;font-weight:900;font-size:17px}
+.pl-trio .pl-on{background:var(--tinta);color:var(--sobre-tinta)}
+.pl-quantidade{display:grid;grid-template-columns:44px 88px 44px;justify-content:center;gap:8px;text-align:center}
+.pl-quantidade>*{height:44px;display:grid;place-items:center;border-radius:99px;box-shadow:inset 0 0 0 1.5px var(--contorno)}.pl-quantidade b{background:var(--superficie);font-size:22px;font-weight:900}
+.pl-gente li,.pl-chave{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:700}
+.pl-gente li{border-bottom:1px solid var(--fio)}.pl-gente small{font-size:14px;font-weight:600;color:var(--suave)}.pl-gente .pl-fora{color:var(--suave);font-weight:600}
+.pl-chave i{width:52px;height:30px;border-radius:99px;box-shadow:inset 0 0 0 2px var(--contorno);position:relative}
+.pl-chave i::after{content:'';position:absolute;top:6px;left:6px;width:18px;height:18px;border-radius:50%;background:var(--contorno)}
+.pl-chave .pl-on{background:var(--tinta);box-shadow:none}.pl-chave .pl-on::after{left:28px;background:var(--sobre-tinta)}
+.pl-placar li{display:grid;grid-template-columns:28px 1fr auto;align-items:center;min-height:62px;align-content:center;row-gap:5px;font-weight:800;font-size:17px;line-height:1.2}
+.pl-placar>li>b{font-size:22px;font-weight:900;line-height:1}.pl-placar small{font-size:14px;font-weight:600;color:var(--suave);white-space:nowrap}
+.pl-placar>li>b:first-child{font-size:17px;color:var(--suave)}
+.pl-placar .pl-trilha{grid-column:2/-1}
+.pl-seta{display:flex!important;align-items:center;justify-content:space-between;min-height:52px;font-weight:800!important}
+.pl-lista li{display:grid;grid-template-columns:28px 1fr;align-items:center;min-height:56px;border-bottom:1px solid var(--fio);font-weight:800}
+.pl-lista b{color:var(--suave)}.pl-lista small{display:block;font-size:14px;font-weight:600;color:var(--suave)}.pl-lista span{letter-spacing:.06em}.pl-lista small{letter-spacing:0}
+.pl-dica{display:grid;grid-template-columns:48px 1fr;gap:14px;align-items:center;--casa:48px}.pl-dica .pl-casa{height:var(--casa)}
+.pl-exemplo{--casa:44px;--vao:6px;display:grid;gap:8px;justify-content:center}
+.pl-numeros{display:grid;grid-template-columns:1fr 1fr;text-align:center;color:var(--suave)}.pl-numeros b{display:block;font-size:36px;font-weight:900;line-height:1.1;color:var(--tinta)}
+.pl-barras{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;align-items:center;font-weight:800}
+.pl-barras i{height:26px;min-width:34px;border-radius:99px;display:grid;place-items:center end;padding:0 11px;background:var(--tinta);color:var(--sobre-tinta)}
+.pl-barras .pl-zero{background:none;color:var(--suave)}.pl-barras .pl-ultimo{background:var(--certo);color:var(--sobre-certo)}
+.pl-espera{flex:1;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center}.pl-espera b{font-size:48px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+/* amostra das dicas, em cor e em cinza */
+.pl-par{display:grid;grid-template-columns:1fr 84px 84px;align-items:center;justify-items:center;--casa:48px;row-gap:12px}.pl-par>:nth-child(3n+1){justify-self:start}.pl-par .pl-casa{width:48px;height:48px}
+.pl-cinza{filter:grayscale(1)}
+.pl-teclas{display:flex;justify-content:center;gap:4px}.pl-teclas .pl-tecla{flex:0 0 35px;height:56px}.pl-teclas>i{width:16px}
+/* celular baixo: botões da folha lado a lado e tudo um pouco mais junto; quem rola é só a lista de pessoas ou o placar */
+@container (height<700px){.pl-folha .pl-botoes,.pl-lado{grid-template-columns:1fr 1fr}.pl-folha .pl-cheio{order:1}
+.pl-tela{gap:10px;padding-bottom:12px}.pl-codigo{font-size:44px}.pl-placar li{min-height:56px}}

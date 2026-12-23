@@ -1,0 +1,30 @@
+{
+  "baixadas": "2026-12-22",
+  "arquivos": [
+    {
+      "arquivo": "vero/pt_BR.aff",
+      "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/master/pt_BR/pt_BR.aff",
+      "bytes": 979792,
+      "sha256": "21d8ad2a769a60e17e2b5ea4ef11d4d593a58b9e2a82d642ef82d6a4c5523865"
+    },
+    {
+      "arquivo": "vero/pt_BR.dic",
+      "url": "https://raw.githubusercontent.com/LibreOffice/dictionaries/master/pt_BR/pt_BR.dic",
+      "bytes": 4477695,
+      "sha256": "a38bfb26b68ece2834e79fe83e48d5792652970ace12db89d1b9674bf9933183"
+    },
+    {
+      "arquivo": "frequencia/pt_br_full.txt",
+      "url": "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/pt_br/pt_br_full.txt",
+      "bytes": 9882799,
+      "sha256": "533b3abaab3b1ea9cec7a150fc8aaf8d428c6f241979cc2224b7ee82f8a369b2"
+    },
+    {
+      "arquivo": "wikidata/lemas.csv",
+      "url": "https://query.wikidata.org/sparql",
+      "consulta": "SELECT ?l ?lema ?cat WHERE { ?l dct:language wd:Q5146; wikibase:lemma ?lema; wikibase:lexicalCategory ?cat . FILTER(STRLEN(?lema)=5) } ORDER BY ?lema ?l",
+      "bytes": 410007,
+      "sha256": "fc8c534a44ac22f7f5475f7817520dded92bfc4df1bdf6651660c76b10bde47f"
+    }
+  ]
+}

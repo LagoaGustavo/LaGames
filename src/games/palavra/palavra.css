@@ -1,0 +1,583 @@
+/* Letras (docs/jogos/palavra-design.md, seções 2 a 5). Carregado só com o jogo. Preto, branco e um
+   azul, que é o prêmio: --certo só aparece no que a pessoa acertou (visual.test.ts confere).
+   Cada cor é escrita uma vez, com light-dark(); o tema vem de color-scheme (data-tema="claro" |
+   "escuro" | ausente = o do celular). Tudo mora em .pl e toda classe começa com pl-: ao sair, não sobra
+   nada. A fonte ('Nunito Palavra') é registrada em fontes.ts.
+   Só transform e opacity se mexem. As animações com hora marcada estão em efeitos.ts.
+   Os textos das telas vão em rem e crescem com a letra do celular; a grade, o teclado e a fita, em px,
+   porque já ocupam tudo o que cabe. */
+
+.pl {
+  color-scheme: light dark;
+
+  --fundo: light-dark(#f6f7fb, #0f1118);
+  --superficie: light-dark(#ffffff, #1a1d27);
+  --tecla: light-dark(#ffffff, #262a37);
+  --tinta: light-dark(#11131c, #f3f4f9);
+  --sobre-tinta: light-dark(#ffffff, #0f1118);
+  --suave: light-dark(#565b6e, #a6abbd);
+  --apagada: light-dark(#6a6f82, #7e8498);
+  --contorno: light-dark(#858ba0, #6e7488);
+  --ponto: light-dark(#858ba0, #666c80);
+  --fio: light-dark(#dadde8, #2b2f3d);
+  --certo: light-dark(#2237ff, #4a62ff);
+  --sobre-certo: #ffffff;
+  /* Mais claro no escuro: o traço é fino. */
+  --anel: light-dark(#2237ff, #8295ff);
+  /* Só nas faíscas da vitória. */
+  --festa: light-dark(#ff5a3c, #ff7a5c);
+
+  /* As medidas saem do tamanho deste contêiner, já sem notch nem barra de gestos. */
+  container-type: size;
+  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  position: relative;
+  overflow: hidden;
+  background: var(--fundo);
+  color: var(--tinta);
+  font: 600 1rem/1.35 'Nunito Palavra', system-ui, sans-serif;
+  /* Um nome comprido sem espaço quebra, em vez de empurrar os números para fora da tela. */
+  overflow-wrap: anywhere;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  /* Para o claro não piscar em cima do fundo escuro do LaGames. */
+  animation: pl-surge 200ms ease-out;
+}
+
+.pl[data-tema='claro'] { color-scheme: light; }
+.pl[data-tema='escuro'] { color-scheme: dark; }
+
+.pl *,
+.pl *::before,
+.pl *::after {
+  box-sizing: border-box;
+}
+
+/* Quem pede mais contraste: os cinzas chegam perto da tinta. */
+@media (prefers-contrast: more) {
+  .pl {
+    --suave: light-dark(#343846, #d5d8e4);
+    --apagada: light-dark(#4b5063, #b0b5c6);
+    --contorno: light-dark(#565b6e, #a6abbd);
+    --ponto: light-dark(#565b6e, #a6abbd);
+    --fio: light-dark(#858ba0, #6e7488);
+  }
+}
+
+/* Alto contraste do sistema: as cores dele no lugar das nossas. As peças continuam cheia, anel e solta. */
+@media (forced-colors: active) {
+  .pl {
+    forced-color-adjust: none;
+    --fundo: Canvas;
+    --superficie: Canvas;
+    --tecla: Canvas;
+    --tinta: CanvasText;
+    --sobre-tinta: Canvas;
+    --suave: CanvasText;
+    --apagada: CanvasText;
+    --contorno: CanvasText;
+    --ponto: CanvasText;
+    --fio: CanvasText;
+    /* Sem a transparência que o navegador dá a ela: nas emendas da barra, uma peça passa sobre a outra. */
+    --certo: rgb(from Highlight r g b / 1);
+    --sobre-certo: HighlightText;
+    --anel: rgb(from Highlight r g b / 1);
+    --festa: CanvasText;
+  }
+}
+
+/* Nos dois casos, o que era só um cinza claro no fundo vira contorno: a trilha vazia não parece cheia. */
+@media (prefers-contrast: more), (forced-colors: active) {
+  .pl .pl-trilha,
+  .pl .pl-tocada::before { background: none; box-shadow: inset 0 0 0 1px var(--tinta); }
+}
+
+/* Só para o leitor de tela. */
+.pl-so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Sem "puxar para atualizar" no meio da partida. */
+html:has(.pl),
+html:has(.pl) body {
+  overscroll-behavior-y: none;
+}
+
+:where(.pl) :is(h1, h2, p) { margin: 0; font: inherit; }
+:where(.pl) :is(ol, ul) { margin: 0; padding: 0; list-style: none; }
+:where(.pl) i { font-style: normal; }
+:where(.pl) button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+
+.pl :focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+}
+
+/* O título recebe o foco quando a tela abre: é para o leitor de tela, e não há o que apertar. */
+.pl h1:focus-visible { outline: none; }
+
+@keyframes pl-surge { from { opacity: 0; } }
+@keyframes pl-some { to { opacity: 0; } }
+@keyframes pl-entra { from { transform: scale(0.7); } }
+@keyframes pl-sobe { from { transform: translateY(24px); opacity: 0; } }
+@keyframes pl-pisca { 50% { opacity: 0; } }
+@keyframes pl-aguarda { 50% { opacity: 0.5; } }
+
+/* Movimento reduzido (sistema ou Config): tudo aparece pronto, e nada pisca. */
+.pl[data-movimento='reduzido'] *,
+.pl[data-movimento='reduzido'] *::before,
+.pl[data-movimento='reduzido'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* ---------- Medidas da partida (design 3.3) ---------- */
+
+/* De cima para baixo: topo 44, grade, recado 28, três filas de teclado, TENTAR 48 e os respiros.
+   Em tela baixa, a casa encolhe primeiro e o teclado por último: nada rola. */
+.pl-dentro {
+  --vao: clamp(4px, 1.6cqw, 8px);
+  --fila: clamp(48px, 8.75cqh, 60px);
+  --casa: min(62px, (100cqw - 32px - 4 * var(--vao)) / 5, (100cqh - 44px - 28px - 3 * var(--fila) - 48px - 32px - 5 * var(--vao)) / 6);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Em pixels inteiros: em fração, cada emenda da barra ganha um dentinho. */
+@supports (width: round(1px, 1px)) {
+  .pl-dentro {
+    --vao: round(clamp(4px, 1.6cqw, 8px), 1px);
+    --casa: round(down, min(62px, (100cqw - 32px - 4 * var(--vao)) / 5, (100cqh - 44px - 28px - 3 * var(--fila) - 48px - 32px - 5 * var(--vao)) / 6), 1px);
+  }
+}
+
+/* ---------- Topo ---------- */
+
+/* Três colunas, para o título (e o progresso da corrida) ficar no centro exato. */
+.pl-topo {
+  flex: none;
+  height: 44px;
+  padding: 0 4px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.pl-topo h1 { grid-column: 2; font-weight: 800; font-size: 1.0625rem; }
+.pl-topo .pl-botao-icone:last-child:not(:first-child) { grid-column: 3; justify-self: end; }
+
+/* Na corrida, no lugar do título: "3 de 10" e a trilha que enche a cada acerto. */
+.pl-progresso { width: 128px; display: grid; gap: 5px; text-align: center; font-size: 20px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* O caminho até a meta, e o que já se andou. Azul, só o meu. */
+.pl-trilha { display: block; height: 10px; border-radius: 999px; background: var(--fio); overflow: hidden; }
+.pl-trilha i { display: block; height: 100%; border-radius: 999px; background: var(--contorno); transition: transform 240ms ease-out; }
+.pl-progresso .pl-trilha { height: 7px; }
+.pl-progresso .pl-trilha i,
+.pl-placar .pl-eu .pl-trilha i { background: var(--certo); }
+
+.pl-botao-icone { width: 44px; height: 44px; display: grid; place-items: center; }
+/* Encostado na borda da tela, o anel do foco vai por dentro: por fora, sairia cortado. */
+.pl-botao-icone:focus-visible { outline-offset: -3px; }
+
+.pl-icone {
+  width: 24px;
+  height: 24px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Grade ---------- */
+
+.pl-meio { flex: 1; min-height: 0; position: relative; display: grid; place-items: center; }
+.pl-grade { display: grid; gap: var(--vao); touch-action: none; }
+
+.pl-linha {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(5, var(--casa));
+  gap: var(--vao);
+  height: var(--casa);
+}
+
+.pl-casa {
+  position: relative;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--casa) * 0.56);
+  line-height: 1;
+  font-weight: 800;
+}
+
+.pl-letra { grid-area: 1 / 1; position: relative; z-index: 2; padding-top: 0.05em; }
+
+/* Linha livre: só pontos. */
+.pl-vazia::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ponto);
+}
+
+/* A linha da vez: o trilho, que é a barra que falta preencher. */
+.pl-trilho {
+  position: absolute;
+  inset: 0 calc(var(--vao) * -0.5);
+  border-radius: 999px;
+  background: var(--superficie);
+  box-shadow: inset 0 0 0 1.5px var(--contorno);
+}
+
+.pl-atual .pl-trilho { animation: pl-surge 160ms ease-out; }
+.pl-some { animation: pl-some 200ms ease-out forwards; }
+.pl-atual .pl-letra { animation: pl-entra 90ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+.pl-atual .pl-saindo { grid-area: 1 / 1; animation: none; }
+
+.pl-cursor::before {
+  grid-area: 1 / 1;
+  width: 3px;
+  height: 44%;
+  border-radius: 2px;
+  background: var(--tinta);
+  animation: pl-pisca 1.1s steps(1, end) infinite;
+}
+
+/* A letra tocada para corrigir: a próxima tecla troca só ela. */
+.pl-tocada::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--fio); }
+
+/* As três dicas: cheia, anel, solta. Quanto mais cheio, mais certo: lê-se sem ver a cor. */
+.pl-certo { color: var(--sobre-certo); }
+.pl-certo::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--certo); }
+
+/* A ponte vai do centro de uma peça certa ao da vizinha certa e passa 1 px de cada: duas seguidas não
+   deixam um risco entre elas. */
+.pl-ponte::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 1px);
+  width: calc(var(--casa) + var(--vao) + 2px);
+  background: var(--certo);
+}
+
+.pl-outro::before { content: ''; position: absolute; inset: 1px; border-radius: 50%; box-shadow: inset 0 0 0 max(2.5px, var(--casa) * 0.065) var(--anel); }
+.pl-outro .pl-letra { font-size: 0.9em; }
+
+.pl-nada { color: var(--apagada); font-weight: 600; }
+.pl-nada .pl-letra { font-size: 0.8em; }
+
+/* A vitória: uma barra só, um pouco maior que a linha, com o brilho em volta. */
+.pl-venceu { z-index: 1; }
+.pl-venceu .pl-casa { color: var(--sobre-certo); font-weight: 900; }
+.pl-barra { position: absolute; inset: -3px -4px; z-index: 1; border-radius: 999px; background: var(--certo); overflow: hidden; }
+.pl-brilho { position: absolute; inset: 0; border-radius: 999px; box-shadow: 0 0 34px 8px var(--certo); opacity: 0.4; }
+
+/* Só durante a festa: a faixa de luz, as faíscas e as outras linhas apagadas. */
+.pl-luz {
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.1) 25%, rgb(255 255 255 / 0.45) 50%, rgb(255 255 255 / 0.1) 75%, transparent);
+  transform: translateX(360%) skewX(-18deg);
+}
+
+.pl-faisca { position: absolute; z-index: 3; border-radius: 50%; translate: -50% -50%; opacity: 0; }
+.pl-faisca-certo { background: var(--certo); }
+.pl-faisca-festa { background: var(--festa); }
+.pl-faisca-anel { box-shadow: inset 0 0 0 2px var(--certo); }
+.pl-festa .pl-linha:not(.pl-venceu) { opacity: 0.4; }
+
+/* Na corrida, a palavra que acabou e a seguinte ficam uma sobre a outra por menos de 1 s (design 5.3).
+   O que está aqui é onde cada uma termina; o caminho até lá é de efeitos.ts. */
+.pl-camada { grid-area: 1 / 1; }
+.pl-velha { z-index: 1; pointer-events: none; }
+.pl-nova,
+.pl-sumiu,
+.pl-acertou .pl-linha:not(.pl-ultima),
+.pl-voou .pl-ultima { opacity: 0; }
+
+/* Esperando o servidor: a borda do trilho pulsa. */
+.pl-enviada .pl-trilho { animation: pl-aguarda 1s ease-in-out infinite; }
+
+/* O placar por cima da grade: a próxima tecla, ou um toque nele, fecha. */
+.pl-por-cima { position: absolute; inset: 0; z-index: 2; padding: 4px 20px; display: flex; flex-direction: column; background: var(--fundo); }
+
+/* ---------- Recado, teclado e TENTAR ---------- */
+
+.pl-recado {
+  flex: none;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  /* O recado mais comprido enche a largura em 320 px. */
+  font-size: min(0.9375rem, 4.7cqw);
+  font-weight: 700;
+  color: var(--suave);
+  white-space: nowrap;
+}
+
+/* A contagem e o fim. */
+.pl-recado:not(.pl-fita) b { font-size: 24px; font-weight: 900; line-height: 1; color: var(--tinta); }
+
+/* A fita: 3 pessoas, só nome e acertos, e a peça enche rumo à meta. Se não couber, quem cede são os nomes. */
+.pl-fita { width: 100%; padding: 0 5px; display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 14px; color: var(--tinta); }
+.pl-fita > span { position: relative; isolation: isolate; min-width: 0; height: 24px; padding: 0 10px; display: flex; gap: 5px; align-items: center; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--contorno); overflow: hidden; }
+.pl-fita > span > i { min-width: 0; overflow: hidden; }
+.pl-fita .pl-trilha { position: absolute; inset: 0; z-index: -1; height: auto; border-radius: 0; background: none; opacity: 0.16; }
+.pl-fita .pl-trilha i { border-radius: 0; background: currentColor; }
+.pl-fita b { flex: none; font: inherit; font-weight: 900; font-variant-numeric: tabular-nums; }
+.pl-fita .pl-eu { flex: none; background: var(--tinta); color: var(--sobre-tinta); box-shadow: none; }
+
+.pl-comandos { flex: none; width: 100%; max-width: 520px; margin: 0 auto; }
+
+/* 5 px livres de cada lado, por causa do gesto de voltar do Android. */
+.pl-teclado { padding: 0 5px; touch-action: none; }
+.pl-fila { display: flex; height: var(--fila); justify-content: center; }
+/* O vão à esquerda do Z: ele fica na mesma posição do teclado do celular. */
+.pl-fila:last-child::before { content: ''; flex: 0 0 15%; }
+
+/* O toque é a tecla inteira, colada nas vizinhas; só o desenho tem espaço em volta. */
+.pl-tecla { flex: 0 0 10%; padding: 3px 2px; }
+.pl-larga { flex-basis: 15%; }
+
+.pl-tecla i {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border-radius: 12px;
+  background: var(--tecla);
+  box-shadow: inset 0 0 0 1px var(--fio);
+  font-size: 20px;
+  font-weight: 700;
+  transition: transform 120ms ease-out;
+}
+
+.pl-tecla[data-apertada] i { transform: scale(0.92); transition-duration: 60ms; }
+
+.pl-no-lugar i { background: var(--certo); color: var(--sobre-certo); box-shadow: none; font-weight: 800; }
+.pl-noutro i { box-shadow: inset 0 0 0 2.5px var(--anel); font-weight: 800; }
+.pl-nao-esta i { background: none; box-shadow: none; color: var(--apagada); font-size: 16px; font-weight: 600; }
+
+.pl-pe { padding: 8px; display: flex; gap: 8px; touch-action: none; }
+
+.pl-botao {
+  min-height: 48px;
+  padding: 0 10px;
+  flex: 1;
+  border-radius: 999px;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1.5px var(--contorno);
+  transition: transform 120ms ease-out;
+}
+
+.pl-botao:active,
+.pl-botao[data-apertada] { transform: scale(0.97); transition-duration: 60ms; }
+
+.pl-cheio { background: var(--tinta); color: var(--sobre-tinta); box-shadow: none; }
+
+.pl-tentar { height: 48px; font-size: 17px; letter-spacing: 0.04em; }
+.pl-tentar:not(.pl-cheio) { color: var(--suave); box-shadow: inset 0 0 0 1.5px var(--fio); }
+
+.pl-pular { flex: 0 0 84px; height: 48px; padding: 0; font-size: 15px; font-weight: 700; }
+.pl-botao:disabled,
+.pl-botao[aria-disabled='true'] { opacity: 0.4; cursor: default; }
+.pl-botao[aria-disabled='true'][data-apertada] { transform: none; }
+
+/* A corrida acabou: o teclado inteiro apaga por igual, até o placar chegar. */
+.pl-morta .pl-comandos { opacity: 0.35; }
+.pl-morta .pl-botao { opacity: 1; }
+
+/* ---------- A folha do resultado ---------- */
+
+/* No lugar do teclado e do TENTAR (e do recado, que já não tem o que dizer): a grade fica inteira à vista. */
+.pl-folha {
+  position: absolute;
+  inset: auto 0 0;
+  max-width: 520px;
+  min-height: calc(3 * var(--fila) + 64px);
+  max-height: 100%;
+  margin: 0 auto;
+  padding: 20px 20px 16px;
+  display: grid;
+  align-content: space-between;
+  gap: 14px;
+  border-radius: 28px 28px 0 0;
+  background: var(--superficie);
+  box-shadow: 0 -1px 0 var(--fio);
+  overflow: hidden auto;
+  /* Com a letra maior, cresce só até a grade continuar inteira à vista. */
+  font-size: min(1rem, 5.2cqw);
+  text-align: center;
+  text-wrap: balance;
+  animation: pl-sobe 240ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.pl-folha:focus-visible { outline: none; }
+.pl-folha h2 { font-size: min(1.75rem, 9cqw); font-weight: 900; line-height: 1.15; letter-spacing: -0.01em; }
+.pl-folha p { margin-top: 4px; color: var(--suave); }
+
+.pl-botoes { display: grid; gap: 8px; }
+.pl-botoes > :only-child { grid-column: 1 / -1; }
+.pl-folha .pl-botao { padding: 0 6px; }
+.pl-curta { min-height: 0; }
+.pl-folha .pl-chave { text-align: left; }
+
+/* O texto de compartilhar, como ele vai. */
+.pl-folha .pl-texto { width: 100%; margin: 0; padding: 14px 16px; border: 0; border-radius: 20px; background: var(--fundo); color: var(--tinta); font: inherit; text-align: left; text-wrap: wrap; white-space: pre-wrap; resize: none; user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
+.pl-folha .pl-dito { min-height: 1.35em; margin: 0; }
+
+/* A palavra que não saiu: só o contorno, em tinta. Azul é só o que se achou. */
+.pl-folha .pl-revelada { --casa: 44px; --vao: 6px; justify-content: center; width: max-content; margin: 8px auto 0; color: var(--tinta); }
+.pl-revelada::before { content: ''; position: absolute; inset: 0; border-radius: 999px; box-shadow: inset 0 0 0 2px var(--tinta); }
+
+/* ---------- As outras telas ---------- */
+
+/* Em tela larga, a coluna para em 480 px, como a grade e o teclado. */
+.pl-tela { flex: 1; min-height: 0; padding: 8px max(20px, calc(50% - 240px)) 16px; display: flex; flex-direction: column; gap: 16px; overflow: hidden auto; }
+.pl-abertura { margin: auto 0; text-align: center; text-wrap: balance; }
+.pl-abertura img { display: block; margin: 0 auto 14px; }
+.pl-nome { font-size: 2.75rem; font-weight: 900; letter-spacing: -0.01em; line-height: 1.1; }
+.pl-suave { color: var(--suave); }
+.pl-centro { text-align: center; text-wrap: balance; }
+.pl-miudo { font-size: 0.875rem; color: var(--suave); }
+.pl-tela h2 { font-size: min(1.75rem, 9cqw); font-weight: 900; line-height: 1.15; letter-spacing: -0.01em; }
+.pl-tela .pl-rotulo { font-size: 1rem; font-weight: 800; line-height: 1.35; letter-spacing: 0; }
+.pl-nota { padding: 12px 16px; border-radius: 20px; background: var(--superficie); box-shadow: inset 0 0 0 1px var(--fio); text-align: center; }
+/* No meio do texto, mas com 44 px de altura para o dedo: em linha, o respiro não empurra as outras. */
+.pl-tela a { padding: 12px 0; }
+.pl-tela a,
+.pl-link { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.pl-link { flex: none; min-height: 44px; text-wrap: balance; }
+.pl-tela .pl-links { flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; font-size: min(0.9375rem, 5.3cqw); }
+.pl-links .pl-link { padding: 0 6px; text-decoration: none; }
+
+/* Só esta parte rola: o resto da tela fica sempre à vista. A barra de rolagem corre na margem da tela, e
+   não por cima dos números. */
+.pl-rola { flex: 0 1 auto; min-height: 88px; position: relative; margin-right: -14px; padding-right: 14px; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--contorno) transparent; }
+.pl-fim { margin-top: auto; }
+.pl-fim .pl-miudo { margin-bottom: 8px; }
+.pl-tela .pl-botao { flex: none; }
+/* O lugar do botão, para quem não comanda. */
+.pl-aguarde { min-height: 48px; display: grid; place-items: center; text-align: center; text-wrap: balance; font-weight: 800; }
+
+.pl-cartao { flex: none; padding: 16px 20px; display: grid; gap: 2px; border-radius: 24px; text-align: left; }
+.pl-cartao:not(.pl-cheio) { background: var(--superficie); box-shadow: inset 0 0 0 1px var(--fio); }
+.pl-cartao b { font-size: 1.1875rem; font-weight: 800; }
+.pl-cartao small { font-size: 0.875rem; color: var(--suave); }
+.pl-cartao.pl-cheio small { color: inherit; opacity: 0.8; }
+.pl-seta { flex: none; min-height: 52px; display: flex; align-items: center; justify-content: space-between; font-weight: 800; }
+
+/* ---------- Como jogar, créditos e estatísticas ---------- */
+
+.pl-dicas { display: grid; gap: 16px; }
+.pl-dicas li { --casa: 48px; display: grid; grid-template-columns: var(--casa) 1fr; gap: 14px; align-items: center; }
+.pl-dicas li > :last-child { color: var(--suave); }
+.pl-dicas b { display: block; font-weight: 800; color: var(--tinta); }
+.pl-dicas .pl-linha { grid-template-columns: var(--casa); }
+.pl-exemplo { --casa: 44px; --vao: 6px; display: grid; gap: 8px; justify-content: center; }
+
+/* Um item que abre ao tocar. */
+.pl-mais { border-bottom: 1px solid var(--fio); }
+.pl-mais summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-weight: 800; cursor: pointer; list-style: none; }
+.pl-mais summary::-webkit-details-marker { display: none; }
+.pl-mais summary::after { content: ''; width: 9px; height: 9px; margin: -4px 6px 0 0; border: solid currentColor; border-width: 0 2.2px 2.2px 0; transform: rotate(45deg); }
+.pl-mais[open] summary::after { transform: translateY(4px) rotate(225deg); }
+.pl-mais p { padding-bottom: 12px; color: var(--suave); }
+
+/* As licenças: texto corrido, para ler e copiar. */
+.pl-leitura { gap: 12px; user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
+.pl-leitura p { font-size: 0.875rem; white-space: pre-line; }
+.pl-leitura h2 { margin-top: 12px; font-size: 1.1875rem; }
+
+.pl-numeros { display: grid; grid-template-columns: 1fr 1fr; text-align: center; color: var(--suave); }
+.pl-numeros b { display: block; font-size: 2.25rem; font-weight: 900; line-height: 1.1; color: var(--tinta); }
+
+.pl-barras { display: grid; grid-template-columns: auto 1fr; gap: 7px 12px; font-weight: 800; }
+.pl-barras li { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; }
+/* O número sempre cabe na barra, por mais curta que ela seja. */
+.pl-barras i { min-width: max-content; min-height: 26px; padding: 0 11px 0 15px; display: grid; place-items: center end; border-radius: 999px; background: var(--tinta); color: var(--sobre-tinta); font-variant-numeric: tabular-nums; }
+.pl-barras .pl-zero { background: none; color: var(--suave); }
+.pl-barras .pl-ultimo { background: var(--certo); color: var(--sobre-certo); }
+
+/* ---------- A corrida: antes, por fora e depois ---------- */
+
+.pl-codigo { margin-right: -0.12em; font-size: min(3.5rem, 18cqw); font-weight: 900; letter-spacing: 0.12em; line-height: 1.05; }
+
+/* Uma cápsula, e a opção escolhida em tinta. */
+.pl-escolha { flex: none; padding: 4px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-radius: 32px; background: var(--superficie); box-shadow: inset 0 0 0 1.5px var(--contorno); }
+.pl-escolha button { min-height: 44px; padding: 0 6px; border-radius: 28px; font-size: min(0.875rem, 4.7cqw); font-weight: 700; line-height: 1.2; }
+.pl-escolha button:disabled { cursor: default; }
+.pl-escolha b { display: block; font-size: min(1.0625rem, 5.4cqw); font-weight: 900; }
+.pl-escolha [aria-checked='true'] { background: var(--tinta); color: var(--sobre-tinta); }
+
+/* Uma quantidade: − e + nas pontas, e o número no meio, que também se digita. */
+.pl-quantidade { flex: none; display: grid; grid-template-columns: 44px 88px 44px; justify-content: center; gap: 8px; }
+.pl-quantidade button { height: 44px; display: grid; place-items: center; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--contorno); }
+.pl-quantidade button:disabled { opacity: 0.4; cursor: default; }
+.pl-quantidade input { width: 100%; height: 44px; padding: 0; border: 0; border-radius: 999px; background: var(--superficie); box-shadow: inset 0 0 0 1.5px var(--contorno); color: inherit; font: inherit; font-size: 22px; font-weight: 900; text-align: center; user-select: text; -webkit-user-select: text; }
+
+.pl-chave { flex: none; width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-weight: 700; }
+.pl-chave i { position: relative; width: 52px; height: 30px; border-radius: 999px; box-shadow: inset 0 0 0 2px var(--contorno); }
+.pl-chave i::after { content: ''; position: absolute; top: 6px; left: 6px; width: 18px; height: 18px; border-radius: 50%; background: var(--contorno); transition: transform 120ms ease-out; }
+.pl-chave[aria-checked='true'] i { background: var(--tinta); box-shadow: none; }
+.pl-chave[aria-checked='true'] i::after { background: var(--sobre-tinta); transform: translateX(22px); }
+
+.pl-gente li { min-height: 44px; padding: 4px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--fio); font-weight: 700; }
+.pl-gente small { flex: none; font-size: 0.875rem; font-weight: 600; color: var(--suave); }
+.pl-gente .pl-fora { color: var(--suave); font-weight: 600; }
+
+.pl-espera { flex: 1; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; }
+.pl-espera b { font-size: min(3rem, 18cqw); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.pl-espera p { max-width: 250px; }
+
+/* Embaixo do nome, a trilha até a meta. */
+.pl-placar li { min-height: 62px; display: grid; grid-template-columns: 1.75rem 1fr auto; align-content: center; align-items: center; row-gap: 5px; font-size: 1.0625rem; font-weight: 800; line-height: 1.2; }
+.pl-placar b { font-size: 1.375rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.pl-placar b:first-child { font-size: 1.0625rem; color: var(--suave); }
+.pl-placar small { font-size: 0.875rem; font-weight: 600; color: var(--suave); white-space: nowrap; }
+.pl-placar .pl-trilha { grid-column: 2 / -1; }
+
+/* "Você ganhou!" na barra do acerto. */
+.pl-tela .pl-ganhou { position: relative; isolation: isolate; width: max-content; max-width: 100%; margin: 6px auto 10px; padding: 8px 26px; color: var(--sobre-certo); }
+/* O brilho cabe na tela: cortado, faria um risco embaixo do topo. */
+.pl-ganhou .pl-brilho { inset: 22px 10px; }
+
+.pl-lista li { min-height: 56px; padding: 6px 0; display: grid; grid-template-columns: 1.75rem 1fr; align-items: center; border-bottom: 1px solid var(--fio); font-weight: 800; letter-spacing: 0.06em; }
+.pl-lista b { color: var(--suave); letter-spacing: 0; }
+.pl-lista small { display: block; font-size: 0.875rem; font-weight: 600; letter-spacing: 0; color: var(--suave); }
+
+/* O que abre por cima da tela: as palavras da corrida e o menu. */
+.pl-sobre { position: absolute; inset: 0; z-index: 3; background: var(--fundo); animation: pl-surge 160ms ease-out; }
+.pl-sobre:focus-visible,
+.pl-por-cima:focus-visible { outline: none; }
+.pl-com-fundo { background: none; }
+.pl-com-fundo .pl-folha { font-size: 1rem; }
+.pl-fundo { position: absolute; inset: 0; width: 100%; background: var(--fundo); opacity: 0.7; }
+.pl-menu { --fila: 52px; padding-top: 12px; }
+.pl-item { width: 100%; min-height: 48px; display: block; text-align: left; font-weight: 700; }
+.pl-tema { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 16px; font-weight: 700; }
+
+/* O que a sala recusou, fora da partida. */
+.pl-aviso { position: absolute; top: 48px; left: 50%; z-index: 4; translate: -50% 0; width: max-content; max-width: calc(100% - 40px); padding: 8px 16px; border-radius: 999px; background: var(--tinta); color: var(--sobre-tinta); font-size: 0.9375rem; font-weight: 700; text-align: center; pointer-events: none; }
+.pl-aviso:empty { display: none; }
+
+/* Celular baixo: os botões da folha lado a lado, com o principal à direita, perto do polegar. */
+@container (height < 700px) {
+  .pl-folha .pl-botoes,
+  .pl-lado { grid-template-columns: 1fr 1fr; }
+  .pl-folha .pl-cheio { order: 1; }
+  .pl-tela { gap: 10px; padding-bottom: 12px; }
+  .pl-dicas { gap: 8px; }
+  .pl-dicas li { --casa: 44px; }
+  .pl-exemplo { --casa: 40px; }
+  .pl-codigo { font-size: min(2.75rem, 18cqw); }
+  .pl-placar li { min-height: 56px; }
+}

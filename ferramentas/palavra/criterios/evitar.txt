@@ -1,0 +1,33 @@
+# Temas que não entram no sorteio. Continuam valendo como palpite.
+# Formato: "tema: item item item". Sem acento, com ç = c. Um * no fim vale por "começa com".
+# O filtro erra para o lado de cortar: perder uma palavra boa é barato, sortear uma ruim não.
+
+palavrao: bebum boiol* bosta brocha broxa broxar bunda cacet* caga* cagao cagar cague* caral* catso
+palavrao: chupa chupar corna corno cuzao fod* foder fud* mamar merda mij* mijao mijar peid* picao
+palavrao: pinto piroc* porno porra puta putas puto putos trepa trepar xixi
+sexo: amasso anus coito despi* erotic* gemer gemido genital goza* gozar gozo himen libid* mamil*
+sexo: motel nudes nudez nudis* orgia pelad* penis pubis retal safad* seio seios semen sexo* sexua*
+sexo: sexy swing tarad* tarar tesao teta tetas trans* utero vagin* vulva
+ofensa: beata bebum besta bestas boba bobao bobo bocal burra burro burros canalh* cega cego cegos
+ofensa: corna corno doida doido feioso gorda gordo idiot* idiota imbec* jeca lerda lerdo lesado
+ofensa: louca louco maluc* manca manco mane mongo mudos negao nerd nerds nojen* otari* otario
+ofensa: palerm* panac* patet* pirad* pirar safad* surda surdo tola tolo tolos tonta tonto troux*
+ofensa: vadia vadio vesga vesgo
+grupos: arabe ateia ateu branca branco checo cigan* crente cristao etnia galego gay gays grega grego
+grupos: hebreu hindu india indio islam* judeu judia latin* lesb* mestic* mulat* negra negro nordest*
+grupos: pagao pagaos parda pardo preta pretas preto pretos russa russo sueca sueco suica suico
+grupos: sunita trava tribo turca turco xiita
+morte: cadav* caixao cova defunt* enterr* finado funeb* funeral jazigo lapide luto matad* matar
+morte: morrer mort* morta morte morto obito tumba tumul* zumbi
+violencia: abusar abuso algema algoz arma armar armas assalt* atacar ataque atirar balas bandid*
+violencia: bater belico bomba bombas briga cadeia carcere castigo chacin* crime escrav* estup*
+violencia: facada ferir forca furtar furto fuzil granad* guerr* ladrao matanca nazi* pistol* presa
+violencia: preso prisao punhal punir rapto refem refens revolv* roubar roubo sangr* sangue sequestr*
+violencia: socar socos surra tacape terror tiro tiros tortur* verdugo vitim*
+doenca: abort* aids anemi* autis* cancer catarr* cegueira cisto colera colica coma covid demente
+doenca: dengue derrame diarr* ebola febril fetal feto fezes fobia herpes infart* lepra lesao lupus
+doenca: magrela mioma obesa obeso peste pus rabia raiva sarna senil sifil* surto tetano trauma tumor
+doenca: tumores ulcer* urina urinar verme virose vomit* vomito
+droga: bebad* bebum cachac* cigarr* crack droga drogar ebrio fumar fumo heroin* maconh* opio pinga
+droga: porre trago viciar vicio vodca
+religiao: capeta crente cristo demon* diaba diabo infern* jeova jesus macumb* satan*

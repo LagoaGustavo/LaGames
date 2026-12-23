@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img">
+  <title>Letras</title>
+  <rect width="512" height="512" rx="114" fill="#2237FF"/>
+  <path d="M134 134V378H256" fill="none" stroke="#FFFFFF" stroke-width="108" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="378" cy="378" r="43.5" fill="none" stroke="#FFFFFF" stroke-width="21"/>
+</svg>

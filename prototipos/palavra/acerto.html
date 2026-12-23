@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Letras: o acerto em movimento</title>
+<link rel="stylesheet" href="telas/palavra.css">
+<style>
+:root{color-scheme:light dark}
+body{margin:0;min-height:100vh;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:28px 48px;padding:24px 0;box-sizing:border-box;font:600 16px/1.4 'Nunito Palavra',system-ui,sans-serif;background:#e6e8f0;color:#11131c}
+body.escuro{background:#04050a;color:#f3f4f9}
+#tela{width:360px;height:780px;border-radius:36px;overflow:hidden}
+.escuro #tela{box-shadow:0 0 0 1px #2b2f3d}
+aside{width:320px}aside h1{margin:0 0 6px;font-size:26px;font-weight:900;line-height:1.15}aside p{margin:0 0 16px;opacity:.8}
+aside h2{margin:20px 0 8px;font-size:16px;font-weight:800}
+aside div{display:grid;gap:8px}
+aside button{font:inherit;font-weight:700;color:inherit;min-height:44px;padding:0 18px;border:1.5px solid #858ba0;border-radius:99px;background:none;text-align:left;cursor:pointer}
+aside [aria-pressed=true],aside .agora{background:currentColor;border-color:currentColor}
+aside [aria-pressed=true] span,aside .agora span{color:#fff}.escuro aside [aria-pressed=true] span,.escuro aside .agora span{color:#0f1118}
+aside .par{grid-template-columns:1fr 1fr}aside .par button{text-align:center;padding:0 8px}aside [data-cena=repetir]{margin-top:12px}
+aside :focus-visible{outline:3px solid currentColor;outline-offset:2px}
+@media (max-width:420px){body{padding:0 0 24px}#tela{border-radius:0;width:100vw;height:100dvh;box-shadow:none!important}}
+</style>
+<body>
+<div id="tela"></div>
+<aside>
+  <h1>O acerto em movimento</h1>
+  <p>Escolha um momento, ou jogue: o teclado funciona. A palavra é CANTO, e aqui qualquer coisa com vogal vale como palpite.</p>
+  <div id="cenas"></div>
+  <h2>Ver de outro jeito</h2>
+  <div class="par" id="chaves"></div>
+</aside>
+<script src="telas/telas.js"></script>
+<script>
+const L = Letras, $ = (s, e = document) => e.querySelector(s), tela = $('#tela'), q = new URLSearchParams(location.search);
+const PALAVRAS = ['LIVRO', 'PRAIA', 'FESTA', 'NUVEM', 'TREVO'];
+const op = { escuro: q.get('tema') === 'escuro' || (!q.has('tema') && matchMedia('(prefers-color-scheme:dark)').matches), som: true, devagar: false, parado: matchMedia('(prefers-reduced-motion:reduce)').matches };
+const META = 10;
+let j, cena, esperas = [], roteiro = [], ctx;
+
+// ---------- tempo e movimento: só transform e opacity ----------
+const K = () => +q.get('k') || (op.devagar ? 4 : 1);
+const depois = (ms, f) => { esperas.push(setTimeout(f, ms * K())); };
+const SAI = 'cubic-bezier(.2,.8,.3,1)', MOLA = 'cubic-bezier(.3,1.5,.5,1)';
+const mexe = (el, quadros, ms, espera = 0, ritmo = SAI, extra) => op.parado || !el ? null
+  : el.animate(quadros, { duration: ms * K(), delay: espera * K(), easing: ritmo, fill: 'both', ...extra });
+const cresce = (de, ate = 1) => [{ transform: `scale(${de})` }, { transform: `scale(${ate})` }];
+
+// ---------- som: as notas do design (5.4), sintetizadas ----------
+const ESCADA = [392, 440, 523.25, 587.33, 659.25];
+const nota = (hz, seg, forca, quando = 0, tipo = 'triangle') => {
+  if (!op.som || !navigator.userActivation?.hasBeenActive) return;
+  ctx ??= new AudioContext(); if (ctx.state === 'suspended') ctx.resume();
+  const t = ctx.currentTime + quando * K(), o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = tipo; o.frequency.value = hz; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(forca, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + seg);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + seg);
+};
+const acorde = seg => ESCADA.forEach((hz, i) => { nota(hz, seg, .09, i * .012); nota(hz * 2, seg * .7, .025, i * .012, 'sine'); });
+
+// ---------- a partida ----------
+const ultima = s => [...tela.querySelectorAll(s)].at(-1);
+const linhaDaVez = () => ultima('.pl-grade').querySelector('.pl-atual');
+const letra = t => t.replace(/[<>&]/g, '');
+const fita = () => L.fita([['Bia', 4], ['Caio', 4], ['Você', j.meus]], META);
+function monta(modo, gs, atual = '', s = 'CANTO') {
+  [...esperas, ...roteiro].forEach(clearTimeout); esperas = []; roteiro = [];
+  j = { modo, s, gs, atual, meus: 3, prox: 1, fim: false };
+  const corrida = modo === 'corrida';
+  tela.innerHTML = `<div class="pl" data-tema="${op.escuro ? 'escuro' : 'claro'}"><div class="pl-dentro">${L.jogo({ s, gs, atual, pular: corrida, recado: corrida ? fita() : '', topo: corrida ? L.topoCorrida(j.meus, META) : L.topo(modo === 'dia' ? 'Palavra do dia' : 'Jogo livre') })}</div></div>`;
+}
+function recado(t) {
+  const r = $('.pl-recado', tela), meu = recado.n = (recado.n ?? 0) + 1; r.textContent = t;
+  depois(1800, () => { if (recado.n === meu) r.innerHTML = j.modo === 'corrida' ? fita() : ''; });
+}
+function atualiza() {
+  const casas = linhaDaVez()?.querySelectorAll('.pl-casa') ?? [];
+  casas.forEach((c, k) => {
+    const tem = j.atual[k], tinha = c.textContent;
+    c.className = 'pl-casa' + (tem ? '' : ' pl-vazia' + (k === j.atual.length ? ' pl-cursor' : ''));
+    if (!tem) c.innerHTML = ''; else if (tem !== tinha) { c.innerHTML = `<span>${letra(tem)}</span>`; mexe(c.firstChild, cresce(.7), 90); }
+  });
+  $('.pl-tentar', tela).classList.toggle('pl-cheio', j.atual.length === 5);
+}
+function tecla(k) {
+  if (j.fim) return;
+  if (k === 'tenta') return tenta();
+  if (k === 'apaga') { j.atual = j.atual.slice(0, -1); nota(150, .05, .12); }
+  else if (j.atual.length < 5) { j.atual += k; nota(230 + Math.random() * 16, .03, .1); }
+  atualiza();
+}
+function tenta() {
+  const p = j.atual, falta = 5 - p.length, corrida = j.modo === 'corrida', linha = linhaDaVez();
+  if (falta) return recado(falta === 1 ? 'Falta 1 letra' : `Faltam ${falta} letras`);
+  if (!/[AEIOU]/.test(p) || p === 'CANTI') {                                   // recusada: o trilho vai e volta, as letras ficam
+    mexe(linha, [0, -6, 6, -6, 6, -6, 0].map(x => ({ transform: `translateX(${x}px)` })), 240, 0, 'linear');
+    nota(120, .09, .2); nota(105, .11, .2, .1);
+    return recado('Não conheço essa. Não gastou.');
+  }
+  const d = L.dicas(p, j.s), certa = p === j.s;
+  j.gs.push(p); j.atual = '';
+  j.fim = !corrida && (certa || j.gs.length === 6);
+  linha.classList.remove('pl-atual');
+  $('.pl-tentar', tela).classList.remove('pl-cheio');
+  revela(linha, p, d, certa, corrida);
+  if (certa && corrida) return ganhaNaCorrida(linha);                          // a palavra nova já recebe letras
+  if (certa) return venceODia(linha);
+  if (j.fim) return depois(900, () => { sobe(L.folhaNaoDeu(j.s, j.modo === 'dia')); nota(330, .5, .12); });
+  if (j.gs.length === 6) { mexe(novaPalavra(560), [{ opacity: 1 }, { opacity: 0 }], 160, 560); return recado('Essa ficou. As respostas vêm no fim.'); }
+  const prox = linha.nextElementSibling;                                       // e a linha de baixo vira o trilho
+  prox.className = 'pl-linha pl-atual'; prox.insertAdjacentHTML('afterbegin', '<i class="pl-trilho"></i>');
+  mexe(prox.firstChild, [{ opacity: 0 }, { opacity: 1 }], 160); atualiza();
+}
+// Cada dica cresce no lugar, da esquerda para a direita; a ponte engrossa até as duas peças virarem uma.
+function revela(linha, p, d, certa, rapido) {
+  const casas = linha.querySelectorAll('.pl-casa'), passo = op.parado ? 0 : rapido && certa ? 28 : 85, dura = passo < 85 ? 110 : 160;
+  let degrau = 0; const palavra = j.s;
+  if (!certa) mexe($('.pl-trilho', linha), [{ opacity: 1 }, { opacity: 0 }], 200) ?? $('.pl-trilho', linha).remove();
+  casas.forEach((c, i) => depois(i * passo, () => {
+    c.classList.add(L.NA_GRADE[d[i]]);
+    if (d[i]) mexe(c, cresce(d[i] === 2 ? .4 : .7), dura, 0, MOLA, { pseudoElement: '::before' }); else mexe(c.firstChild, cresce(1.25), dura);
+    if (d[i] === 2 && d[i - 1] === 2) {
+      casas[i - 1].classList.add('pl-ponte');
+      mexe(casas[i - 1], [{ transform: 'scaleY(0)' }, { transform: 'scaleY(.35)', offset: .3 }, { transform: 'scaleY(1)' }], dura, dura * .3, 'ease-out', { pseudoElement: '::after' });
+    }
+    const t = $(`[data-k=${p[i]}]`, tela), melhor = ['pl-n', 'pl-o', 'pl-c'].findIndex(x => t.classList.contains(x));
+    if (j.s === palavra && d[i] > melhor) t.className = 'pl-tecla ' + L.NA_TECLA[d[i]];
+    if (rapido && certa) return;
+    d[i] === 2 ? nota(ESCADA[degrau++], .22, .14) : d[i] ? nota(300, .09, .08, 0, 'sine') : nota(110, .05, .12);
+  }));
+}
+// A barra: salta, a luz atravessa, o brilho abre, as letras pulam em onda; no dia, as faíscas saltam das emendas.
+function festeja(linha, faiscas) {
+  linha.classList.add('pl-venceu'); linha.insertAdjacentHTML('afterbegin', L.enfeite(!op.parado));
+  mexe($('.pl-barra', linha), [{ transform: 'scale(1)' }, { transform: 'scale(1.03,1.16)', offset: .35 }, { transform: 'scale(1)' }], faiscas ? 340 : 200, 0, 'ease-out');
+  mexe($('.pl-brilho', linha), [{ opacity: 0 }, { opacity: .85, offset: .4 }, { opacity: .4 }], faiscas ? 580 : 260);
+  mexe($('.pl-luz', linha), [{ transform: 'translateX(-110%) skewX(-18deg)' }, { transform: 'translateX(360%) skewX(-18deg)' }], faiscas ? 560 : 240, 0, 'ease-in-out');
+  linha.querySelectorAll('.pl-casa span').forEach((s, i) => mexe(s, [{ transform: 'none' }, { transform: 'translateY(-9px)', offset: .4 }, { transform: 'none' }], faiscas ? 240 : 150, i * (faiscas ? 42 : 14), 'ease-out'));
+  for (const f of faiscas && !op.parado ? L.faiscas() : []) {
+    linha.insertAdjacentHTML('beforeend', L.faisca(f, 0));
+    mexe(linha.lastChild, [{ transform: 'translate(0,0) scale(.3)', opacity: 0 }, { opacity: 1, offset: .15 }, { transform: `translate(${f.dx}px,${f.dy}px) scale(1)`, opacity: 1, offset: .6 }, { transform: `translate(${f.dx * 1.2}px,${f.dy * 1.2}px) scale(.5)`, opacity: 0 }], 640, 40);
+  }
+}
+const fechou = rapido => op.parado ? 0 : rapido ? 230 : 480;                    // quando a última ponte termina de fechar
+function venceODia(linha) {
+  depois(fechou(), () => {
+    acorde(.9); nota(1318.5, .5, .04, .06, 'sine'); festeja(linha, true);
+    for (const o of linha.parentNode.children) if (o !== linha) mexe(o, [{ opacity: 1 }, { opacity: .4 }], 160) ?? (o.style.opacity = .4);
+  });
+  depois(fechou() + (op.parado ? 300 : 900), () => {
+    sobe(j.modo === 'dia' ? L.folhaAcerto(j.gs.length) : L.folhaAcerto(j.gs.length, false));
+    for (const o of linha.parentNode.children) if (o !== linha) mexe(o, [{ opacity: .4 }, { opacity: 1 }], 240) ?? (o.style.opacity = '');   // a festa acabou: a grade volta a ficar nítida
+  });
+}
+function sobe(html) {
+  $('.pl-dentro', tela).insertAdjacentHTML('beforeend', html);
+  mexe($('.pl-folha', tela), [{ transform: 'translateY(24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 240);
+}
+function novaPalavra(espera = 180) {                                                       // corrida: grade limpa, por baixo da que está saindo
+  const velha = ultima('.pl-grade'), nova = document.createElement('div');
+  j.s = PALAVRAS[j.prox++ % PALAVRAS.length]; j.gs = [];
+  nova.innerHTML = L.grade({ s: j.s, gs: [], atual: '' });
+  velha.style.zIndex = 1; velha.style.pointerEvents = 'none'; velha.after(nova.firstChild);
+  tela.querySelectorAll('.pl-tecla').forEach(t => t.classList.remove(...L.NA_TECLA));
+  mexe(ultima('.pl-grade'), [{ transform: 'translateY(22px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220, espera);
+  atualiza(); depois(op.parado ? 300 : Math.max(720, espera + 200), () => velha.remove());
+  return velha;
+}
+// Até 230 ms a barra fecha; até 450 salta com a luz; até 700 voa para a ponta da trilha. As teclas já estão na palavra seguinte.
+function ganhaNaCorrida(linha) {
+  const velha = novaPalavra(), alvo = $('.pl-progresso i', tela);
+  if (op.parado) ultima('.pl-grade').style.opacity = 0;
+  for (const o of velha.children) if (o !== linha) mexe(o, [{ opacity: 1 }, { opacity: 0 }], 140, 60) ?? (o.style.opacity = 0);
+  depois(fechou(true), () => { acorde(.35); festeja(linha, false); });
+  depois(op.parado ? 0 : 450, () => {
+    const a = linha.getBoundingClientRect(), b = alvo.getBoundingClientRect(), x = b.right - a.x - a.width / 2, y = b.y + b.height / 2 - a.y - a.height / 2;
+    mexe(linha, [{ transform: 'none', opacity: 1 }, { transform: `translate(${x * .7}px,${y * .6}px) scale(.3)`, opacity: 1, offset: .55 }, { transform: `translate(${x}px,${y}px) scale(${b.height / a.height})`, opacity: .6 }], 250, 0, 'ease-in');
+  });
+  depois(op.parado ? 300 : 690, () => {
+    j.meus = j.meus % META + 1; ultima('.pl-grade').style.opacity = '';
+    if (op.parado) alvo.style.transition = 'none';
+    alvo.style.transform = L.enche(j.meus, META); $('.pl-progresso b', tela).textContent = `${j.meus} de ${META}`; $('.pl-recado', tela).innerHTML = fita();
+    for (const e of [$('.pl-progresso', tela), $('.pl-fita .pl-eu', tela)]) mexe(e, [{ transform: 'scale(1)' }, { transform: 'scale(1.22)', offset: .35 }, { transform: 'scale(1)' }], 220, 0, 'ease-out');
+  });
+}
+
+// ---------- as cenas: os mesmos toques que uma pessoa daria ----------
+const escreve = (t, de = 500, passo = 150) => { [...t].forEach((c, i) => roteiro.push(setTimeout(() => toca(c === '<' ? 'apaga' : c === '!' ? 'tenta' : c), (de + i * passo) * K()))); };
+const toca = k => { mexe($(`[data-k=${k}] i`, tela) ?? $('.pl-tentar', tela), [{ transform: 'scale(.9)' }, { transform: 'scale(1)' }], 140); tecla(k); };
+const CENAS = {
+  digitar: ['Digitar', () => { monta('dia', ['TEMPO', 'PONTO']); escreve('CAM<NTO'); }],
+  revelar: ['Revelar as dicas', () => { monta('dia', ['TEMPO'], 'PONTO'); escreve('!CAN', 500, 260); }],
+  recusada: ['Palavra recusada', () => { monta('dia', ['TEMPO', 'PONTO'], 'CANTI'); escreve('!', 600); escreve('<O', 2000, 260); }],
+  dia: ['Acerto do dia', () => { monta('dia', ['TEMPO', 'PONTO'], 'CAN'); escreve('TO!', 450, 190); }],
+  corrida: ['Acerto rápido da corrida', () => { monta('corrida', ['VERDE', 'LINDO'], 'LIVR', 'LIVRO'); escreve('O!SEN', 600, 210); }],
+};
+const roda = nome => { cena = nome; CENAS[nome][1](); painel(); };
+const CHAVES = { escuro: 'Tema escuro', som: 'Som', devagar: 'Devagar', parado: 'Menos movimento' };
+function painel() {
+  document.body.classList.toggle('escuro', op.escuro);
+  $('#cenas').innerHTML = Object.entries(CENAS).map(([k, [n]]) => `<button data-cena="${k}" class="${k === cena ? 'agora' : ''}"><span>${n}</span></button>`).join('') + '<button data-cena="repetir"><span>Repetir</span></button>';
+  $('#chaves').innerHTML = Object.entries(CHAVES).map(([k, n]) => `<button data-chave="${k}" aria-pressed="${op[k]}"><span>${n}</span></button>`).join('');
+}
+$('aside').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const { cena: c, chave: h } = b.dataset;
+  if (c) { roda(c === 'repetir' ? cena : c); if (innerWidth <= 420) scrollTo(0, 0); }
+  if (h) { op[h] = !op[h]; if (h === 'escuro') $('.pl', tela).dataset.tema = op.escuro ? 'escuro' : 'claro'; painel(); $(`[data-chave=${h}]`).focus(); }
+};
+tela.onpointerdown = e => { const k = e.target.closest('[data-k]')?.dataset.k; if (k) { e.preventDefault(); roteiro.forEach(clearTimeout); tecla(k); } };  // mexeu no teclado, a cena para e a vez é sua
+tela.onclick = e => { if (e.target.closest('[data-acao=livre]')) { monta('livre', [], '', PALAVRAS[1]); } };
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key === 'Backspace' ? 'apaga' : e.key === 'Enter' && !e.target.closest('aside,.pl-folha') ? 'tenta' : /^\p{L}$/u.test(e.key) ? L.sem(e.key).toUpperCase() : null;
+  if (k) { roteiro.forEach(clearTimeout); tecla(k); }
+});
+painel(); roda(q.get('cena') ?? 'dia');
+</script>
+</body>
+</html>

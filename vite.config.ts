@@ -24,9 +24,25 @@ function versao(): string {
   }
 }
 
+/**
+ * O endereço do repositório, para os créditos de quem precisa apontar para ele (a licença das palavras do
+ * Letras). Vem do git: não fica escrito no código, e quem monta uma cópia aponta para a dele. Só o
+ * endereço passa: um remoto com usuário e senha não vaza para o app.
+ */
+function repositorio(): string {
+  try {
+    const remoto = execSync('git remote get-url origin', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    const [, caminho] = /github\.com[/:]([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/.exec(remoto) ?? [];
+    return caminho ? `https://github.com/${caminho}` : '';
+  } catch {
+    return ''; // sem git, ou sem remoto
+  }
+}
+
 export default defineConfig({
   define: {
     __VERSAO__: JSON.stringify(versao()),
+    __REPOSITORIO__: JSON.stringify(repositorio()),
   },
   server: {
     // Em `npm run dev`, a API (e o WebSocket das salas) vem do Worker local: `npm run dev:worker`.
