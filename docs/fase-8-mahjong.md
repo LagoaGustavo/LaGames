@@ -3,12 +3,12 @@
 > **O que é:** o plano da construção. As regras estão no [estudo](jogos/mahjong-estudo.md); o visual, as telas e os textos, no
 > [design](jogos/mahjong-design.md).
 >
-> **Status (23/12/2026):** etapas 1 a 6 prontas (251 testes): revisado, corrigido e jogado de ponta a ponta no app compilado, também sem
-> internet. O jogo já abre sem `?bancada`. O coordenador testou e aprovou; os dois consertos que ele pediu estão feitos. Falta a 7, a publicação. Nada testado em celular real, e ninguém ouviu os sons.
+> **Status (24/12/2026):** no ar desde 24/12/2026, com as etapas 1 a 7 prontas (251 testes). No site de verdade, no computador e com toque simulado:
+> 6 partidas inteiras, nos dois temas, em 320 × 568 e 360 × 780; o desafio do dia sem internet, até o folheto; e a abertura dos outros jogos.
+> **Falta:** jogar em celular real. Ninguém ouviu os sons nem sentiu a vibração, e não foi testado com leitor de tela, Safari ou Firefox.
+> O dono trocou a fila: o Mahjong foi ao ar antes da Ciranda. O primeiro desafio é o de 24/12/2026.
 > Aceito como está: quem pede dica num desafio, troca por outro e volta começa sem a marca de ajuda. Só engana a própria pessoa.
-> Telas aprovadas pelo chat coordenador, por delegação do dono. Commit, push e deploy dependem do dono.
-> Fila: a Ciranda publica primeiro. Antes de publicar o Mahjong, trazer a `main` com ela e testar tudo junto. Ela mexe em `.gitignore`,
-> `README.md`, `docs/PLANO.md` e `vitest.config.ts`. O chat coordenador avisa quando ela estiver no ar.
+> Telas aprovadas pelo chat coordenador, por delegação do dono.
 
 ## 1. O que entra
 
