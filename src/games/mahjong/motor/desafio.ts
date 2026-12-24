@@ -9,7 +9,7 @@ import { criarBusca, type Busca } from './gerador';
 import { NIVEIS, VERSOES, regrasDaVersao, type Nivel, type Versao } from './niveis';
 
 /** O primeiro desafio: dá para jogar os dias passados a partir daqui. */
-export const PRIMEIRO_DIA = '2026-12-23';
+export const PRIMEIRO_DIA = '2026-12-24';
 
 const FORMATO = /^(\d{4})-(\d{2})-(\d{2})$/;
 
