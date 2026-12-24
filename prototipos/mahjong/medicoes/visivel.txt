@@ -1,0 +1,6 @@
+curta-janela  face 42 x 53, degrau 5 x 6: menor largura à vista 42 px, menor altura 53 px, em média 100% da face
+curta-laco    face 42 x 53, degrau 5 x 6: menor largura à vista 37 px, menor altura 53 px, em média 100% da face
+media-ilha    face 39 x 49, degrau 4 x 6: menor largura à vista 35 px, menor altura 43 px, em média 99% da face
+media-ponte   face 36 x 45, degrau 4 x 5: menor largura à vista 32 px, menor altura 35 px, em média 98% da face
+longa-morro   face 36 x 45, degrau 4 x 5: menor largura à vista 28 px, menor altura 35 px, em média 97% da face
+longa-vila    face 35 x 44, degrau 4 x 5: menor largura à vista 27 px, menor altura 34 px, em média 96% da face

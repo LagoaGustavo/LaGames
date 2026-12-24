@@ -1,0 +1,3 @@
+media-ponte   facil    média 0.1 ms, pior 2 ms, até 1 sorteios, fora da faixa 0/120 | trava: acaso 0%, atento 0%
+media-ponte   medio    média 34.1 ms, pior 182 ms, até 36 sorteios, fora da faixa 0/120 | trava: acaso 32%, atento 23%
+media-ponte   dificil  média 39.8 ms, pior 517 ms, até 101 sorteios, fora da faixa 0/120 | trava: acaso 53%, atento 66%

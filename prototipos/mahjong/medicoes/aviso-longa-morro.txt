@@ -1,0 +1,6 @@
+longa-morro   facil    acaso   avisos por partida 0.0 (em 0% das partidas) | conta por jogada 0.02 ms, pior 1 ms, "não sei" 0 de 5200 | sem aviso: trava 0%
+longa-morro   facil    atento  avisos por partida 0.0 (em 0% das partidas) | conta por jogada 0.02 ms, pior 0 ms, "não sei" 0 de 5200 | sem aviso: trava 0%
+longa-morro   medio    acaso   avisos por partida 0.6 (em 22% das partidas) | conta por jogada 0.38 ms, pior 6 ms, "não sei" 0 de 5256 | sem aviso: trava 27%, na jogada 42, e o erro foi 24 jogadas antes
+longa-morro   medio    atento  avisos por partida 0.2 (em 11% das partidas) | conta por jogada 0.66 ms, pior 8 ms, "não sei" 0 de 5221 | sem aviso: trava 18%, na jogada 45, e o erro foi 16 jogadas antes
+longa-morro   dificil  acaso   avisos por partida 1.6 (em 52% das partidas) | conta por jogada 1.80 ms, pior 183 ms, "não sei" 1 de 5360 | sem aviso: trava 53%, na jogada 42, e o erro foi 25 jogadas antes
+longa-morro   dificil  atento  avisos por partida 2.4 (em 66% das partidas) | conta por jogada 1.63 ms, pior 13 ms, "não sei" 0 de 5439 | sem aviso: trava 66%, na jogada 46, e o erro foi 28 jogadas antes

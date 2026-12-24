@@ -1,0 +1,6 @@
+media-quintal facil    acaso   avisos por partida 0.0 (em 0% das partidas) | conta por jogada 0.02 ms, pior 1 ms, "não sei" 0 de 2160 | sem aviso: trava 0%
+media-quintal facil    atento  avisos por partida 0.0 (em 0% das partidas) | conta por jogada 0.02 ms, pior 1 ms, "não sei" 0 de 2160 | sem aviso: trava 0%
+media-quintal medio    acaso   avisos por partida 0.8 (em 43% das partidas) | conta por jogada 0.17 ms, pior 2 ms, "não sei" 0 de 2206 | sem aviso: trava 37%, na jogada 21, e o erro foi 13 jogadas antes
+media-quintal medio    atento  avisos por partida 0.2 (em 22% das partidas) | conta por jogada 0.21 ms, pior 2 ms, "não sei" 0 de 2173 | sem aviso: trava 25%, na jogada 26, e o erro foi 15 jogadas antes
+media-quintal dificil  acaso   avisos por partida 1.6 (em 53% das partidas) | conta por jogada 0.51 ms, pior 4 ms, "não sei" 0 de 2254 | sem aviso: trava 58%, na jogada 23, e o erro foi 16 jogadas antes
+media-quintal dificil  atento  avisos por partida 1.3 (em 70% das partidas) | conta por jogada 0.56 ms, pior 5 ms, "não sei" 0 de 2237 | sem aviso: trava 52%, na jogada 27, e o erro foi 21 jogadas antes

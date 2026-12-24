@@ -1,0 +1,368 @@
+/* Mahjong: papel e tinta de cordel (docs/jogos/mahjong-design.md). Carregado só com o jogo. Cada cor é escrita uma
+   vez, com light-dark(); data-tema decide qual vale. Letra em rem, para a letra aumentada do aparelho valer. */
+
+.mj {
+  color-scheme: light;
+
+  --fundo: light-dark(#e9dbbd, #15100d);
+  --texto: light-dark(#241a14, #f5e8cc);
+  --suave: light-dark(#5f4b3a, #cdb994);
+  --fio: light-dark(#bfa67c, #4b392b);
+  --papel-claro: light-dark(#f6ead0, #2a1f17);
+  --fundo-folha: light-dark(#e9dbbd, #261c15);
+  --acao: light-dark(#a83118, #f2895c);
+  --acao-lado: light-dark(#6e1d0c, #a34c28);
+  --sobre-acao: light-dark(#fff6e3, #1c100a);
+  --foco: light-dark(#1b4f72, #9ad1f5);
+
+  /* A peça e a gravura. */
+  --face: light-dark(#fbf3e0, #3d2c21);
+  --borda: light-dark(#4a3526, #8c6a4a);
+  --borda-presa: light-dark(#4a3526, #bfa27e);
+  --lado: light-dark(#a67c52, #6e4f37);
+  --lado2: light-dark(#80593a, #4e3625);
+  --sombra: light-dark(#6b4e35, #090605);
+  --tinta1: light-dark(#211814, #f7eacf);
+  --tinta2: light-dark(#b5391f, #f2895c);
+
+  /* O entalhe e a barra do aparelho: o fundo e as folhas vão até a borda, o conteúdo não. */
+  --st: env(safe-area-inset-top, 0px);
+  --sr: env(safe-area-inset-right, 0px);
+  --sb: env(safe-area-inset-bottom, 0px);
+  --sl: env(safe-area-inset-left, 0px);
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  container: mj / size;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 600 1rem/1.35 'Nunito Mahjong', Nunito, system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mj[data-tema='escuro'] { color-scheme: dark; }
+
+.mj *,
+.mj *::before,
+.mj *::after { box-sizing: border-box; }
+
+.mj h1,
+.mj h2,
+.mj p { margin: 0; }
+
+.mj button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* Sem receber o toque: um botão desligado tiraria o foco de onde ele está. */
+.mj button:disabled { pointer-events: none; }
+.mj [hidden] { display: none !important; }
+.mj :focus { outline: none; }
+.mj :focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.mj .mj-tela:focus-visible,
+.mj .mj-folha:focus-visible { outline: none; }
+
+.mj-ic { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.mj-ic .mj-cheio { fill: currentColor; stroke: none; }
+.mj .mj-so-icone { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 8px; }
+.mj-so-icone:disabled { opacity: 0.28; }
+.mj-so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Botão: um bloco de madeira, com lateral, que afunda no toque ---------- */
+.mj .mj-bt {
+  --f: var(--face);
+  --l: var(--lado);
+  --t: var(--tinta1);
+  position: relative;
+  min-height: 48px;
+  margin-bottom: 5px;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1.5px solid var(--borda);
+  border-radius: 8px;
+  background: var(--f);
+  color: var(--t);
+  box-shadow: 0 4px 0 var(--l), 0 5.5px 0 var(--borda);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+}
+.mj .mj-principal,
+.mj .mj-destaque { --f: var(--acao); --l: var(--acao-lado); --t: var(--sobre-acao); border-color: var(--acao-lado); box-shadow: 0 4px 0 var(--l); }
+.mj .mj-bt:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--l), 0 2.5px 0 var(--borda); }
+.mj .mj-principal:active:not(:disabled),
+.mj .mj-destaque:active:not(:disabled) { box-shadow: 0 1px 0 var(--l); }
+.mj .mj-bt:disabled { color: color-mix(in srgb, var(--t) 42%, var(--f)); }
+.mj .mj-largo { width: 100%; }
+.mj-bt b { display: block; font-size: 1.125rem; font-weight: 900; }
+.mj-bt small { display: block; margin-top: 2px; font-size: 0.875rem; font-weight: 700; text-wrap: balance; }
+
+/* ---------- Partida: a mesa manda, e nada a tira do lugar ---------- */
+.mj-partida { position: absolute; inset: var(--st) var(--sr) var(--sb) var(--sl); display: flex; flex-direction: column; align-items: center; touch-action: none; }
+.mj-topo { position: relative; width: 100%; height: 56px; padding: 6px; flex: none; display: grid; grid-template-columns: minmax(44px, 1fr) auto minmax(44px, 1fr); align-items: center; }
+/* Com a folha Travou aberta, a pausa continua respondendo. */
+.mj-partida[data-folha='travou'] .mj-topo { z-index: 10; }
+.mj-conta { text-align: center; font-size: 1.0625rem; font-weight: 700; }
+.mj-conta b { font-size: 1.5rem; font-weight: 900; vertical-align: -1.5px; }
+.mj-conta.mj-fala b { font-size: min(1.25rem, 6.3cqw); vertical-align: 0; white-space: nowrap; }
+.mj-conta.mj-recado { font-size: 0.9375rem; font-weight: 800; line-height: 1.15; text-wrap: balance; }
+.mj-tempo { padding-right: 4px; text-align: right; font-size: min(0.9375rem, 4.7cqw); font-weight: 800; font-variant-numeric: tabular-nums; color: var(--suave); }
+.mj-faixa {
+  position: absolute;
+  inset: 4px 6px 4px 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--texto);
+  color: var(--fundo);
+  font-size: min(1rem, 5.3cqw);
+  font-weight: 800;
+  line-height: 1.12;
+  text-align: center;
+  text-wrap: balance;
+}
+.mj-faixa .mj-ic { width: 16px; height: 20px; }
+.mj-mesa { position: relative; width: calc(100% - 12px); max-width: 528px; flex: 1; min-height: 0; isolation: isolate; touch-action: none; cursor: pointer; animation: mj-aparece 180ms; }
+.mj-pe { width: 100%; max-width: 540px; height: 72px; flex: none; padding: 8px 12px 0; display: flex; gap: 10px; align-items: flex-start; }
+.mj .mj-pe .mj-bt { flex: 1 1 0; padding: 4px; text-wrap: balance; }
+/* Na hora em que não dá mais para terminar, o Desfazer toma a linha. */
+.mj .mj-pe .mj-destaque { flex-grow: 2.8; font-size: min(1.125rem, 6cqw); font-weight: 900; }
+.mj-pe .mj-ic { width: 22px; height: 22px; }
+.mj-destaque .mj-ic { stroke-width: 3.4; }
+
+/* ---------- Peça ---------- */
+.mj .mj-peca { position: absolute; display: block; width: var(--w); height: var(--h); touch-action: none; }
+/* O toque para no botão: procurar o dedo dentro das gravuras custava até 80 ms num celular lento. */
+.mj-corpo { position: absolute; inset: 0; display: block; pointer-events: none; }
+.mj-bloco { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.mj-b-sombra { fill: var(--sombra); opacity: 0.36; }
+.mj-b-lado { fill: var(--lado); }
+.mj-b-baixo { fill: var(--lado2); }
+.mj-b-face { fill: var(--face); stroke: var(--borda); stroke-width: 1.5; }
+.mj-veu,
+.mj-anel { position: absolute; inset: 0; border-radius: calc(var(--w) * 0.13); opacity: 0; }
+/* A presa fica apagada, mas o segundo tom do desenho mantém contraste 3, para dar para planejar. */
+.mj-veu { background: var(--fundo); transition: opacity 160ms; }
+.mj-presa .mj-veu { opacity: 0.32; }
+.mj[data-tema='escuro'] .mj-presa .mj-veu { opacity: 0.36; }
+.mj-presa .mj-b-face { stroke: var(--borda-presa); }
+.mj .mj-sem-veu .mj-veu { opacity: 0; }
+.mj-sem-veu .mj-b-face { stroke: var(--borda); }
+.mj-anel { inset: -1px; border: calc(var(--w) * 0.085) solid var(--tinta2); }
+.mj-escolhida > .mj-corpo,
+.mj-dica > .mj-corpo { transform: translate(-2px, -6px); }
+.mj-mesa .mj-corpo { transition: transform 90ms ease-out; }
+.mj-escolhida .mj-anel,
+.mj-dica .mj-anel { opacity: 1; }
+/* Tracejada: a dica não se confunde com a escolhida nem com menos movimento. */
+.mj-dica:not(.mj-escolhida) .mj-anel { border-style: dashed; }
+.mj-peca.mj-sai { z-index: var(--z) !important; pointer-events: none; }
+.mj-sai .mj-corpo { transition: none; will-change: transform, opacity; }
+.mj .mj-peca:focus-visible { z-index: 800 !important; outline: none; }
+/* Por cima do bloco, com a lateral dele dentro. */
+.mj-peca:focus-visible .mj-corpo::after { content: ''; position: absolute; inset: -4px calc(var(--w) * -0.11 - 4px) calc(var(--w) * -0.13 - 4px) -4px; border: 3px solid var(--foco); border-radius: calc(var(--w) * 0.16); }
+.mj-golpe {
+  position: absolute;
+  z-index: 890;
+  width: calc(var(--h) * 2.1);
+  height: calc(var(--h) * 2.1);
+  margin: calc(var(--h) * -1.05) 0 0 calc(var(--h) * -1.05);
+  opacity: 0;
+  pointer-events: none;
+  fill: var(--tinta2);
+}
+.mj-golpe svg { display: block; width: 100%; height: 100%; }
+
+/* ---------- Telas ---------- */
+.mj-tela { position: absolute; inset: 0; padding: var(--st) var(--sr) var(--sb) var(--sl); display: flex; flex-direction: column; overflow: hidden; background: var(--fundo); animation: mj-aparece 130ms; }
+.mj-barra { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; height: 56px; padding: 6px; flex: none; }
+.mj-barra h1 { text-align: center; font-size: 1.25rem; font-weight: 900; }
+.mj-corpo-tela { flex: 1; min-height: 0; width: 100%; max-width: 520px; margin: 0 auto; padding: 4px 16px 16px; display: flex; flex-direction: column; overflow: hidden auto; overscroll-behavior: contain; }
+.mj-corpo-tela h2 { font-size: 0.9375rem; font-weight: 800; color: var(--suave); }
+.mj-explica { font-size: 0.9375rem; font-weight: 700; color: var(--suave); text-align: center; text-wrap: balance; }
+.mj-acoes { display: grid; gap: 7px; width: 100%; }
+.mj-dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+
+.mj-preparando { flex: 1; display: grid; place-content: center; justify-items: center; gap: 18px; font-size: 1.125rem; font-weight: 800; text-align: center; }
+.mj .mj-preparando .mj-bt { min-width: 140px; }
+/* Quase sempre a mesa chega antes, e aí nada pisca na tela. */
+.mj-preparando.mj-espera { animation: mj-aparece 160ms 300ms both; }
+
+.mj-tela.mj-sem-entrada { animation: none; }
+
+/* ---------- Abertura ---------- */
+.mj-abertura { position: relative; flex: 1; width: 100%; max-width: 460px; margin: 0 auto; padding: 6px 16px 8px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; }
+.mj .mj-sair { position: absolute; left: 6px; top: 6px; }
+.mj-nome { padding-top: clamp(34px, 8cqh, 64px); font-size: clamp(2.75rem, 15.5cqw, 3.75rem); font-weight: 1000; letter-spacing: -0.025em; line-height: 1; }
+.mj-capa { --w: clamp(50px, min(20cqw, 11.5cqh), 84px); --h: calc(var(--w) * 1.25); position: relative; width: calc(var(--w) * 4.1); height: calc(var(--h) * 2.2); }
+.mj .mj-solta { cursor: default; }
+.mj-nota { font-size: 0.875rem; font-weight: 700; text-align: center; }
+.mj-rodape { width: calc(100% + 16px); margin-inline: -8px; display: grid; grid-template-columns: repeat(4, minmax(min-content, auto)); justify-content: space-between; }
+.mj-rodape button { min-width: 60px; min-height: 54px; padding: 6px 2px 0; display: grid; justify-items: center; align-content: start; gap: 3px; border-radius: 8px; font-size: 0.7813rem; font-weight: 800; line-height: 1.1; }
+@container mj (max-height: 639.98px) {
+  .mj-abertura { padding-bottom: 4px; }
+  .mj-capa { --w: 58px; }
+  .mj-com-continuar .mj-capa { --w: 46px; }
+  .mj-nome { padding-top: 26px; font-size: 2.875rem; }
+}
+
+/* ---------- Jogo livre ---------- */
+.mj-livre h2 { margin: 6px 0 8px; }
+.mj-tamanhos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.mj-tamanhos button { display: grid; justify-items: center; gap: 1px; padding: 12px 8px 10px; border: 2px solid var(--fio); border-radius: 10px; }
+.mj-tamanhos b { font-size: 1.125rem; font-weight: 900; }
+.mj-tamanhos small { font-size: 0.875rem; font-weight: 700; color: var(--suave); }
+.mj-planta { height: clamp(96px, 20cqh, 176px); max-width: 100%; margin-bottom: 6px; fill: var(--fio); stroke: var(--fundo); stroke-width: 0.176; }
+.mj-camada1 { fill: var(--lado); }
+.mj-camada2 { fill: var(--texto); }
+.mj-tamanhos button[aria-pressed='true'] { border-color: var(--tinta2); background: var(--papel-claro); box-shadow: inset 0 0 0 2px var(--tinta2); }
+.mj-niveis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+.mj-niveis button { position: relative; min-height: clamp(56px, 11cqh, 84px); border: 2px solid transparent; border-radius: 4px; background: var(--papel); color: #211814; }
+.mj-niveis button::before,
+.mj-niveis button::after { content: ''; position: absolute; left: 6px; right: 6px; height: 5px; background: conic-gradient(from 135deg at 50% 0, #211814 90deg, #0000 0) 0 0/8px 5px; }
+.mj-niveis button::before { top: 6px; }
+.mj-niveis button::after { bottom: 6px; transform: scaleY(-1); }
+.mj-niveis b { font-size: 1.0625rem; font-weight: 900; }
+/* Um vão da cor do fundo separa o aro do papel, nos dois temas. */
+.mj-niveis button[aria-pressed='true'] { box-shadow: 0 0 0 2.5px var(--fundo), 0 0 0 6px var(--tinta2); }
+.mj .mj-livre .mj-largo { flex: none; min-height: 54px; margin-top: auto; }
+
+/* ---------- Folheto ---------- */
+.mj-folheto { position: relative; aspect-ratio: 200/284; filter: drop-shadow(0 3px 0 #0003) drop-shadow(0 7px 10px #0002); }
+.mj-papel { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.mj-carimbo { position: absolute; display: block; }
+.mj-carimbo svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mj-golpe.mj-grande { left: 3%; top: 50%; z-index: auto; width: 94%; height: auto; aspect-ratio: 1; margin: -49% 0 0; fill: #9c2a14; }
+.mj-pronto { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 2px 16px 18px; }
+/* O papel ocupa o que sobrar, na proporção dele: esticado, os carimbos sairiam do lugar. */
+.mj-lugar-papel { flex: 1; min-height: 0; width: 100%; container-type: size; display: grid; place-items: center; }
+.mj-lugar-papel .mj-folheto { width: min(100cqw, 100cqh * 200 / 284, 400px); }
+.mj-resumo { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; font-size: 1rem; font-weight: 800; }
+.mj-resumo span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.mj-resumo .mj-ic { width: 20px; height: 20px; stroke-width: 2.6; color: var(--suave); }
+.mj-pronto .mj-dupla { max-width: 440px; margin-inline: auto; }
+.mj .mj-pronto .mj-bt { padding-inline: 4px; font-size: 0.9688rem; }
+
+/* ---------- Meus folhetos ---------- */
+.mj-mes { max-width: 400px; padding-inline: 0; align-items: center; }
+.mj-troca-mes { width: 100%; padding: 0 6px; display: flex; align-items: center; justify-content: space-between; }
+.mj-mes .mj-troca-mes h2 { font-size: 1.0625rem; font-weight: 900; color: var(--texto); }
+.mj-semana,
+.mj-grade { width: 100%; padding: 0 2px; display: grid; grid-template-columns: repeat(7, 1fr); }
+.mj-semana { padding-bottom: 4px; font-size: 0.8125rem; font-weight: 800; text-align: center; color: var(--suave); }
+.mj .mj-dia { position: relative; display: block; min-width: 44px; padding: 2.5px; aspect-ratio: 40/55.5; border-radius: 5px; }
+.mj-mini { display: block; width: 100%; height: 100%; }
+.mj-dia b { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 3px; font-size: 0.9375rem; font-weight: 800; }
+.mj-vazio b { border: 1.5px dashed var(--suave); }
+.mj-fora { color: var(--suave); }
+.mj-fora b { opacity: 0.6; font-weight: 700; }
+.mj-hoje::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--tinta2); border-radius: 5px; pointer-events: none; }
+.mj-mes .mj-explica { padding: 14px 12px 0; }
+.mj-livres { width: 100%; padding: 18px 2px 0; }
+.mj-livres h2 { padding: 0 5px 6px; }
+.mj-livres > div { display: grid; grid-template-columns: repeat(6, 1fr); }
+
+/* ---------- Config ---------- */
+.mj-trio { flex: none; margin: 6px 0 10px; display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid var(--texto); border-radius: 8px; overflow: hidden; }
+.mj-trio button { min-height: 44px; font-size: min(0.9375rem, 5.2cqw); font-weight: 800; }
+.mj-trio button + button { border-left: 2px solid var(--texto); }
+.mj-trio button[aria-pressed='true'] { background: var(--texto); color: var(--fundo); }
+.mj .mj-trio button:focus-visible { outline-offset: -6px; }
+.mj .mj-trio button[aria-pressed='true']:focus-visible { outline-color: var(--fundo); }
+.mj-chaves { margin-bottom: 12px; display: grid; }
+.mj-chaves button { min-height: 54px; padding-block: 5px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1.5px solid var(--fio); font-size: 1rem; font-weight: 700; line-height: 1.2; text-align: left; }
+.mj-chaves button:last-child { border: 0; }
+.mj-chaves i { position: relative; flex: none; width: 52px; height: 30px; border: 2px solid var(--texto); border-radius: 7px; }
+.mj-chaves i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 20px; border-radius: 4px; background: var(--texto); transition: transform 120ms; }
+.mj-chaves [aria-checked='true'] i { border-color: var(--acao); background: var(--acao); }
+.mj-chaves [aria-checked='true'] i::after { background: var(--sobre-acao); transform: translateX(24px); }
+
+/* ---------- Estatísticas ---------- */
+.mj-marcas { gap: 26px; padding-top: 12px; }
+.mj-marcas header { margin-bottom: 8px; display: flex; align-items: baseline; justify-content: space-between; }
+.mj-marcas h2 { font-size: 1.5rem; font-weight: 900; color: var(--texto); }
+.mj-marcas header p { font-size: 0.9375rem; font-weight: 700; color: var(--suave); }
+.mj-marcas header b { font-size: 1.5rem; font-weight: 900; color: var(--texto); }
+.mj-tempos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mj-tempos div { position: relative; padding: 13px 4px; display: grid; justify-items: center; gap: 1px; border-radius: 3px; background: var(--papel); color: #211814; box-shadow: 0 2px 0 #0002; }
+.mj-tempos div::before { content: ''; position: absolute; inset: 4px; border: 1.5px solid #211814; }
+.mj-tempos small { font-size: min(0.875rem, 4.7cqw); font-weight: 800; white-space: nowrap; }
+.mj-tempos b { font-size: min(1.5rem, 8.4cqw); font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.2; }
+
+/* ---------- Como jogar ---------- */
+.mj-como { flex: 1; width: 100%; max-width: 440px; margin: 0 auto; padding: 6px 20px 14px; display: flex; flex-direction: column; align-items: center; }
+.mj .mj-pular { align-self: flex-end; min-width: 44px; height: 44px; margin-right: -8px; padding: 0 6px; font-size: 1rem; font-weight: 800; }
+.mj-lugar-da-fig { flex: 1; min-height: 0; width: 100%; display: flex; }
+.mj-lugar-da-fig,
+.mj-texto > div { animation: mj-aparece 140ms; }
+.mj-fig { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.mj-fig-par { --w: clamp(76px, 27cqw, 104px); --h: calc(var(--w) * 1.25); gap: 22px; }
+.mj-fig-par .mj-solta { position: relative; }
+.mj-golpe.mj-parado { left: 50%; top: 50%; z-index: 0; width: calc(var(--h) * 2.7); height: calc(var(--h) * 2.7); margin: calc(var(--h) * -1.35) 0 0 calc(var(--h) * -1.35); opacity: 0.9; }
+.mj-fig-livres { --w: clamp(58px, 19.5cqw, 80px); --h: calc(var(--w) * 1.25); display: block; flex: none; width: calc(var(--w) * 4.1); height: calc(var(--h) * 1.9); margin: auto; }
+.mj-fig-livres .mj-solta { margin-top: calc(var(--h) * 0.6); }
+.mj-fig-livres p { position: absolute; left: 0; top: calc(var(--h) * 1.78); width: calc(var(--w) * 4); display: grid; grid-template-columns: repeat(4, 1fr); font-size: 0.9375rem; font-weight: 800; text-align: center; }
+.mj-fig-folheto { container-type: size; }
+.mj-fig-folheto .mj-folheto { width: min(74cqw, 92cqh * 200 / 284, 300px); transform: rotate(-3deg); }
+.mj-texto { min-height: 152px; padding-top: 10px; text-align: center; }
+.mj-texto h1 { font-size: 1.625rem; font-weight: 900; line-height: 1.2; }
+.mj-texto p { margin-top: 6px; font-size: 1.0625rem; font-weight: 600; text-wrap: balance; }
+.mj-pontos { padding: 10px 0 14px; display: flex; gap: 8px; }
+.mj-pontos i { width: 10px; height: 10px; transform: rotate(45deg); border: 2px solid var(--texto); }
+.mj-pontos .mj-aqui { background: var(--texto); }
+
+/* Celular alto: mais respiro. */
+@container mj (min-height: 640px) {
+  .mj-mes .mj-troca-mes { margin-top: 8px; }
+  .mj .mj-dia { padding: 3px; }
+  .mj-mes .mj-explica { padding-top: 22px; }
+  .mj-marcas { gap: 36px; }
+  .mj-tempos div { padding-block: 20px; }
+  .mj-tempos b { font-size: min(1.6875rem, 8.4cqw); }
+}
+/* 1:02:07 não cabe na letra dos outros. */
+.mj-tempos .mj-comprido { font-size: min(1.125rem, 5.9cqw); line-height: 1.6; }
+
+/* ---------- Folhas que sobem de baixo ---------- */
+.mj-lugar-da-folha { position: fixed; inset: 0; z-index: 9; }
+.mj-fundo-folha { position: absolute; inset: 0; background: #0f0906; opacity: 0.5; animation: mj-aparece 160ms; }
+.mj-lugar-da-folha[data-nome='travou'] .mj-fundo-folha { opacity: 0.22; }
+.mj-folha { position: absolute; inset: auto 0 0; max-width: 540px; margin: 0 auto; animation: mj-sobe 200ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+.mj-folha > div { display: grid; gap: 10px; padding: 14px calc(16px + var(--sr)) calc(14px + var(--sb)) calc(16px + var(--sl)); background: var(--fundo-folha); text-align: center; }
+/* A borda de dentes, como a do folheto. */
+.mj-folha::before { content: ''; display: block; height: 9px; margin-bottom: -1px; background: conic-gradient(from 135deg at 50% 0, var(--fundo-folha) 90deg, #0000 0) 50% 0/16px 9px; }
+.mj-folha h2 { font-size: 1.4375rem; font-weight: 900; line-height: 1.2; text-wrap: balance; }
+.mj-lugar-da-folha[data-nome='trocar'] h2 { padding: 0 6px 4px; font-size: 1.25rem; }
+.mj .mj-folha p { margin-top: -8px; font-size: 0.9375rem; font-weight: 700; color: var(--suave); }
+.mj-trinca { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.mj .mj-trinca .mj-bt { flex-direction: column; gap: 3px; padding: 9px 2px 7px; font-size: 0.875rem; }
+
+@keyframes mj-aparece { from { opacity: 0; } }
+@keyframes mj-sobe { from { transform: translateY(100%); } }
+
+/* Celular deitado: a mesa não cabe. Tablet deitado cabe. */
+.mj-deitado { display: none; }
+@media (orientation: landscape) and (max-height: 499px) and (pointer: coarse) {
+  .mj-deitado { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; background: var(--fundo); font-size: 1.25rem; font-weight: 800; text-align: center; }
+}
+
+.mj[data-movimento='reduzido'] * { transition: none !important; }
+.mj[data-movimento='reduzido'] :is(.mj-tela, .mj-mesa, .mj-folha, .mj-fundo-folha, .mj-lugar-da-fig, .mj-texto > div) { animation: none; }

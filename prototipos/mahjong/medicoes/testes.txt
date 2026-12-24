@@ -1,0 +1,5 @@
+ok  9900 tabuleiros: a solução do gerador vale, conferida pela regra escrita de outro jeito
+ok  16500 partidas ao acaso com cada desenho só 2 vezes: nenhuma travou
+ok  resolvedor = força bruta em 4000 pilhas pequenas (534 com saída, 3466 sem)
+ok  resolvedor = segunda conta em 2737 posições de mesas inteiras (2191 com saída; em 13 só o novo respondeu)
+ok  1185 partidas travadas: rearranjo sempre com saída e com as mesmas peças (56 precisaram mudar de lugar)

@@ -1,0 +1,8 @@
+
+== curta-janela: 48 peças, 7 x 7, 2 camadas, 200 tabuleiros por linha
+4x = quantos desenhos aparecem 4 vezes; "pares" = pares à vista por jogada, do jogador atento
+4x=0 (24 desenhos)       | trava: acaso 0.0% atento 0.0% | pares 5.1, com 1 ou 2 só: 9.0% | gerar 0.07/1.7 ms, até 1 tentativas | dica 0.05/0.4 ms (não sei 0/67) | 
+4x=3 (21 desenhos)       | trava: acaso 11.5% atento 2.0% | pares 6.2, com 1 ou 2 só: 9.9% | gerar 0.05/0.3 ms, até 1 tentativas | dica 0.16/1.0 ms (não sei 0/67) | ao travar: sobram 15; rearranjar 0.03/0.2 ms, muda lugar 0.0%; voltar 11.1 jogadas (máx 19), 0.3/1 ms, não sei 0, voltou ao começo 1, de 23
+4x=6 (18 desenhos)       | trava: acaso 19.0% atento 4.5% | pares 7.1, com 1 ou 2 só: 9.6% | gerar 0.05/0.2 ms, até 1 tentativas | dica 0.21/1.0 ms (não sei 0/67) | ao travar: sobram 16; rearranjar 0.03/0.0 ms, muda lugar 0.0%; voltar 11.0 jogadas (máx 20), 0.4/1 ms, não sei 0, voltou ao começo 5, de 38
+4x=9 (15 desenhos)       | trava: acaso 22.5% atento 6.5% | pares 8.3, com 1 ou 2 só: 8.4% | gerar 0.05/0.4 ms, até 1 tentativas | dica 0.39/1.6 ms (não sei 0/67) | ao travar: sobram 14; rearranjar 0.02/0.2 ms, muda lugar 0.0%; voltar 11.7 jogadas (máx 20), 0.6/2 ms, não sei 0, voltou ao começo 6, de 45
+4x=12 (12 desenhos)      | trava: acaso 32.5% atento 9.5% | pares 9.1, com 1 ou 2 só: 8.0% | gerar 0.05/0.2 ms, até 1 tentativas | dica 0.65/2.6 ms (não sei 0/67) | ao travar: sobram 12; rearranjar 0.02/0.0 ms, muda lugar 0.0%; voltar 11.6 jogadas (máx 20), 1.2/4 ms, não sei 0, voltou ao começo 7, de 65

@@ -1,0 +1,3 @@
+media-ilha    facil    média 0.2 ms, pior 3 ms, até 1 sorteios, fora da faixa 0/80 | trava: acaso 0%, atento 0%
+media-ilha    medio    média 16.0 ms, pior 64 ms, até 12 sorteios, fora da faixa 0/80 | trava: acaso 27%, atento 23%
+media-ilha    dificil  média 17.1 ms, pior 69 ms, até 16 sorteios, fora da faixa 0/80 | trava: acaso 45%, atento 67%

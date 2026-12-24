@@ -1,0 +1,6 @@
+longa-vila    facil    acaso   avisos por partida 0.0 (em 0% das partidas) | conta por jogada 0.02 ms, pior 1 ms, "não sei" 0 de 5200 | sem aviso: trava 0%
+longa-vila    facil    atento  avisos por partida 0.0 (em 0% das partidas) | conta por jogada 0.02 ms, pior 1 ms, "não sei" 0 de 5200 | sem aviso: trava 0%
+longa-vila    medio    acaso   avisos por partida 0.5 (em 21% das partidas) | conta por jogada 0.41 ms, pior 4 ms, "não sei" 0 de 5246 | sem aviso: trava 25%, na jogada 44, e o erro foi 27 jogadas antes
+longa-vila    medio    atento  avisos por partida 0.3 (em 19% das partidas) | conta por jogada 0.80 ms, pior 44 ms, "não sei" 0 de 5231 | sem aviso: trava 16%, na jogada 48, e o erro foi 16 jogadas antes
+longa-vila    dificil  acaso   avisos por partida 1.0 (em 47% das partidas) | conta por jogada 1.70 ms, pior 16 ms, "não sei" 0 de 5299 | sem aviso: trava 52%, na jogada 46, e o erro foi 25 jogadas antes
+longa-vila    dificil  atento  avisos por partida 1.8 (em 61% das partidas) | conta por jogada 1.79 ms, pior 11 ms, "não sei" 0 de 5379 | sem aviso: trava 65%, na jogada 50, e o erro foi 27 jogadas antes

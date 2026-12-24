@@ -1,0 +1,5 @@
+
+== curta-janela, 48 peças, 250 tabuleiros por linha
+4x= 0: trava 0%: 100% dos tabuleiros, trava 1-20%: 0% dos tabuleiros, trava 21-45%: 0% dos tabuleiros, trava 46-75%: 0% dos tabuleiros, trava 76-100%: 0% dos tabuleiros | medir um tabuleiro: 2.5 ms | peças livres à vista 15.4, pares 5.4
+4x= 6: trava 0%: 90% dos tabuleiros, trava 1-20%: 4% dos tabuleiros, trava 21-45%: 4% dos tabuleiros, trava 46-75%: 1% dos tabuleiros, trava 76-100%: 0% dos tabuleiros | medir um tabuleiro: 2.4 ms | peças livres à vista 14.2, pares 7.7
+4x=12: trava 0%: 68% dos tabuleiros, trava 1-20%: 12% dos tabuleiros, trava 21-45%: 9% dos tabuleiros, trava 46-75%: 6% dos tabuleiros, trava 76-100%: 4% dos tabuleiros | medir um tabuleiro: 2.6 ms | peças livres à vista 14.4, pares 9.6

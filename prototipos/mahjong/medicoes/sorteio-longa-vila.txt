@@ -1,0 +1,3 @@
+longa-vila    facil    média 0.2 ms, pior 2 ms, até 1 sorteios, fora da faixa 0/120 | trava: acaso 0%, atento 0%
+longa-vila    medio    média 27.0 ms, pior 133 ms, até 16 sorteios, fora da faixa 0/120 | trava: acaso 25%, atento 18%
+longa-vila    dificil  média 56.3 ms, pior 300 ms, até 37 sorteios, fora da faixa 0/120 | trava: acaso 51%, atento 66%

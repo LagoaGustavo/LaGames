@@ -1,0 +1,3 @@
+media-sanfona facil    média 0.2 ms, pior 2 ms, até 1 sorteios, fora da faixa 0/80 | trava: acaso 0%, atento 0%
+media-sanfona medio    média 12.9 ms, pior 49 ms, até 15 sorteios, fora da faixa 0/80 | trava: acaso 34%, atento 24%
+media-sanfona dificil  média 13.0 ms, pior 49 ms, até 14 sorteios, fora da faixa 0/80 | trava: acaso 56%, atento 62%

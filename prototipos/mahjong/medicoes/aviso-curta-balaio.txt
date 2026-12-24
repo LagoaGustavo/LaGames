@@ -1,0 +1,6 @@
+curta-balaio  facil    acaso   avisos por partida 0.0 (em 0% das partidas) | conta por jogada 0.02 ms, pior 1 ms, "não sei" 0 de 1440 | sem aviso: trava 0%
+curta-balaio  facil    atento  avisos por partida 0.0 (em 0% das partidas) | conta por jogada 0.01 ms, pior 0 ms, "não sei" 0 de 1440 | sem aviso: trava 0%
+curta-balaio  medio    acaso   avisos por partida 0.6 (em 27% das partidas) | conta por jogada 0.05 ms, pior 1 ms, "não sei" 0 de 1474 | sem aviso: trava 22%, na jogada 18, e o erro foi 11 jogadas antes
+curta-balaio  medio    atento  avisos por partida 0.3 (em 32% das partidas) | conta por jogada 0.08 ms, pior 1 ms, "não sei" 0 de 1459 | sem aviso: trava 28%, na jogada 19, e o erro foi 9 jogadas antes
+curta-balaio  dificil  acaso   avisos por partida 0.8 (em 47% das partidas) | conta por jogada 0.15 ms, pior 1 ms, "não sei" 0 de 1490 | sem aviso: trava 38%, na jogada 19, e o erro foi 13 jogadas antes
+curta-balaio  dificil  atento  avisos por partida 0.9 (em 62% das partidas) | conta por jogada 0.18 ms, pior 1 ms, "não sei" 0 de 1496 | sem aviso: trava 62%, na jogada 19, e o erro foi 12 jogadas antes

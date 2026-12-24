@@ -9,7 +9,8 @@ export default defineConfig({
     // Só com `npm run cobertura`: os motores do Sudoku e do Truco têm de ficar em 100% (design 7.8 de cada um),
     // e a lógica pura das manilhas, do gesto da mão, das dicas de primeira vez, do toque firme, dos
     // anúncios, dos arremessos, do roteiro dos efeitos, das preferências e da mão sem segurar do Truco também.
-    // O motor, a corrida e os anúncios do Letras (docs/fase-6-palavra.md) seguem a mesma regra.
+    // O motor, a corrida e os anúncios do Letras (docs/fase-6-palavra.md) seguem a mesma regra,
+    // e também o motor e o gesto do Connect, e o motor e o toque do Mahjong (docs/fase-8-mahjong.md).
     coverage: {
       provider: 'v8',
       include: [
@@ -30,6 +31,8 @@ export default defineConfig({
         'src/games/palavra/anuncios.ts',
         'src/games/connect/motor/**/*.ts',
         'src/games/connect/gesto.ts',
+        'src/games/mahjong/motor/**/*.ts',
+        'src/games/mahjong/toque.ts',
       ],
       exclude: ['**/*.test.ts'],
       reporter: ['text-summary', 'text'],

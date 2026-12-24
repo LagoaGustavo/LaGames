@@ -1,0 +1,6 @@
+media-sanfona facil    acaso   avisos por partida 0.0 (em 0% das partidas) | conta por jogada 0.02 ms, pior 1 ms, "não sei" 0 de 2100 | sem aviso: trava 0%
+media-sanfona facil    atento  avisos por partida 0.0 (em 0% das partidas) | conta por jogada 0.01 ms, pior 0 ms, "não sei" 0 de 2100 | sem aviso: trava 0%
+media-sanfona medio    acaso   avisos por partida 1.0 (em 45% das partidas) | conta por jogada 0.13 ms, pior 1 ms, "não sei" 0 de 2162 | sem aviso: trava 28%, na jogada 22, e o erro foi 16 jogadas antes
+media-sanfona medio    atento  avisos por partida 0.2 (em 17% das partidas) | conta por jogada 0.19 ms, pior 1 ms, "não sei" 0 de 2112 | sem aviso: trava 27%, na jogada 25, e o erro foi 13 jogadas antes
+media-sanfona dificil  acaso   avisos por partida 1.3 (em 62% das partidas) | conta por jogada 0.47 ms, pior 4 ms, "não sei" 0 de 2175 | sem aviso: trava 45%, na jogada 25, e o erro foi 18 jogadas antes
+media-sanfona dificil  atento  avisos por partida 1.4 (em 63% das partidas) | conta por jogada 0.54 ms, pior 5 ms, "não sei" 0 de 2186 | sem aviso: trava 65%, na jogada 28, e o erro foi 17 jogadas antes

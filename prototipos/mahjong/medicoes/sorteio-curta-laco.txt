@@ -1,0 +1,3 @@
+curta-laco    facil    média 0.2 ms, pior 2 ms, até 1 sorteios, fora da faixa 0/80 | trava: acaso 0%, atento 0%
+curta-laco    medio    média 31.5 ms, pior 108 ms, até 42 sorteios, fora da faixa 0/80 | trava: acaso 29%, atento 26%
+curta-laco    dificil  média 36.1 ms, pior 213 ms, até 112 sorteios, fora da faixa 0/80 | trava: acaso 44%, atento 58%

@@ -1,0 +1,6 @@
+curta-laco    facil    acaso   avisos por partida 0.0 (em 0% das partidas) | conta por jogada 0.02 ms, pior 1 ms, "não sei" 0 de 2500 | sem aviso: trava 0%
+curta-laco    facil    atento  avisos por partida 0.0 (em 0% das partidas) | conta por jogada 0.02 ms, pior 3 ms, "não sei" 0 de 2500 | sem aviso: trava 0%
+curta-laco    medio    acaso   avisos por partida 0.3 (em 20% das partidas) | conta por jogada 0.06 ms, pior 1 ms, "não sei" 0 de 2534 | sem aviso: trava 17%, na jogada 17, e o erro foi 11 jogadas antes
+curta-laco    medio    atento  avisos por partida 0.3 (em 22% das partidas) | conta por jogada 0.08 ms, pior 1 ms, "não sei" 0 de 2526 | sem aviso: trava 27%, na jogada 19, e o erro foi 11 jogadas antes
+curta-laco    dificil  acaso   avisos por partida 0.7 (em 37% das partidas) | conta por jogada 0.16 ms, pior 2 ms, "não sei" 0 de 2573 | sem aviso: trava 31%, na jogada 20, e o erro foi 13 jogadas antes
+curta-laco    dificil  atento  avisos por partida 1.1 (em 59% das partidas) | conta por jogada 0.19 ms, pior 12 ms, "não sei" 0 de 2605 | sem aviso: trava 55%, na jogada 21, e o erro foi 17 jogadas antes

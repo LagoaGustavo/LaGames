@@ -1,0 +1,5 @@
+
+== longa-morro, 104 peças, 250 tabuleiros por linha
+4x= 0: trava 0%: 100% dos tabuleiros, trava 1-20%: 0% dos tabuleiros, trava 21-45%: 0% dos tabuleiros, trava 46-75%: 0% dos tabuleiros, trava 76-100%: 0% dos tabuleiros | medir um tabuleiro: 6.8 ms | peças livres à vista 24.3, pares 6.7
+4x=13: trava 0%: 34% dos tabuleiros, trava 1-20%: 21% dos tabuleiros, trava 21-45%: 27% dos tabuleiros, trava 46-75%: 14% dos tabuleiros, trava 76-100%: 4% dos tabuleiros | medir um tabuleiro: 6.5 ms | peças livres à vista 23.2, pares 10.1
+4x=26: trava 0%: 12% dos tabuleiros, trava 1-20%: 28% dos tabuleiros, trava 21-45%: 30% dos tabuleiros, trava 46-75%: 17% dos tabuleiros, trava 76-100%: 12% dos tabuleiros | medir um tabuleiro: 6.8 ms | peças livres à vista 24.2, pares 12.5

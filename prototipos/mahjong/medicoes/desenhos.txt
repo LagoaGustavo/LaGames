@@ -1,0 +1,6 @@
+Clássico  claro  36 desenhos: 31 (3 de Ondas e 5 de Ondas), 33 (5 de Ondas e 8 de Ondas), 35 (6 de Ondas e 8 de Ondas)
+Clássico  escuro 36 desenhos: 25 (3 de Ondas e 5 de Ondas), 27 (5 de Ondas e 8 de Ondas), 28 (6 de Ondas e 8 de Ondas)
+Cordel    claro  36 desenhos: 64 (Coração e Coruja), 65 (Sol e Peixe), 65 (Pipa e Flor)
+Cordel    escuro 36 desenhos: 55 (Coração e Coruja), 56 (Pipa e Flor), 56 (Sol e Peixe)
+Feira     claro  20 desenhos: 40 (Manga e Pastel), 41 (Abacaxi e Cenoura), 43 (Abacaxi e Pastel)
+Feira     escuro 20 desenhos: 38 (Manga e Pastel), 40 (Abacaxi e Cenoura), 42 (Abacaxi e Pastel)

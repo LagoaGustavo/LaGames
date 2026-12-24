@@ -1,0 +1,3 @@
+longa-morro   facil    média 0.2 ms, pior 2 ms, até 1 sorteios, fora da faixa 0/120 | trava: acaso 0%, atento 0%
+longa-morro   medio    média 17.7 ms, pior 100 ms, até 12 sorteios, fora da faixa 0/120 | trava: acaso 26%, atento 19%
+longa-morro   dificil  média 22.9 ms, pior 145 ms, até 18 sorteios, fora da faixa 0/120 | trava: acaso 50%, atento 69%

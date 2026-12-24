@@ -1,0 +1,3 @@
+media-quintal facil    média 0.1 ms, pior 2 ms, até 1 sorteios, fora da faixa 0/80 | trava: acaso 0%, atento 0%
+media-quintal medio    média 19.6 ms, pior 78 ms, até 22 sorteios, fora da faixa 0/80 | trava: acaso 36%, atento 21%
+media-quintal dificil  média 28.2 ms, pior 123 ms, até 35 sorteios, fora da faixa 0/80 | trava: acaso 61%, atento 68%

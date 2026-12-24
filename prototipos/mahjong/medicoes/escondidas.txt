@@ -1,0 +1,14 @@
+curta-balaio  48 peças, 7 colunas, face 42 px: escondidas na abertura 0, com metade ou mais à vista 43 | Difícil: em 0 de 23 erros, a outra peça igual estava escondida
+curta-janela  48 peças, 7 colunas, face 42 px: escondidas na abertura 0, com metade ou mais à vista 42 | Difícil: em 0 de 29 erros, a outra peça igual estava escondida
+curta-laco    50 peças, 7 colunas, face 42 px: escondidas na abertura 0, com metade ou mais à vista 47 | Difícil: em 0 de 34 erros, a outra peça igual estava escondida
+curta-pipa    48 peças, 7 colunas, face 39 px: escondidas na abertura 0, com metade ou mais à vista 40 | Difícil: em 0 de 24 erros, a outra peça igual estava escondida
+media-ilha    72 peças, 7 colunas, face 39 px: escondidas na abertura 0, com metade ou mais à vista 52 | Difícil: em 0 de 31 erros, a outra peça igual estava escondida
+media-portao  72 peças, 7 colunas, face 39 px: escondidas na abertura 0, com metade ou mais à vista 54 | Difícil: em 0 de 40 erros, a outra peça igual estava escondida
+media-quintal 72 peças, 7 colunas, face 39 px: escondidas na abertura 0, com metade ou mais à vista 56 | Difícil: em 0 de 35 erros, a outra peça igual estava escondida
+media-sanfona 70 peças, 7 colunas, face 39 px: escondidas na abertura 0, com metade ou mais à vista 50 | Difícil: em 0 de 33 erros, a outra peça igual estava escondida
+media-ponte   72 peças, 8 colunas, face 36 px: escondidas na abertura 18, com metade ou mais à vista 48 | Difícil: em 28 de 39 erros, a outra peça igual estava escondida
+longa-morro   104 peças, 8 colunas, face 36 px: escondidas na abertura 44, com metade ou mais à vista 60 | Difícil: em 30 de 35 erros, a outra peça igual estava escondida
+longa-vila    104 peças, 8 colunas, face 35 px: escondidas na abertura 42, com metade ou mais à vista 62 | Difícil: em 26 de 31 erros, a outra peça igual estava escondida
+media-ponte 34 livres na abertura de 72
+longa-morro 36 livres na abertura de 104
+longa-vila 44 livres na abertura de 104

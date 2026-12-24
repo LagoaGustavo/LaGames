@@ -1,0 +1,3 @@
+curta-janela  facil    média 0.1 ms, pior 2 ms, até 1 sorteios, fora da faixa 0/80 | trava: acaso 0%, atento 0%
+curta-janela  medio    média 43.5 ms, pior 293 ms, até 95 sorteios, fora da faixa 0/80 | trava: acaso 35%, atento 23%
+curta-janela  dificil  média 24.3 ms, pior 105 ms, até 60 sorteios, fora da faixa 0/80 | trava: acaso 45%, atento 69%

@@ -1,0 +1,3 @@
+curta-balaio  facil    média 0.1 ms, pior 2 ms, até 1 sorteios, fora da faixa 0/80 | trava: acaso 0%, atento 0%
+curta-balaio  medio    média 23.4 ms, pior 141 ms, até 61 sorteios, fora da faixa 0/80 | trava: acaso 28%, atento 23%
+curta-balaio  dificil  média 12.6 ms, pior 104 ms, até 40 sorteios, fora da faixa 0/80 | trava: acaso 44%, atento 68%

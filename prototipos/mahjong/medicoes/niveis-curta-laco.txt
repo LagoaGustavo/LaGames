@@ -1,0 +1,5 @@
+
+== curta-laco, 50 peças, 250 tabuleiros por linha
+4x= 0: trava 0%: 100% dos tabuleiros, trava 1-20%: 0% dos tabuleiros, trava 21-45%: 0% dos tabuleiros, trava 46-75%: 0% dos tabuleiros, trava 76-100%: 0% dos tabuleiros | medir um tabuleiro: 2.9 ms | peças livres à vista 13.8, pares 4.7
+4x= 6: trava 0%: 89% dos tabuleiros, trava 1-20%: 2% dos tabuleiros, trava 21-45%: 5% dos tabuleiros, trava 46-75%: 3% dos tabuleiros, trava 76-100%: 0% dos tabuleiros | medir um tabuleiro: 2.4 ms | peças livres à vista 12.9, pares 6.8
+4x=12: trava 0%: 68% dos tabuleiros, trava 1-20%: 16% dos tabuleiros, trava 21-45%: 10% dos tabuleiros, trava 46-75%: 4% dos tabuleiros, trava 76-100%: 2% dos tabuleiros | medir um tabuleiro: 2.7 ms | peças livres à vista 13.2, pares 8.5

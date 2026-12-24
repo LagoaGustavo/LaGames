@@ -1,0 +1,6 @@
+media-ponte   facil    acaso   avisos por partida 0.0 (em 0% das partidas) | conta por jogada 0.02 ms, pior 1 ms, "não sei" 0 de 3600 | sem aviso: trava 0%
+media-ponte   facil    atento  avisos por partida 0.0 (em 0% das partidas) | conta por jogada 0.01 ms, pior 0 ms, "não sei" 0 de 3600 | sem aviso: trava 0%
+media-ponte   medio    acaso   avisos por partida 0.5 (em 27% das partidas) | conta por jogada 0.15 ms, pior 2 ms, "não sei" 0 de 3647 | sem aviso: trava 34%, na jogada 30, e o erro foi 20 jogadas antes
+media-ponte   medio    atento  avisos por partida 0.3 (em 19% das partidas) | conta por jogada 0.26 ms, pior 2 ms, "não sei" 0 de 3626 | sem aviso: trava 24%, na jogada 32, e o erro foi 13 jogadas antes
+media-ponte   dificil  acaso   avisos por partida 1.7 (em 65% das partidas) | conta por jogada 0.63 ms, pior 21 ms, "não sei" 0 de 3768 | sem aviso: trava 61%, na jogada 32, e o erro foi 20 jogadas antes
+media-ponte   dificil  atento  avisos por partida 1.6 (em 77% das partidas) | conta por jogada 0.68 ms, pior 6 ms, "não sei" 0 de 3765 | sem aviso: trava 71%, na jogada 32, e o erro foi 22 jogadas antes

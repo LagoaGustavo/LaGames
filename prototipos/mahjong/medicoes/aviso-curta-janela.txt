@@ -1,0 +1,6 @@
+curta-janela  facil    acaso   avisos por partida 0.0 (em 0% das partidas) | conta por jogada 0.02 ms, pior 1 ms, "não sei" 0 de 2400 | sem aviso: trava 0%
+curta-janela  facil    atento  avisos por partida 0.0 (em 0% das partidas) | conta por jogada 0.01 ms, pior 1 ms, "não sei" 0 de 2400 | sem aviso: trava 0%
+curta-janela  medio    acaso   avisos por partida 0.5 (em 32% das partidas) | conta por jogada 0.06 ms, pior 1 ms, "não sei" 0 de 2445 | sem aviso: trava 33%, na jogada 15, e o erro foi 11 jogadas antes
+curta-janela  medio    atento  avisos por partida 0.3 (em 27% das partidas) | conta por jogada 0.07 ms, pior 1 ms, "não sei" 0 de 2429 | sem aviso: trava 25%, na jogada 19, e o erro foi 13 jogadas antes
+curta-janela  dificil  acaso   avisos por partida 0.9 (em 53% das partidas) | conta por jogada 0.14 ms, pior 1 ms, "não sei" 0 de 2490 | sem aviso: trava 50%, na jogada 18, e o erro foi 15 jogadas antes
+curta-janela  dificil  atento  avisos por partida 0.8 (em 60% das partidas) | conta por jogada 0.17 ms, pior 1 ms, "não sei" 0 de 2485 | sem aviso: trava 55%, na jogada 19, e o erro foi 17 jogadas antes

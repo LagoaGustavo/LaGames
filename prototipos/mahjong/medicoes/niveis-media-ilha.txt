@@ -1,0 +1,5 @@
+
+== media-ilha, 72 peças, 250 tabuleiros por linha
+4x= 0: trava 0%: 100% dos tabuleiros, trava 1-20%: 0% dos tabuleiros, trava 21-45%: 0% dos tabuleiros, trava 46-75%: 0% dos tabuleiros, trava 76-100%: 0% dos tabuleiros | medir um tabuleiro: 4.7 ms | peças livres à vista 19.6, pares 6.2
+4x= 9: trava 0%: 60% dos tabuleiros, trava 1-20%: 16% dos tabuleiros, trava 21-45%: 14% dos tabuleiros, trava 46-75%: 7% dos tabuleiros, trava 76-100%: 3% dos tabuleiros | medir um tabuleiro: 4.0 ms | peças livres à vista 18.3, pares 8.8
+4x=18: trava 0%: 32% dos tabuleiros, trava 1-20%: 22% dos tabuleiros, trava 21-45%: 19% dos tabuleiros, trava 46-75%: 18% dos tabuleiros, trava 76-100%: 8% dos tabuleiros | medir um tabuleiro: 4.3 ms | peças livres à vista 18.9, pares 11.2

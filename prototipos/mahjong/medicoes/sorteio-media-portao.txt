@@ -1,0 +1,3 @@
+media-portao  facil    média 0.2 ms, pior 2 ms, até 1 sorteios, fora da faixa 0/80 | trava: acaso 0%, atento 0%
+media-portao  medio    média 39.9 ms, pior 309 ms, até 43 sorteios, fora da faixa 0/80 | trava: acaso 36%, atento 25%
+media-portao  dificil  média 23.2 ms, pior 61 ms, até 15 sorteios, fora da faixa 0/80 | trava: acaso 61%, atento 62%

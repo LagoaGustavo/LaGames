@@ -1,0 +1,6 @@
+media-ilha    facil    acaso   avisos por partida 0.0 (em 0% das partidas) | conta por jogada 0.03 ms, pior 1 ms, "não sei" 0 de 3600 | sem aviso: trava 0%
+media-ilha    facil    atento  avisos por partida 0.0 (em 0% das partidas) | conta por jogada 0.02 ms, pior 0 ms, "não sei" 0 de 3600 | sem aviso: trava 0%
+media-ilha    medio    acaso   avisos por partida 0.6 (em 30% das partidas) | conta por jogada 0.20 ms, pior 2 ms, "não sei" 0 de 3663 | sem aviso: trava 28%, na jogada 26, e o erro foi 17 jogadas antes
+media-ilha    medio    atento  avisos por partida 0.3 (em 20% das partidas) | conta por jogada 0.26 ms, pior 2 ms, "não sei" 0 de 3626 | sem aviso: trava 23%, na jogada 30, e o erro foi 11 jogadas antes
+media-ilha    dificil  acaso   avisos por partida 1.2 (em 51% das partidas) | conta por jogada 0.54 ms, pior 6 ms, "não sei" 0 de 3717 | sem aviso: trava 54%, na jogada 29, e o erro foi 20 jogadas antes
+media-ilha    dificil  atento  avisos por partida 1.4 (em 66% das partidas) | conta por jogada 0.61 ms, pior 5 ms, "não sei" 0 de 3740 | sem aviso: trava 69%, na jogada 32, e o erro foi 18 jogadas antes

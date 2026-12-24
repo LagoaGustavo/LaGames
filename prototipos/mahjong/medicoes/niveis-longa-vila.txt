@@ -1,0 +1,5 @@
+
+== longa-vila, 104 peças, 250 tabuleiros por linha
+4x= 0: trava 0%: 100% dos tabuleiros, trava 1-20%: 0% dos tabuleiros, trava 21-45%: 0% dos tabuleiros, trava 46-75%: 0% dos tabuleiros, trava 76-100%: 0% dos tabuleiros | medir um tabuleiro: 7.5 ms | peças livres à vista 28.7, pares 9.0
+4x=13: trava 0%: 54% dos tabuleiros, trava 1-20%: 21% dos tabuleiros, trava 21-45%: 16% dos tabuleiros, trava 46-75%: 8% dos tabuleiros, trava 76-100%: 2% dos tabuleiros | medir um tabuleiro: 7.1 ms | peças livres à vista 26.6, pares 13.3
+4x=26: trava 0%: 37% dos tabuleiros, trava 1-20%: 32% dos tabuleiros, trava 21-45%: 18% dos tabuleiros, trava 46-75%: 9% dos tabuleiros, trava 76-100%: 4% dos tabuleiros | medir um tabuleiro: 7.6 ms | peças livres à vista 27.2, pares 16.9

@@ -1,0 +1,8 @@
+
+== longa-vila: 104 peças, 8 x 9, 3 camadas, 200 tabuleiros por linha
+4x = quantos desenhos aparecem 4 vezes; "pares" = pares à vista por jogada, do jogador atento
+4x=0 (52 desenhos)       | trava: acaso 0.0% atento 0.0% | pares 8.9, com 1 ou 2 só: 4.4% | gerar 0.17/2.5 ms, até 1 tentativas | dica 0.08/0.8 ms (não sei 0/67) | 
+4x=7 (45 desenhos)       | trava: acaso 12.5% atento 9.5% | pares 11.1, com 1 ou 2 só: 6.2% | gerar 0.13/0.4 ms, até 1 tentativas | dica 0.29/2.2 ms (não sei 0/67) | ao travar: sobram 10; rearranjar 0.10/0.5 ms, muda lugar 36.0%; voltar 31.8 jogadas (máx 48), 0.9/4 ms, não sei 0, voltou ao começo 1, de 25
+4x=13 (39 desenhos)      | trava: acaso 21.0% atento 14.0% | pares 12.8, com 1 ou 2 só: 5.0% | gerar 0.12/0.3 ms, até 1 tentativas | dica 0.74/3.5 ms (não sei 0/67) | ao travar: sobram 18; rearranjar 0.06/0.3 ms, muda lugar 23.8%; voltar 30.3 jogadas (máx 50), 2.4/11 ms, não sei 0, voltou ao começo 2, de 42
+4x=20 (32 desenhos)      | trava: acaso 28.5% atento 15.5% | pares 14.4, com 1 ou 2 só: 4.7% | gerar 0.10/0.2 ms, até 1 tentativas | dica 1.70/6.1 ms (não sei 0/67) | ao travar: sobram 17; rearranjar 0.04/0.2 ms, muda lugar 17.5%; voltar 24.3 jogadas (máx 49), 3.6/11 ms, não sei 0, voltou ao começo 0, de 57
+4x=26 (26 desenhos)      | trava: acaso 33.0% atento 21.5% | pares 16.2, com 1 ou 2 só: 4.5% | gerar 0.11/0.5 ms, até 1 tentativas | dica 2.27/9.6 ms (não sei 0/67) | ao travar: sobram 14; rearranjar 0.06/0.3 ms, muda lugar 28.8%; voltar 25.2 jogadas (máx 51), 4.3/20 ms, não sei 0, voltou ao começo 2, de 66

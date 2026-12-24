@@ -1,0 +1,60 @@
+/**
+ * O desafio do dia: o mesmo em todos os celulares na mesma data. A data é a LOCAL do celular, em texto
+ * 'AAAA-MM-DD' (src/core/data.ts). Dela saem a versão do sorteio e a semente; os três primeiros sorteios escolhem
+ * tamanho, nível e formação, e a busca da mesa segue com o mesmo sorteador. Nada aqui lê o relógio.
+ */
+import { hash32, mulberry32 } from './aleatorio';
+import { TAMANHOS, type Formacao } from './geometria';
+import { criarBusca, type Busca } from './gerador';
+import { NIVEIS, VERSOES, regrasDaVersao, type Nivel, type Versao } from './niveis';
+
+/** O primeiro desafio: dá para jogar os dias passados a partir daqui. */
+export const PRIMEIRO_DIA = '2026-12-23';
+
+const FORMATO = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+export function diasDoMes(ano: number, mes: number): number {
+  if (mes === 2) return (ano % 4 === 0 && ano % 100 !== 0) || ano % 400 === 0 ? 29 : 28;
+  return [4, 6, 9, 11].includes(mes) ? 30 : 31;
+}
+
+/** Uma data que existe no calendário. */
+export function ehData(texto: unknown): texto is string {
+  const p = typeof texto === 'string' ? FORMATO.exec(texto) : null;
+  if (!p) return false;
+  const [ano, mes, dia] = [Number(p[1]), Number(p[2]), Number(p[3])];
+  return mes >= 1 && mes <= 12 && dia >= 1 && dia <= diasDoMes(ano, mes);
+}
+
+/** A versão do sorteio que vale numa data. Antes da primeira linha da tabela, vale a primeira. */
+export function versaoDe(data: string, tabela: readonly Pick<Versao, 'versao' | 'desde'>[] = VERSOES): number {
+  let vale = tabela[0];
+  for (const linha of tabela) if (linha.desde <= data) vale = linha;
+  return vale.versao;
+}
+
+export function sementeDoDia(data: string): number {
+  if (!ehData(data)) throw new Error(`Data fora do formato AAAA-MM-DD: "${data}".`);
+  return hash32(`mahjong-diario:${versaoDe(data)}:${data}`);
+}
+
+function comecar(data: string) {
+  const sorteio = mulberry32(sementeDoDia(data));
+  const um = <T>(lista: readonly T[]) => lista[Math.floor(sorteio() * lista.length)];
+  const versao = versaoDe(data);
+  const tamanho = um(TAMANHOS);
+  const nivel = um(NIVEIS);
+  const formacao = um(regrasDaVersao(versao).formacoes[tamanho]);
+  return { formacao, nivel, versao, sorteio };
+}
+
+/** A formação (que diz o tamanho) e o nível de um dia, sem gerar a mesa. */
+export function sorteioDoDia(data: string): { formacao: Formacao; nivel: Nivel } {
+  const { formacao, nivel } = comecar(data);
+  return { formacao, nivel };
+}
+
+export function criarBuscaDoDia(data: string): Busca {
+  const { formacao, nivel, sorteio, versao } = comecar(data);
+  return criarBusca(formacao, nivel, sorteio, versao);
+}

@@ -1,0 +1,3 @@
+curta-pipa    facil    média 0.1 ms, pior 2 ms, até 1 sorteios, fora da faixa 0/80 | trava: acaso 0%, atento 0%
+curta-pipa    medio    média 14.3 ms, pior 40 ms, até 15 sorteios, fora da faixa 0/80 | trava: acaso 29%, atento 22%
+curta-pipa    dificil  média 13.6 ms, pior 61 ms, até 22 sorteios, fora da faixa 0/80 | trava: acaso 40%, atento 65%

@@ -1,0 +1,69 @@
+Face da peça em px (largura x altura), com 8 px de margem e 158 px para topo e botões
+curta-janela   320 x 568: 42 x 53   360 x 640: 47 x 59   360 x 780: 47 x 59   390 x 844: 51 x 64
+curta-laco     320 x 568: 42 x 53   360 x 640: 47 x 59   360 x 780: 47 x 59   390 x 844: 51 x 64
+media-ilha     320 x 568: 39 x 49   360 x 640: 46 x 58   360 x 780: 46 x 58   390 x 844: 50 x 63
+curta-pipa     320 x 568: 39 x 49   360 x 640: 46 x 58   360 x 780: 47 x 59   390 x 844: 51 x 64
+curta-balaio   320 x 568: 42 x 53   360 x 640: 47 x 59   360 x 780: 47 x 59   390 x 844: 51 x 64
+media-sanfona  320 x 568: 39 x 49   360 x 640: 46 x 58   360 x 780: 46 x 58   390 x 844: 50 x 63
+media-portao   320 x 568: 39 x 49   360 x 640: 46 x 58   360 x 780: 46 x 58   390 x 844: 50 x 63
+media-quintal  320 x 568: 39 x 49   360 x 640: 46 x 58   360 x 780: 46 x 58   390 x 844: 50 x 63
+
+Toque em peça livre, 320 x 568, 20.000 toques por linha. Desvio do dedo em mm (suposição, ver LEIAME)
+curta-janela  peça 42 px, desvio 1.5 mm, folga  0 px: certo 97.0%, nada 2.5%, outra peça 0.5%
+curta-janela  peça 42 px, desvio 1.5 mm, folga  8 px: certo 99.3%, nada 0.2%, outra peça 0.5%
+curta-janela  peça 42 px, desvio 1.5 mm, folga 14 px: certo 99.4%, nada 0.0%, outra peça 0.5%
+curta-janela  peça 42 px, desvio 2 mm, folga  0 px: certo 87.3%, nada 10.5%, outra peça 2.1%
+curta-janela  peça 42 px, desvio 2 mm, folga  8 px: certo 95.3%, nada 2.2%, outra peça 2.5%
+curta-janela  peça 42 px, desvio 2 mm, folga 14 px: certo 97.0%, nada 0.5%, outra peça 2.5%
+curta-laco    peça 42 px, desvio 1.5 mm, folga  0 px: certo 97.0%, nada 2.6%, outra peça 0.5%
+curta-laco    peça 42 px, desvio 1.5 mm, folga  8 px: certo 99.3%, nada 0.2%, outra peça 0.5%
+curta-laco    peça 42 px, desvio 1.5 mm, folga 14 px: certo 99.5%, nada 0.0%, outra peça 0.5%
+curta-laco    peça 42 px, desvio 2 mm, folga  0 px: certo 86.9%, nada 11.0%, outra peça 2.2%
+curta-laco    peça 42 px, desvio 2 mm, folga  8 px: certo 95.5%, nada 2.0%, outra peça 2.5%
+curta-laco    peça 42 px, desvio 2 mm, folga 14 px: certo 96.9%, nada 0.5%, outra peça 2.6%
+media-ilha    peça 39 px, desvio 1.5 mm, folga  0 px: certo 95.2%, nada 4.2%, outra peça 0.6%
+media-ilha    peça 39 px, desvio 1.5 mm, folga  8 px: certo 98.9%, nada 0.3%, outra peça 0.8%
+media-ilha    peça 39 px, desvio 1.5 mm, folga 14 px: certo 99.1%, nada 0.0%, outra peça 0.9%
+media-ilha    peça 39 px, desvio 2 mm, folga  0 px: certo 82.8%, nada 14.3%, outra peça 2.8%
+media-ilha    peça 39 px, desvio 2 mm, folga  8 px: certo 94.2%, nada 2.5%, outra peça 3.3%
+media-ilha    peça 39 px, desvio 2 mm, folga 14 px: certo 95.5%, nada 0.6%, outra peça 4.0%
+curta-pipa    peça 39 px, desvio 1.5 mm, folga  0 px: certo 95.0%, nada 4.3%, outra peça 0.8%
+curta-pipa    peça 39 px, desvio 1.5 mm, folga  8 px: certo 98.7%, nada 0.4%, outra peça 0.9%
+curta-pipa    peça 39 px, desvio 1.5 mm, folga 14 px: certo 99.1%, nada 0.0%, outra peça 0.9%
+curta-pipa    peça 39 px, desvio 2 mm, folga  0 px: certo 83.0%, nada 14.2%, outra peça 2.8%
+curta-pipa    peça 39 px, desvio 2 mm, folga  8 px: certo 93.8%, nada 2.9%, outra peça 3.3%
+curta-pipa    peça 39 px, desvio 2 mm, folga 14 px: certo 95.8%, nada 0.7%, outra peça 3.5%
+curta-balaio  peça 42 px, desvio 1.5 mm, folga  0 px: certo 96.7%, nada 2.7%, outra peça 0.6%
+curta-balaio  peça 42 px, desvio 1.5 mm, folga  8 px: certo 99.2%, nada 0.1%, outra peça 0.6%
+curta-balaio  peça 42 px, desvio 1.5 mm, folga 14 px: certo 99.4%, nada 0.0%, outra peça 0.6%
+curta-balaio  peça 42 px, desvio 2 mm, folga  0 px: certo 87.6%, nada 10.1%, outra peça 2.3%
+curta-balaio  peça 42 px, desvio 2 mm, folga  8 px: certo 95.5%, nada 1.9%, outra peça 2.6%
+curta-balaio  peça 42 px, desvio 2 mm, folga 14 px: certo 96.7%, nada 0.5%, outra peça 2.8%
+media-sanfona peça 39 px, desvio 1.5 mm, folga  0 px: certo 95.0%, nada 4.4%, outra peça 0.7%
+media-sanfona peça 39 px, desvio 1.5 mm, folga  8 px: certo 99.1%, nada 0.4%, outra peça 0.5%
+media-sanfona peça 39 px, desvio 1.5 mm, folga 14 px: certo 99.3%, nada 0.0%, outra peça 0.6%
+media-sanfona peça 39 px, desvio 2 mm, folga  0 px: certo 82.9%, nada 15.2%, outra peça 2.0%
+media-sanfona peça 39 px, desvio 2 mm, folga  8 px: certo 94.4%, nada 2.9%, outra peça 2.6%
+media-sanfona peça 39 px, desvio 2 mm, folga 14 px: certo 96.2%, nada 0.7%, outra peça 3.1%
+media-portao  peça 39 px, desvio 1.5 mm, folga  0 px: certo 95.0%, nada 4.1%, outra peça 0.8%
+media-portao  peça 39 px, desvio 1.5 mm, folga  8 px: certo 98.7%, nada 0.4%, outra peça 0.9%
+media-portao  peça 39 px, desvio 1.5 mm, folga 14 px: certo 99.2%, nada 0.0%, outra peça 0.8%
+media-portao  peça 39 px, desvio 2 mm, folga  0 px: certo 83.3%, nada 13.3%, outra peça 3.4%
+media-portao  peça 39 px, desvio 2 mm, folga  8 px: certo 93.5%, nada 2.8%, outra peça 3.7%
+media-portao  peça 39 px, desvio 2 mm, folga 14 px: certo 95.4%, nada 0.6%, outra peça 4.0%
+media-quintal peça 39 px, desvio 1.5 mm, folga  0 px: certo 95.2%, nada 4.1%, outra peça 0.7%
+media-quintal peça 39 px, desvio 1.5 mm, folga  8 px: certo 98.9%, nada 0.4%, outra peça 0.7%
+media-quintal peça 39 px, desvio 1.5 mm, folga 14 px: certo 99.3%, nada 0.0%, outra peça 0.7%
+media-quintal peça 39 px, desvio 2 mm, folga  0 px: certo 82.8%, nada 14.4%, outra peça 2.8%
+media-quintal peça 39 px, desvio 2 mm, folga  8 px: certo 93.4%, nada 3.2%, outra peça 3.5%
+media-quintal peça 39 px, desvio 2 mm, folga 14 px: certo 95.8%, nada 0.7%, outra peça 3.4%
+
+Segundo toque, com a primeira peça já escolhida; desvio 2 mm, folga 14 px. "Par" = a peça igual atrai o dedo
+curta-janela  acerta o par: sem atrair 96.7%, atraindo 99.3% | trocar de peça de propósito 95.9%
+curta-laco    acerta o par: sem atrair 97.1%, atraindo 99.3% | trocar de peça de propósito 96.0%
+media-ilha    acerta o par: sem atrair 96.2%, atraindo 99.1% | trocar de peça de propósito 95.0%
+curta-pipa    acerta o par: sem atrair 95.6%, atraindo 99.1% | trocar de peça de propósito 94.1%
+curta-balaio  acerta o par: sem atrair 97.2%, atraindo 99.4% | trocar de peça de propósito 95.9%
+media-sanfona acerta o par: sem atrair 96.7%, atraindo 99.0% | trocar de peça de propósito 95.9%
+media-portao  acerta o par: sem atrair 95.7%, atraindo 99.0% | trocar de peça de propósito 94.6%
+media-quintal acerta o par: sem atrair 96.0%, atraindo 99.0% | trocar de peça de propósito 95.3%
