@@ -1,0 +1,5 @@
+frio: código 0.6 · ler arquivos 0.9 · montar a roda 1.8 · primeira fase (7 e 12) 6.2 · lista de 35105 reconhecidas 11.4 · total 20.9 ms
+frio: código 0.6 · ler arquivos 1.0 · montar a roda 1.8 · primeira fase (7 e 12) 7.2 · lista de 35105 reconhecidas 11.9 · total 22.5 ms
+frio: código 0.6 · ler arquivos 0.9 · montar a roda 1.8 · primeira fase (7 e 12) 8.8 · lista de 35105 reconhecidas 12.2 · total 24.5 ms
+frio: código 0.6 · ler arquivos 0.9 · montar a roda 1.7 · primeira fase (7 e 12) 7.1 · lista de 35105 reconhecidas 12.3 · total 22.7 ms
+frio: código 0.6 · ler arquivos 1.0 · montar a roda 1.7 · primeira fase (7 e 12) 5.1 · lista de 35105 reconhecidas 11.9 · total 20.3 ms

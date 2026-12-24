@@ -1,0 +1,6 @@
+# Contagem da fonte, candidatas e cortes: nunca publicar (estudo, 5.3).
+privado/
+# Fotos soltas do design: só as folhas entram no git. capturar.mjs refaz todas.
+capturas/ciranda/*
+!capturas/ciranda/folha-*.png
+!capturas/ciranda/icones.png

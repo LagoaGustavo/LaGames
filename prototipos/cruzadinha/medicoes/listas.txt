@@ -1,0 +1,16 @@
+Lidas e aprovadas 3081. Na lista 3022; cabem em alguma roda 3011 (3: 83 · 4: 358 · 5: 817 · 6: 812 · 7: 941)
+Rodas: 2424, montadas em 31 ms; tiradas por formar palavra proibida: suporte
+5 letras: rodas que aguentam 3 palavras: 405 · 4 palavras: 233 · 5 palavras: 128 · 6 palavras: 111 · 7 palavras: 60 · 8 palavras: 30
+6 letras: rodas que aguentam 3 palavras: 668 · 4 palavras: 563 · 5 palavras: 460 · 6 palavras: 434 · 7 palavras: 349 · 8 palavras: 275 · 9 palavras: 256 · 10 palavras: 195 · 11 palavras: 146 · 12 palavras: 131
+7 letras: rodas que aguentam 3 palavras: 869 · 4 palavras: 816 · 5 palavras: 738 · 6 palavras: 718 · 7 palavras: 651 · 8 palavras: 594 · 9 palavras: 571 · 10 palavras: 508 · 11 palavras: 452 · 12 palavras: 429
+Palavras que aparecem nas medidas-padrão (5/4, 6/6, 7/8): 2217
+Reconhecidas: 35105 (32094 fora da grade), 1275 com duas grafias, 71 caladas, 65 novas escritas por nós. 237 KB no disco, 87 KB com gzip
+  faca → faca / faça
+  coco → coco
+  avo → avó / avô
+  louca → louça
+  marco → marco / março
+  cocos → cocos / cocós
+  morte → ~morte
+  pix → pix
+  branco → não vale

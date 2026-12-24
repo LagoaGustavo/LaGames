@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img">
+  <title>Ciranda</title>
+  <rect width="512" height="512" rx="114" fill="#A81E57"/>
+  <polyline points="349.8,367.8 225.6,398.8 124.8,320.0 124.8,192.0 225.6,113.2 349.8,144.2" fill="none" stroke="#FFC247" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="349.8" cy="367.8" r="50" fill="#FFF3E6"/>
+  <circle cx="225.6" cy="398.8" r="50" fill="#FFF3E6"/>
+  <circle cx="124.8" cy="320.0" r="50" fill="#FFF3E6"/>
+  <circle cx="124.8" cy="192.0" r="50" fill="#FFF3E6"/>
+  <circle cx="225.6" cy="113.2" r="50" fill="#FFF3E6"/>
+  <circle cx="349.8" cy="144.2" r="50" fill="#FFF3E6"/>
+</svg>

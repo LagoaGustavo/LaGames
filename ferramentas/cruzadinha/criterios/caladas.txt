@@ -1,0 +1,26 @@
+# Palavras que o jogo reconhece e deixa passar em silêncio: sem som, sem recado e sem contar como extra.
+# Palavrão, sexo, insulto e tema pesado. O arquivo existe para calar estas palavras, não para divulgá-las.
+#
+# Sem acento, vale para toda grafia com as mesmas letras; com acento, só para aquela (cocô, não coco).
+# "*" no fim: tudo o que começa assim. "=" no começo: exceção, nunca é calada.
+# Palavrão e grosseria
+cocô cocôs bunda bundas bundão bosta* bostei merda* merdos* porra* caralh* cu cus foder fode* fodi* fodo foda* fudi* fude* puta putas puto putos putao putais putaria* cago cagou caga* cague* cago* cagoes mijo mijos mijou mijao mija* mije* peid* piroc* broxa* brocha* xoxota* xota xotas boquet* boceta* buceta* jeba* benga bengas bronha* chupa chupe chupar chupou chupei chupada punhet*
+# Sexo
+sexo sexos sexual sexuais sexy tesao tesoes tesud* tesona tesonas tesum transar transa* transou transei transe trepar trepa* trepo trepe trepes trepou trepei gozar goza* gozo gozos gozou gozei goze penis vagina* vulva* anus anal anais coito coitos esperma* semen porno* tarad* tara taras orgia orgias orgie suruba* tetuda* glande* michê
+# Insulto
+nazi* negrada crioul* judiar veado* veada* viado* viada* corno* corna* marica* vadia* vadio* vadie
+# Tema pesado
+mort* =mortal =mortais morr* =morro =morros morrao matar matou matei matador* matanca* enterro enterros cadaver cancer cancer* abort* tumor* aids lepra* 
+# Da leitura completa das 31.883 reconhecidas fora da grade, em 23/12/2026
+bacanal biba bolino bosto cabrão caolha caolho chana chota coita coitai coitam coitar coitas coite coitei coitem colhão cona conas conaça conaças
+cópula corneai corneia coxo crioilo curra curras curre curres degola droga drogam drogar drogas drogo ebola enrabo fálica fálico falos fornica
+grelo grelão hímen gorda gordas gordo gordão japa jeca manca manco mané manés luto matado matai matais matará matarei mateis matem mulato mutilo
+nádega narco noia noias óbito ópio ópios orgiam orgiar orgiei orgiem orgio pedo pedos perneta pica picas pólio púbico rabão rabeta ralé toba tobas
+sexou sexa sexe sexes sexua sexuo sarra sarrai sarrar sarrara sarre sarrei uretra sádico sida sepse sepsia tétano tifo tifos
+# Do teste de aceite, em 23/12/2026: a grafia sem acento e as flexões que faltavam das de cima
+bostou copula matara matari miche vadies polio rale mane manes rabao rabudo rabudos rabuda rabudas tetani puti
+corne corneis cornei cornem cornes felai felar felei felou grela grelai grelam grelar grelara grele
+opio opia opiada opiai opiam opiar opiara opiaras opias opiasse opie opiei opiem opies
+negao negoes negona negonas
+# Fora do dicionário, mas todo mundo lê: também em silêncio, e nunca legíveis em volta
+merdao merdos fodase tetao tetoes cuzao cuzoes boiola boiolas baitola traveco sapatao xereca xana xanas

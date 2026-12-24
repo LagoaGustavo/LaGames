@@ -1,0 +1,1 @@
+1942 rodas. 222222 envios de palavras reconhecidas: 0 recusadas, 0 caladas que falariam. 21428 palavras de grade: 0 fora da lista de reconhecidas

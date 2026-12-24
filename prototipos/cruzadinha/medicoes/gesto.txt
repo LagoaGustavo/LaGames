@@ -1,0 +1,31 @@
+Regras do gesto: 84 de 84, com 5, 6 e 7 letras em 4 tamanhos de roda
+
+Palavras lidas certas (%), 3 sementes de 1500. Simples = o melhor de 8 raios, escolhido em cada linha.
+dedo | letras | raio da roda (tela) | simples | nossa, menor e maior semente
+calmo | 5 | 86 (320×568) | 100.0 | 100.0, 100.0 a 100.0
+calmo | 5 | 112 (360×780) | 100.0 | 100.0, 100.0 a 100.0
+calmo | 6 | 86 (320×568) | 100.0 | 99.9, 99.9 a 99.9
+calmo | 6 | 112 (360×780) | 100.0 | 100.0, 100.0 a 100.0
+calmo | 7 | 86 (320×568) | 98.9 | 99.9, 99.7 a 99.9
+calmo | 7 | 112 (360×780) | 99.9 | 99.9, 99.9 a 99.9
+rápido | 5 | 86 (320×568) | 99.9 | 100.0, 99.9 a 100.0
+rápido | 5 | 112 (360×780) | 100.0 | 100.0, 99.9 a 100.0
+rápido | 6 | 86 (320×568) | 97.9 | 98.1, 98.0 a 98.2
+rápido | 6 | 112 (360×780) | 99.9 | 100.0, 99.9 a 100.0
+rápido | 7 | 86 (320×568) | 87.3 | 95.5, 94.9 a 95.9
+rápido | 7 | 112 (360×780) | 98.3 | 98.3, 97.8 a 98.9
+lento, que para e treme | 5 | 86 (320×568) | 100.0 | 100.0, 100.0 a 100.0
+lento, que para e treme | 5 | 112 (360×780) | 100.0 | 100.0, 100.0 a 100.0
+lento, que para e treme | 6 | 86 (320×568) | 99.9 | 99.6, 99.5 a 99.7
+lento, que para e treme | 6 | 112 (360×780) | 100.0 | 100.0, 100.0 a 100.0
+lento, que para e treme | 7 | 86 (320×568) | 98.7 | 99.4, 99.3 a 99.5
+lento, que para e treme | 7 | 112 (360×780) | 99.9 | 99.6, 99.1 a 99.8
+desajeitado | 5 | 86 (320×568) | 97.3 | 98.1, 97.8 a 98.3
+desajeitado | 5 | 112 (360×780) | 96.5 | 97.6, 97.5 a 97.7
+desajeitado | 6 | 86 (320×568) | 89.4 | 89.5, 89.0 a 90.4
+desajeitado | 6 | 112 (360×780) | 96.7 | 96.7, 96.5 a 97.1
+desajeitado | 7 | 86 (320×568) | 63.5 | 79.8, 78.9 a 81.1
+desajeitado | 7 | 112 (360×780) | 85.3 | 87.3, 86.5 a 88.1
+Parar no meio do caminho com tremor de ±1 px: letra errada em 0.0%
+Parar no meio do caminho com tremor de ±2 px: letra errada em 0.0%
+Parar no meio do caminho com tremor de ±3 px: letra errada em 5.1%

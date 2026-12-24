@@ -1,0 +1,194 @@
+# Lista derivada do VERO 3.2, Copyright (C) 2006 - 2013 Raimundo Santos Moura e colaboradores, LGPL 3 e MPL 2.0,
+# sem garantia. MODIFICADA em 23/12/2026: expandida, filtrada e lida palavra por palavra. Licenças: ../CREDITOS.md.
+#
+# As palavras que o jogo pode pedir, aprovadas uma a uma, em ordem alfabética. As que não cabem em
+# nenhuma roda usada ficam de fora do jogo (gerar.mjs).
+abacate abacaxi abafar abaixar abaixo abajur abalar abatido abelha aberto abismo abóbora abordar abraçar
+abraço abrigar abrigo abril abrir absurdo acalmar acampar ação acaso aceitar acenar acender acertar acerto
+aceso acessar acesso achado achar ácido acima acionar aço acolher acordar acorde acordo açougue açúcar acusar
+adaptar aderir adesivo adeus adiante adiar adição admirar admitir adoção adorar adotar adotivo adulto aéreo
+afago afastar afeição afetar afeto afinal afirmar aflição aflito afundar agarrar agência agenda agendar agente
+ágil agir agitado agitar agora agosto agradar água agudo águia agulha ainda ajeitar ajuda ajudar ajustar
+ajuste alarme álbum alcance alçapão aldeia alegrar alegre alegria aleluia além alerta alertar alface algodão
+alho ali aliado aliança aliás alicate alinhar aliviar alívio alma almoçar almoço alô alongar alta altar
+alterar alteza alto altura alugar aluguel aluna aluno alvo amado amador amanhã amar amarelo amargo amarrar
+amassar amável ambição ameixa amém amêndoa amiga amigo amizade amor amoroso amostra ampliar amplo amuleto
+análise ancião âncora andar anel ângulo animado animal animar ânimo anjo ano anônimo anormal anotar ansioso
+antena antes antigo anual anular anúncio anzol apagado apagão apagar apanhar apelido apelo apenas apertar
+aperto apetite ápice apito aplauso aplicar apoiar apoio apontar aposta apostar apreço aprovar aptidão apto
+apuros aquário aquecer aqui arame aranha árbitro arbusto arca arco ardente arder árduo área areia arena
+armação armário armazém aro arquivo arranjo arrasar arroz arrumar arte artigo artista árvore asa asfalto asilo
+aspecto áspero aspirar assado assar assento assim assinar assumir assunto astral astro astuto atacado atalho
+atenção atender atento atingir atitude ativar ativo atlas atleta ato atômico átomo ator atração atrair atrás
+atrasar atraso atriz atuação atual atuar audácia audição áudio auge aula aumento aurora ausente autor auxílio
+avaliar avançar avanço avante avatar ave aveia avenida avental avião avisar aviso avó azar azedo azul babá
+babar babuíno bacana bafo bagagem bagre bagunça baía baião baile bairro baixar bala balada balança balanço
+balão balcão balde balé baleia balsa bambu banal banana banca banco banda bandana bandeja bando banhar banho
+banjo bar baralho barão barata barato barba barbear barbudo barco barra barraca barriga barril barulho base
+básico bastão bastar batalha batata bateria batida batom baú bazar bebê beber bebida beco bege beiço beijar
+beijo beira beleza beliche belo bem bênção bengala berço bezerro bíceps bicho bico bife bigode bilhão bilhar
+bilhete bingo biólogo biquíni bisavô bispo bisturi bizarro bloco blusa boate boato bobagem bobeira boca bocado
+bode boi boina bola boleia boletim bolha boliche bolinho bolo bolsa bolso bom bombear bondade bonde bondoso
+boné boneca boneco bonito bônus borda borrão bosque bota botão botar bote braço brasa brasão bravo bravura
+brega breve brigar brilhar brilho brincar brinco brindar brinde brisa bronze bruto bruxa bueiro búfalo bufê
+bule buquê buraco busca buscar bússola busto cabana cabeça cabelo caber cabide cabine cabo cabra caça caçada
+caçador caçar cacau caco cacto caçula cadarço cadê cadeado cadeira cadente caderno café cafona caipira cair
+cais caixa caixote cajado calado calar calça calçada calção cálcio cálculo caldo cálice calma calmo calor
+calouro cama camada câmara camarão camarim câmbio camelo câmera caminho camisa campeão campo canal canário
+canção caneca canela caneta canguru canhoto canil canino cano canoa cansaço cansado cansar cantar cantil
+cantina canto cantor cantora cão caos caótico capa capacho capaz capela capim capital capitão capô cápsula
+capuz cara caracol caramba caratê caráter careca carente carga cargo carinho carisma carne caro caroço carona
+carro carroça carta cartão cartaz cartola carvão casa casaco casado casal casar casca casco caseiro caso
+cassino castelo castigo castor casual casulo catar catorze caubói cauda causa causar cavalo cavar caverna
+caviar cebola ceder cedo cego celeiro celeste célula celular cem cena cenário cenoura centavo centena cento
+central centro cera cerca cercado cercar cereal cérebro cereja certeza certo cerveja cervo cesta cesto cetim
+céu chá chalé chama chamada chamado chamar chaminé chance chão chapa chapéu charada charme chatear chatice
+chato chave checar chefe chegada chegar cheio cheirar cheiro cheque chique chocar choque chorão chorar choro
+chover chumbo chupeta chutar chute chuva chuvoso ciclo ciclope cidadão cidade ciência ciente cilada cima
+cimento cinco cinema cínico cinto cintura cinza circo círculo cisne citação citar ciúme civil clarão clarear
+clareza claro classe clichê cliente clima clímax clínica clipe clique clone cloro clube coberta coberto cobra
+cobrar cobre cobrir coçar cócegas coceira cochilo coco código coelho cofre coice coiote coisa cola colar
+colcha colchão coleção colega colégio coleira coleta coletar colete colher colidir colina colírio colisão
+colmeia colo colocar colônia colorir coluna comando combate começar começo comédia comer cometa cometer
+comício cômico comida comitê cômodo compor compra comprar comum concha conde condor conduta cone conexão
+confiar confuso consumo conta contar contato conter conto convite copa cópia copiar copo cor coração coragem
+coral corda cordão cordial coringa coro coroa coronel corpo correio correr correto corrida cortar corte
+cortina coruja corvo costa costas costela costume costura couro couve coxa cozido cozinha crachá crânio
+cratera cravo creche crédito creme cremoso crença crer crescer criação criador criança criar crise cristal
+crítica crítico cru crucial cruel cruz cruzar cubo cueca cuidado cuidar culpa culpado culpar cultivo cultura
+cume cumprir cunhada cunhado cupido cupom cúpula cura curar curioso curral curso curtir curto curva curvar
+cuspir custar custo cutucar dádiva dado dama dança dançar dano dar data debaixo debate debater débito década
+decente decidir décimo decisão decolar decorar dedão dedicar dedo dedurar deduzir defeito defesa definir
+degrau deitar deixar deletar delícia demais demitir demolir demora demorar dengo denso dental dente dentro
+depois derrota desafio descer descida desejar desejo desenho deserto desfile despesa destino desviar desvio
+detalhe detonar devagar dever devorar dez dezoito dia diálogo diário dica dieta difícil digerir digital
+digitar digno dilema dilúvio diploma direção direita direito direto diretor dirigir disco dispor disputa
+ditado ditar dívida dividir divino divisão dizer doação doador doar dobra dobrar dobro doce dócil docinho
+doçura doer dois dólar dom domar dominar domingo domínio dominó dona dono donzela dor dormir dose dourado
+doutor doze dragão drama drenar dublê duelo duende dupla duplo duque duquesa duração durar dureza duro dúvida
+duvidar dúzia eco ecoar edição editar editor editora educado educar efeito eficaz egoísmo egoísta égua eixo
+eleger eleição elenco elevar elfo elite elogiar elogio embaixo embalar emitir emoção emotivo empate empatia
+emprego empresa encaixe encanto encarar encenar encher energia ênfase enfim enganar engano engolir enguia
+enigma enjoado enorme enrolar ensaiar ensaio ensinar ensino então entrada entrar entrega enviar envio enxame
+época equação equipe era erguer errado errar erro erva escada escala escalar escapar escavar escola escolar
+escolha escova escrita escudo escuro esfera esfinge esforço esfriar esgotar esgoto esgrima esmagar esnobe
+espaço espada espanto espécie espelho espera esperar esperto espeto espiã espião espiar espinha espiral
+esponja esporte esposa esposo espuma esquema esqui esquiar esquilo esquina estaca estação estadia estádio
+estado estágio estalar estátua estável estelar estepe esticar estilo estoque estrada estrago estrear estreia
+estrela estudar estúdio estudo etapa eterno ética ético euforia euro evento evitar evoluir exagero exame exato
+exausto exceção excesso excluir exemplo exercer exibir exigir existir êxito exótico expor extenso extinto
+extra extrair extremo fábrica faca façanha face fachada facial fácil fada faixa fala falar falcão falha falhar
+falso falta faltar fama família faminto famoso farda farejar farinha farol farsa farto fase fatia fato fator
+favor fazenda fazer fechado fechar fecho federal fedor feijão feio feira feitiço feito feixe feliz fêmur fenda
+fênix feno fera feriado férias feroz ferro fértil festa festivo fiapo fiasco fibra ficar ficção ficha fiel
+fígado figura fila filé filha filho filhote filial filmar filme filtro fim final fingir fino fio firme firmeza
+fiscal física físico fita fivela fixar fixo flanela flauta flecha flor fluente fluir flutuar fluxo focar foco
+fofo fofoca fofocar fogão fogo foguete foice fôlego folga folha folheto fome fone fonte fora força forçar
+forma formal formar formato formiga fórmula forno forte fortuna fórum fosco fósforo fóssil foto fração fraco
+frágil fralda frango frasco frase frear freio freira frente fresco frevo frieza frio fritar frota fruta fruto
+fuga fugir fumaça função fundo fungo furacão furado furão furar fúria furioso furo fusão fusível futebol fútil
+futuro gado gaiola galão galáxia galera galeria galho galinha galo galope galpão gambá gancho ganhar ganho
+ganso garagem garçom garfo garoa garota garoto garra garrafa gás gastar gasto gata gato gaveta gavião gel
+gelado geleia gelo gêmea gêmeo general gênero genial gênio genro gente gentil geração gerador geral gerar
+gerente gestão gesto gibi gigante ginásio girafa girar giro giz global globo glória glúten gnomo gol goleiro
+golfe gordura gorila gorjeta gostar gosto gostoso gota governo graça grade gráfico grama gramado grana grande
+granito granizo grão grátis grato grau gravar gravata grave grávida greve grilo gritar grito grosso grupo
+gruta guarda guardar guia guiar guru hábil hábito hálito haver hélice herança herdar herói heroico hiena
+higiene hilário hino hipnose hoje homem honesto honra honrar hora horário horror hóspede hotel humano humilde
+humor iate ícone ida idade ideal ideia idioma ídolo idoso ignorar igreja igual ilegal ilha iludir ilusão ímã
+imagem imaturo imenso imitar imortal imóvel impacto ímpar impedir império impor imposto impulso imundo imune
+incapaz inchaço inchar incluir incomum indicar índice infeliz ingênuo inicial iniciar início inimiga inimigo
+injeção injetar injusto inserir inseto insônia inteiro intenso interno íntimo intruso inútil invadir invasão
+inveja inverno inverso ioga iogurte irado irmã irmão ironia irônico irritar isca isolado isolar item jacaré
+jaguar jaleco jamais janeiro janela jangada janta jantar jaqueta jardim jarro jasmim jato jaula javali jeito
+jejum jipe joelho jogada jogador jogar jogo joia jóquei jornada jornal jovem judô juiz juíza juízo julgar
+julho junho juntar junto jurado jurar júri juro juros justo juvenil lábio laço lactose lado lagarto lago
+lagosta lágrima lama lamber lamento lâmina lâmpada lançar lance lanche lápis lar laranja lareira largar largo
+largura larva lasanha lata latão lateral latim lava lavagem lavanda lavar lazer leal leão lebre legal legenda
+lei leilão leite leito leitor leitura lema lembrar lenço lençol lenda lenha lento leoa leque ler leste letra
+levar leve liberar lição licença licor lidar líder liderar liga ligação ligado ligar ligeiro lilás limão
+limitar limite limpar limpeza limpo lindo língua linha linho líquido lírio liso lista litoral litro livrar
+livre livro lixão lixar lixeira lixeiro lixo lobo local loção locutor lodo lógica lógico logo loiro loja lombo
+lona longe longo lote loteria louça loucura louvor lua luar lucrar lucro lugar lunar luta lutador luva luxo
+luxuoso luz maçã macacão macaco machado macio madame madeira madre maduro mãe maestro magia mágica mágico mago
+magoar magro maio maior maioria mais major mal mala maldade maldoso maleta maluco malvado mamãe mamão mamute
+mana mancha manchar mandar maneira maneiro manga manhã mania mano manobra mansão manter manto manual mão mapa
+maquiar máquina mar marca marcar marcha marchar marco maré marfim margem marido marinha mármore marrom martelo
+marujo mascar máscara massa mastro mata matéria materno matinal mato mau máximo medalha média médica medição
+médico medida médio medir medo medonho medroso meia meigo meio mel melão melhor melodia memória menina menino
+menor menos mensal menta mental mente mentir mentira menu mercado merecer mérito mês mesa mesada mestre meta
+metade metal meteoro método metrô mexer miado miau mil milagre milênio milha milhão milho militar mimar mina
+mineral minério mingau minhoca mínimo minoria minuto mira miragem missão misto mistura mito miúdo mobília moça
+mochila mocinha mocinho moço moda modelo moderno modesto modo módulo moeda mofar moinho moita moldar molde
+mole moleque moletom moleza molhado molhar molho molusco momento monarca monge monitor monstro montão montar
+monte moral morango morar morcego morder mordida mordomo morro mosaico mosca mostrar motivar motivo moto motor
+móvel mover muda mudança mudar mudo muito muleta mulher multa múmia mundial mundo mural muralha muro musa
+músculo museu musgo música musical músico mutante mútuo nação nada nadar namorar não nariz nascer natação
+natal nativo natural naval nave navegar navio néctar negação negar negócio nenê neném neon nervo nervoso neta
+neto neutro nevar nevasca neve névoa ninar ninho ninja nível nobre nobreza noção nocaute noitada noite noiva
+noivado noivo nojo nômade nome nora norma normal norte nota notar notável notícia noturno novato nove novela
+noventa novo noz nuca núcleo número nunca nuvem oásis oba objeto obra obrigar obscuro obter óbvio ocasião
+oceano ocorrer ocultar ocupado ocupar odiar ódio odor oeste ofender oferta oficial oficina ofício ogro oitenta
+oito olá óleo olhar olho ombro omelete onça onda onde ônibus ontem onze opa opaco opção ópera operar opinar
+opinião oposto optar oração orar órbita ordem ordenar orelha orelhão órgão orgulho origem osso ostra ótimo
+ouro ousadia ousar outono outubro ouvido ouvinte ouvir oval ovelha ovo pacote pacto padaria padeiro padrão
+padre pagar página pai painel paixão palácio paladar palavra palco paletó palha palhaço pálido palma palpite
+pancada panda panela pânico pano pântano pantera pão papa papai papel papelão papo par parada parado paraíso
+parar pardal parecer paredão parede parente paródia parque parte partida partido partir parto passado passar
+pássaro passe passear passeio passo pasta pastel pastor pata patamar patê patente patinar pátio pato patrão
+pátria patroa pausa pavão pavio pavor paz peão peça pecado pedaço pedágio pedal pedalar pedido pedir pedra
+pegada pegar peito peixe pele pelo pelotão pelúcia peludo pena pensão pensar pentear pequeno pera perda perdão
+perder perdido perdoar perfil perfume perigo período perito perna pérola perto peru peruca pesado pesar pesca
+pescar pescoço peso pêssego péssimo pessoa pessoal pia piada piano pião picada picante picape picar picles
+pico picolé piedade pifar pijama pilão pilar pilha pilotar piloto pílula pimenta pincel pinguim pinta pintar
+pintor pintura pior piorar pipoca pirão pirata pires pisar piscar piscina piso pista placa planeta plano
+planta plantão plantar plateia pleno plural pneu poção poço poder pódio podre poeira poema poesia poeta
+poético polar polegar pólen polícia polir polo polvo pomada pomar pombo pônei ponta pontapé ponte ponto
+pontual popular porão porção porco porta portal portão porte porto posar pose posição posse possuir postal
+postar poste pôster posto postura potável pote potente potro pouco poupar pousada pousar pouso povo povoado
+poxa praça praga praia prancha prata prática prático prato prazer prazo prece preciso preço precoce prédio
+pregar prego prêmio prenda prender pressa pressão prestar prever prima primo procura produto proeza proibir
+projeto pronto propor próprio prova provar próximo público pudim pular pulmão pulo pulso punhado punho punição
+purê pureza puro puxa puxão puxar quadra quadril quadro quantia quarta quartel quarto quase quatro quebrar
+queda queijo queimar queixa queixo quente querer querido questão quibe quieto quilo química químico quinta
+quintal quinto quinze raça ração rachar radar radical rádio rainha raio raiva raivoso raiz ramo rampa rancho
+rancor rapaz rapidez rápido raposa raquete raro rasgar raspar rastro rato ravióli razão reação reagir real
+realeza rebanho rebelde recado receber receio receita recente recesso recibo recife recital recorde recuar
+recurso recusa recusar redação rede redor redução reduzir refazer reflexo reforço reforma refrão refúgio regar
+região regime regra regular rei reinar reino reitor relação relatar relaxar relógio remar remédio remorso
+remoto remover renda render reparar repelir repetir réplica repouso réptil reserva resgate resíduo resto
+resumir resumo reta retirar reto retomar retorno retrato reunião reunir revelar rever revisão revisar revista
+reviver revolta reza rezar riacho rico rígido rigor rim rima ringue rio riqueza rir risada riscar risco riso
+risoto ritmo ritual rival robô robusto rocha rochedo roda rodada rodar rodeio rodovia roer rojão rolar rolo
+romã romance romper ronda rosa rosto rota rotação roteiro rotina rótulo roupa roupão roxo rua rubi rude ruído
+ruim ruína ruivo rumo rumor rural rústico sábado sabão saber sábio sabor sacar saco sacola sacudir safári
+sagrado saguão saia saída sair sal sala salada salame salão salário saliva salmão saltar salto salvar salvo
+samurai santo sapato sapo saque sarar sarau sarda saudade saudar saúde sauna savana seca seção secar seco
+secreto século seda sede segredo seguir segunda segundo segurar seguro seis sela seleção selo selva semana
+semanal semear semente sempre senado senador senha senhor senhora sensato senso sensor sentado sentar sentido
+sentir separar ser sereia série sério sermão serra serviço servir sete setenta sétimo setor severo sexta sexto
+sigilo sim símbolo similar simples simular sinal sincero síndico sino siri sistema sítio soar sobra sobrar
+social sócio socorro soda sódio sofá sofrer sogra sogro soja sol solar soldado solidão sólido solo soltar
+solto solução som soma somar sombra sombrio somente sonda soneca sonhar sonho sono sonoro sopa soprar soro
+sorrir sorriso sorte sortudo sorvete sósia sótão sotaque sozinho suar suave subir subsolo sucesso suco suéter
+suflê sugerir suíte sujar sujeira sujeito sujo sul sumiço sumido sumir suor super superar supor suporte
+supremo surfar surgir surreal suspiro susto sutil tabela tábua taça tacada taco talão talco talento talismã
+talvez tamanho também tambor tampa tango tanque tapar tapete tarde tarefa tato tatu taxa táxi taxista teatral
+teatro tecido técnica técnico tédio tedioso teimoso tela telhado tema templo tempo tenda tenente tênis tensão
+tenso tentar teoria ter terapia terça terço ternura terra terraço terreno térreo tesoura tesouro testa testar
+teste teto texto tia tiara tigela tigre tigresa tijolo time timidez tímido tinta tio típico tipo tirar titular
+título toalha toca tocar tocha toco tolerar tolice tom tomada tomate tontura topar topo toque tórax torcer
+torcida tornado tornar torneio torrada torre torta torto tosse tossir tostão total touro traçar traço tráfego
+traje trajeto trancar trapo tratar trato trator trava travar trazer trecho treco trégua treinar treino trem
+tremer tremor trenó três trevas trevo treze tricô trigo trilha trinta triplo triste triunfo troca trocado
+trocar troco troféu tronco trono tropa trovão truque truta tubarão tubo tufão tulipa túnel túnica turismo
+turista turma turnê turno tutor uau último umbigo umidade úmido unha união único unidade unido unir urbano
+urgente urna urso usado usar usina uso usual usuário útil uva vaca vacilar vacina vácuo vaga vagão vago
+vaidade vaidoso vale valente valer válido valioso valor válvula vampiro vapor vara varanda variar varinha
+varrer vaso vazar vazio vegetal veia veículo vela veleiro velejar velhice velho veloz vencer venda vender
+veneno vento ver verão verbal verbo verdade verde versão verso vespa véspera vestido vestir véu vez via viagem
+viajar viatura vibrar vida vidente vídeo vidro vigia vigiar vigor vila vilão vinda vinho vinil vinte violão
+violino vir virada viral virar vírgula virtual virtude visão visita visitar visível visor vista visto visual
+vital vitória vitrine viva viver vivo vizinha vizinho voador voar vocação vocal volante vôlei volta voltar
+volume vontade voo votação voto vovó voz vulcão xadrez xale xampu xerife xícara zangado zelador zero zíper
+zoar zodíaco zumbi

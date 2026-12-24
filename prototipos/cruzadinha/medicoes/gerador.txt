@@ -1,0 +1,16 @@
+5 letras, 3 palavras | rodas 405 | saiu 100.0% de 1500 | defeitos 0, irmãs 0, curtas demais 0 | ms 0.37, pior 2.0 | casa 44, menor 39 px | cruzamentos a mais 0.0 | trabalho 10/50/90%: 13 15 15 | na caixa de 8 linhas 100.0%
+5 letras, 4 palavras | rodas 233 | saiu 100.0% de 1500 | defeitos 0, irmãs 0, curtas demais 0 | ms 0.50, pior 1.1 | casa 44, menor 33 px | cruzamentos a mais 0.5 | trabalho 10/50/90%: 16 18 20 | na caixa de 8 linhas 100.0%
+5 letras, 6 palavras | rodas 111 | saiu 100.0% de 1500 | defeitos 0, irmãs 0, curtas demais 0 | ms 0.85, pior 1.7 | casa 37, menor 25 px | cruzamentos a mais 0.9 | trabalho 10/50/90%: 23 26 28 | na caixa de 8 linhas 100.0%
+5 letras, 8 palavras | rodas 30 | saiu 100.0% de 1500 | defeitos 0, irmãs 0, curtas demais 0 | ms 1.29, pior 3.9 | casa 31, menor 25 px | cruzamentos a mais 1.2 | trabalho 10/50/90%: 32 35 36 | na caixa de 8 linhas 100.0%
+6 letras, 3 palavras | rodas 668 | saiu 100.0% de 1500 | defeitos 0, irmãs 0, curtas demais 0 | ms 0.41, pior 2.3 | casa 41, menor 33 px | cruzamentos a mais 0.0 | trabalho 10/50/90%: 17 19 20 | na caixa de 8 linhas 100.0%
+6 letras, 6 palavras | rodas 434 | saiu 100.0% de 1500 | defeitos 0, irmãs 0, curtas demais 0 | ms 0.92, pior 2.3 | casa 37, menor 25 px | cruzamentos a mais 1.0 | trabalho 10/50/90%: 29 34 37 | na caixa de 8 linhas 100.0%
+6 letras, 8 palavras | rodas 275 | saiu 100.0% de 1500 | defeitos 0, irmãs 0, curtas demais 0 | ms 1.39, pior 2.8 | casa 31, menor 25 px | cruzamentos a mais 1.3 | trabalho 10/50/90%: 40 44 48 | na caixa de 8 linhas 100.0%
+6 letras, 10 palavras | rodas 195 | saiu 99.9% de 1500 | defeitos 0, irmãs 0, curtas demais 0 | ms 2.00, pior 4.5 | casa 28, menor 25 px | cruzamentos a mais 1.5 | trabalho 10/50/90%: 50 56 59 | na caixa de 8 linhas 100.0%
+6 letras, 12 palavras | rodas 131 | saiu 99.9% de 1500 | defeitos 0, irmãs 0, curtas demais 0 | ms 2.82, pior 5.1 | casa 26, menor 25 px | cruzamentos a mais 1.6 | trabalho 10/50/90%: 60 66 70 | na caixa de 8 linhas 100.0%
+7 letras, 3 palavras | rodas 869 | saiu 100.0% de 1500 | defeitos 0, irmãs 0, curtas demais 0 | ms 0.47, pior 2.1 | casa 36, menor 28 px | cruzamentos a mais 0.0 | trabalho 10/50/90%: 20 22 24 | na caixa de 8 linhas 100.0%
+7 letras, 6 palavras | rodas 718 | saiu 100.0% de 1500 | defeitos 0, irmãs 0, curtas demais 0 | ms 0.99, pior 2.2 | casa 35, menor 25 px | cruzamentos a mais 1.0 | trabalho 10/50/90%: 35 40 44 | na caixa de 8 linhas 100.0%
+7 letras, 8 palavras | rodas 594 | saiu 100.0% de 1500 | defeitos 0, irmãs 0, curtas demais 0 | ms 1.52, pior 2.6 | casa 30, menor 25 px | cruzamentos a mais 1.4 | trabalho 10/50/90%: 49 54 59 | na caixa de 8 linhas 100.0%
+7 letras, 10 palavras | rodas 508 | saiu 100.0% de 1500 | defeitos 0, irmãs 0, curtas demais 0 | ms 2.21, pior 4.4 | casa 27, menor 25 px | cruzamentos a mais 1.7 | trabalho 10/50/90%: 58 65 71 | na caixa de 8 linhas 100.0%
+7 letras, 12 palavras | rodas 429 | saiu 99.9% de 1500 | defeitos 0, irmãs 0, curtas demais 0 | ms 3.29, pior 6.8 | casa 26, menor 25 px | cruzamentos a mais 1.8 | trabalho 10/50/90%: 71 78 84 | na caixa de 8 linhas 98.7%
+Contagem de combinações: 400 de 400 iguais nas duas contas
+Rodas sem ordem limpa no círculo (nem palavra da grade, nem calada): 0 de 1942

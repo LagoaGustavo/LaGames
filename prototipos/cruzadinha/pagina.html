@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cruzadinha: protótipo</title>
+<style>
+@font-face { font-family: N; src: url(data:font/woff2;base64,/*FONTE*/) format('woff2'); font-weight: 200 1000 }
+* { box-sizing: border-box; margin: 0 }
+html { color-scheme: light dark }
+html[data-tema=claro] { color-scheme: light } html[data-tema=escuro] { color-scheme: dark }
+/* 1 Ciranda: areia e magenta de chita. */
+html[data-d='1'] { --fundo: light-dark(#fbf6f1, #1a1220); --sup: light-dark(#fff, #281d30); --tinta: light-dark(#2c1a33, #f8eef7); --suave: light-dark(#6d5b74, #bba9c2);
+  --casa: light-dark(#fff, #281d30); --borda: light-dark(#a08ea8, #7d6b88); --ok: light-dark(#f7d3e0, #5b2443); --ok-t: light-dark(#6d0f38, #ffe3ee); --fio: light-dark(#d98a00, #ffc247); --toque: light-dark(#fff3d6, #4b3a17); --anel: light-dark(#ecdcd3, #3a2b44); --raio: 7px; --fonte: N, system-ui }
+/* 2 Rodopio: pião de madeira visto de cima, verde-petróleo e âmbar. */
+html[data-d='2'] { --fundo: light-dark(#f1f6f4, #0c1a1b); --sup: light-dark(#fff, #15292a); --tinta: light-dark(#0f2b2c, #eaf6f3); --suave: light-dark(#4f6b6b, #9dbbb8);
+  --casa: light-dark(#fff, #15292a); --borda: light-dark(#7f9c9a, #577674); --ok: light-dark(#cfe8e2, #17504b); --ok-t: light-dark(#07413d, #dcfaf3); --fio: light-dark(#c4571a, #ff9a5c); --toque: light-dark(#ffe9d9, #4d2a14); --anel: light-dark(#d9c39a, #6a5327); --raio: 4px; --fonte: N, system-ui }
+/* 3 Cruzadinha: revistinha de passatempo, preto no papel e caneta marca-texto. */
+html[data-d='3'] { --fundo: light-dark(#f4f1e6, #17181a); --sup: light-dark(#fffdf5, #222427); --tinta: light-dark(#16160f, #f3f0e4); --suave: light-dark(#5b5949, #b3b0a2);
+  --casa: light-dark(#fffdf5, #222427); --borda: light-dark(#16160f, #b3b0a2); --ok: light-dark(#fff3b3, #4a4420); --ok-t: var(--tinta); --fio: light-dark(#ffd83d, #b39a2c); --toque: light-dark(#fff3b3, #4a4420); --anel: transparent; --raio: 0px; --fonte: Georgia, serif }
+body { background: var(--fundo); color: var(--tinta); font: 700 16px/1.2 var(--fonte); height: 100dvh; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+.jogo { width: min(100%, 460px); height: 100%; margin: auto; display: grid; grid-template-rows: 44px minmax(0, 1fr) 44px var(--roda) 12px; justify-items: center }
+.topo { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; color: var(--suave); font-size: 14px }
+.topo b { color: var(--tinta); font-size: 17px; letter-spacing: .01em }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer }
+.grade { position: relative; align-self: center }
+.casa { position: absolute; display: grid; place-items: center; background: var(--casa); border: 1.5px solid var(--borda); border-radius: var(--raio); font-weight: 800; line-height: 1 }
+html[data-d='3'] .casa { border-width: 1px }
+.casa.sim { background: var(--ok); color: var(--ok-t) }
+.casa.dica { color: var(--suave) }
+.fala { height: 44px; display: flex; flex-direction: column; justify-content: center; align-items: center; white-space: nowrap; line-height: 1.1; font-size: 20px; font-weight: 800; letter-spacing: .06em }
+.fala.miuda { font-size: 14px; white-space: normal; text-align: center; font-weight: 700; letter-spacing: 0; color: var(--suave) }
+.fala .sobra { font-size: 12px; letter-spacing: 0; color: var(--suave); font-weight: 700 }
+.roda { position: relative; width: var(--roda); height: var(--roda); touch-action: none }
+.roda svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
+.letra { position: absolute; width: 50px; height: 50px; margin: -25px; border-radius: 50%; display: grid; place-items: center; font-size: 27px; font-weight: 800; line-height: 1; background: var(--sup); border: 2px solid var(--borda); transition: transform 90ms ease-out }
+html[data-d='3'] .letra { border: 1.5px solid var(--borda) }
+.letra.on { background: var(--toque); border: 3.5px solid var(--fio); transform: scale(1.16) }
+.letra.quase { border-style: dashed; border-color: var(--fio); transform: scale(1.06) }
+html[data-d='3'] .letra.on { border: 2.5px solid var(--borda) }
+.linha { width: 100%; padding: 0 10px; display: grid; grid-template-columns: 82px 1fr 82px; align-items: center; justify-items: center }
+.bt { width: 82px; height: 44px; font-size: 15px; font-weight: 800; color: var(--suave) } .bt.t { display: none; color: var(--tinta) }
+.linha.toque .bt { display: none } .linha.toque .bt.t { display: block }
+.fim { position: fixed; inset: auto 0 0; background: var(--sup); padding: 22px 20px 26px; text-align: center; border-radius: 22px 22px 0 0; border-top: 1.5px solid var(--anel) }
+.fim h1 { font-size: 26px } .fim p { color: var(--suave); margin: 6px 0 16px } .fim button { background: var(--tinta); color: var(--fundo); height: 48px; padding: 0 28px; border-radius: 24px }
+</style>
+<div class="jogo">
+  <div class="topo"><span id="voltar">‹</span><b id="nome"></b><span id="conta"></span></div>
+  <div class="grade" id="grade"></div>
+  <div class="linha" id="linha">
+    <span><button class="bt" id="misturar">Misturar</button><button class="bt t" id="apagar">Apagar</button></span>
+    <div class="fala miuda" id="fala" role="status"></div>
+    <span><button class="bt" id="dica">Dica</button><button class="bt t" id="enviar">Enviar</button></span>
+  </div>
+  <div class="roda" id="roda"></div>
+</div>
+<script type="module">
+/*GESTO*/
+const FASES = /*FASES*/;
+const q = new URLSearchParams(location.search), h = document.documentElement, $ = (i) => document.getElementById(i);
+const D = q.get('d') ?? '1'; h.dataset.d = D; if (q.get('tema')) h.dataset.tema = q.get('tema');
+let nf = Number(q.get('f') ?? 0), F, cs, cap, ordem, feitas, abertas, extras, g = null, soltas = [];
+// A roda cede espaço à grade quando a tela é mais baixa que 568 px.
+const RODA = innerHeight < 568 ? Math.max(188, 212 - (568 - innerHeight)) : Math.min(280, Math.max(212, Math.min(innerWidth - 96, Math.floor(innerHeight * 0.36))));
+h.style.setProperty('--roda', RODA + 'px');
+$('nome').textContent = { 1: 'Ciranda', 2: 'Rodopio', 3: 'Cruzadinha' }[D];
+const chave = (p) => p.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const casasDe = (w) => [...w.p].map((l, i) => [w.x + (w.v ? 0 : i), w.y + (w.v ? i : 0), l]);
+
+function abrir(i) {
+  nf = (i + FASES.length) % FASES.length; F = FASES[nf]; feitas = new Set(); abertas = new Map(); extras = new Set(); ordem = [...F.ordem];
+  document.querySelector('.fim')?.remove();
+  const larg = Math.min(innerWidth, 460) - 24, alt = innerHeight - 44 - 44 - RODA - 12 - 12;
+  const vao = D === '3' ? -1 : 2, lado = Math.min(44, Math.floor((larg + vao) / F.colunas) - vao, Math.floor((alt + vao) / F.linhas) - vao);
+  window.LADO = lado;
+  const G = $('grade'); G.innerHTML = ''; G.style.width = F.colunas * (lado + vao) - vao + 'px'; G.style.height = F.linhas * (lado + vao) - vao + 'px';
+  for (const w of F.palavras) for (const [x, y] of casasDe(w)) if (!$(`c${x}-${y}`)) {
+    const c = document.createElement('div'); c.id = `c${x}-${y}`; c.className = 'casa';
+    c.style.cssText = `left:${x * (lado + vao)}px;top:${y * (lado + vao)}px;width:${lado}px;height:${lado}px;font-size:${Math.round(lado * 0.62)}px`; G.append(c);
+  }
+  roda(); placar(); dizer(`Ligue as letras para formar palavras`, true);
+}
+function roda() {
+  const n = ordem.length, R = RODA / 2 - 20; cs = centros(n, R); cap = areas(n, R);
+  const m = RODA / 2, el = $('roda');
+  const enfeite = D === '1' ? `<circle cx="${m}" cy="${m}" r="${R}" fill="none" stroke="var(--anel)" stroke-width="12"/>` + cs.map((_, i) => { const a = ((i + 0.5) / n) * Math.PI * 2 - Math.PI / 2; return `<circle cx="${m + Math.cos(a) * R}" cy="${m + Math.sin(a) * R}" r="9" fill="var(--anel)"/>` }).join('')
+    : D === '2' ? `<circle cx="${m}" cy="${m}" r="${R}" fill="none" stroke="var(--anel)" stroke-width="8"/><circle cx="${m}" cy="${m}" r="${R - 34}" fill="none" stroke="var(--anel)" stroke-width="4"/><circle cx="${m}" cy="${m}" r="7" fill="var(--anel)"/>` + cs.map((_, i) => { const a = ((i + 0.5) / n) * Math.PI * 2; return `<path d="M${m + Math.cos(a) * (R - 34)} ${m + Math.sin(a) * (R - 34)}L${m + Math.cos(a + 0.35) * R} ${m + Math.sin(a + 0.35) * R}" stroke="var(--anel)" stroke-width="4" stroke-linecap="round"/>` }).join('')
+    : `<circle cx="${m}" cy="${m}" r="${R}" fill="none" stroke="var(--borda)" stroke-width="1.5" stroke-dasharray="4 5"/>`;
+  el.innerHTML = `<svg viewBox="0 0 ${RODA} ${RODA}"><g id="enfeite" style="transform-origin:50% 50%">${enfeite}</g><polyline id="fio" fill="none" stroke="var(--fio)" stroke-width="${D === '3' ? 20 : 7}" stroke-linecap="round" stroke-linejoin="round" ${D === '3' ? 'opacity=".75"' : ''}/></svg>` +
+    ordem.map((l, i) => `<button class="letra" data-i="${i}" aria-label="${l.toUpperCase()}, letra ${i + 1} de ${n}" style="left:${m + cs[i][0]}px;top:${m + cs[i][1]}px">${l.toUpperCase()}</button>`).join('');
+}
+const dizer = (t, miuda, sobra) => { const f = $('fala'); f.className = 'fala' + (miuda ? ' miuda' : ''); f.textContent = t; if (sobra) { const s = document.createElement('span'); s.className = 'sobra'; s.textContent = sobra; f.append(s) } };
+const placar = () => { $('conta').textContent = `${feitas.size} de ${F.palavras.length}` + (extras.size ? ` · +${extras.size}` : '') };
+function pintar(traco, ponto, quase = -1) {
+  $('linha').classList.toggle('toque', !ponto && traco.length > 0);
+  document.querySelectorAll('.letra').forEach((b) => { b.classList.toggle('on', traco.includes(+b.dataset.i)); b.classList.toggle('quase', +b.dataset.i === quase); b.setAttribute('aria-pressed', traco.includes(+b.dataset.i)) });
+  const m = RODA / 2; $('fio').setAttribute('points', [...traco.map((i) => cs[i]), ...(ponto ? [ponto] : [])].map(([x, y]) => `${x + m},${y + m}`).join(' '));
+  if (traco.length) dizer(traco.map((i) => ordem[i]).join('').toUpperCase());
+}
+function enviar(traco) {
+  soltas = []; pintar([]);
+  const k = traco.map((i) => ordem[i]).join('');
+  if (k.length < 3) return dizer(k.length ? 'Pelo menos 3 letras' : '', true);
+  const w = F.palavras.find((x) => chave(x.p) === k);
+  if (w && feitas.has(w.p)) return piscar(w, 'já está na grade');
+  if (w) {
+    feitas.add(w.p); casasDe(w).forEach(([x, y, l], i) => { const c = $(`c${x}-${y}`); c.textContent = l.toUpperCase(); c.classList.remove('dica'); c.classList.add('sim');
+      c.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.18)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 300, delay: i * 45, easing: 'ease-out', fill: 'backwards' }) });
+    if (D !== '3') $('enfeite').animate([{ transform: 'none' }, { transform: `rotate(${360 / ordem.length}deg)` }], { duration: 420, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+    dizer(w.p.toUpperCase()); placar();
+    return completar();
+  }
+  const e = F.extras.find((x) => chave(x.replace('~', '').split(' ')[0]) === k);
+  if (e?.[0] === '~') return dizer('');
+  if (e) { const nova = !extras.has(e); extras.add(e); placar(); return dizer(e.toUpperCase().replace(' ', ' / '), false, nova ? 'existe! palavra extra' : 'extra, já achada') }
+  dizer(k.toUpperCase(), false, 'não conheço'); $('fala').animate([{ translate: '0' }, { translate: '-5px' }, { translate: '5px' }, { translate: '0' }], { duration: 160 });
+}
+// Palavra com todas as casas abertas, por cruzamento ou dica, também conta. Só aqui a fase termina.
+function completar() {
+  for (const w of F.palavras) if (!feitas.has(w.p) && casasDe(w).every(([x, y]) => $(`c${x}-${y}`).textContent)) { feitas.add(w.p); casasDe(w).forEach(([x, y]) => { $(`c${x}-${y}`).classList.remove('dica'); $(`c${x}-${y}`).classList.add('sim') }) }
+  placar(); if (feitas.size === F.palavras.length && !document.querySelector('.fim')) { const era = F; setTimeout(() => F === era && !document.querySelector('.fim') && fim(), 700) }
+}
+const piscar = (w, t) => { casasDe(w).forEach(([x, y]) => $(`c${x}-${y}`).animate([{ transform: 'none' }, { transform: 'scale(1.12)' }, { transform: 'none' }], 260)); dizer(w.p.toUpperCase(), false, t) };
+function fim() {
+  const d = document.createElement('div'); d.className = 'fim'; d.innerHTML = `<h1>Completa!</h1><p>${F.palavras.length} palavras${extras.size ? ` e mais ${extras.size} extra${extras.size > 1 ? 's' : ''}` : ''}</p><button>Próxima</button>`;
+  d.querySelector('button').onclick = () => abrir(nf + 1); document.body.append(d); d.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
+}
+// ---- dedo
+let caixa, dedo = null, comecoEm = 0, andou = false, fimDoGesto = 0;
+const local = (e) => [e.clientX - caixa.left - RODA / 2, e.clientY - caixa.top - RODA / 2];
+const el = $('roda'), ocupado = () => dedo !== null;
+el.addEventListener('pointerdown', (e) => { if (dedo !== null) return; caixa = el.getBoundingClientRect(); const p = local(e); const n = comecar(cs, cap, p); if (!n) return; g = n; dedo = e.pointerId; andou = false; comecoEm = n.traco[0]; el.setPointerCapture(dedo); pintar(soltas.length ? soltas : g.traco, soltas.length ? null : p) });
+el.addEventListener('pointermove', (e) => { if (e.pointerId !== dedo) return; const a = performance.now(); for (const x of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) g = mover(g, local(x)); if (g.traco.length > 1) andou = true; if (andou || !soltas.length) pintar(g.traco, g.ultimo, candidata(g)); (window.MS ??= []).push(performance.now() - a) });
+el.addEventListener('pointerup', (e) => { if (e.pointerId !== dedo) return; dedo = null; fimDoGesto = performance.now(); const t = soltar(g); if (andou || t.length > 1) return enviar(t); tocar(comecoEm) });
+const cancelar = (e) => { if (e.pointerId === dedo) { dedo = null; pintar(soltas); if (!soltas.length) dizer('', true) } };
+el.addEventListener('pointercancel', cancelar);
+el.addEventListener('click', (e) => { const b = e.target.closest('.letra'); if (b && performance.now() - fimDoGesto > 500) tocar(+b.dataset.i) }); // teclado e leitor de tela
+function tocar(i) { const j = soltas.indexOf(i); soltas = j < 0 ? [...soltas, i] : j === soltas.length - 1 ? soltas.slice(0, -1) : soltas; pintar(soltas); if (!soltas.length) dizer('', true) }
+$('enviar').onclick = () => enviar(soltas);
+$('apagar').onclick = () => { soltas = soltas.slice(0, -1); pintar(soltas); if (!soltas.length) dizer('', true) };
+$('misturar').onclick = () => { if (ocupado()) return; soltas = []; const a = [...ordem]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } ordem = a; roda(); document.querySelectorAll('.letra').forEach((b) => b.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'ease-out' })) };
+$('dica').onclick = () => { if (ocupado()) return; const w = F.palavras.find((x) => !feitas.has(x.p)); if (!w) return; const [x, y, l] = casasDe(w).find(([x, y]) => !$(`c${x}-${y}`).textContent); const e = $(`c${x}-${y}`); e.textContent = l.toUpperCase(); e.classList.add('dica'); dizer('Uma letra aberta', true); completar() };
+window.JOGO = { areas, enviarPalavra(p) { const usa = []; for (const l of chave(p)) usa.push(ordem.findIndex((o, i) => o === l && !usa.includes(i))); enviar(usa) }, tracar(p) { const usa = []; for (const l of chave(p)) usa.push(ordem.findIndex((o, i) => o === l && !usa.includes(i))); pintar(usa, null) }, get fase() { return F }, centros: () => cs };
+abrir(nf);
+for (const p of (q.get('feitas') ?? '').split(',').filter(Boolean)) JOGO.enviarPalavra(p);
+if (q.get('traco')) JOGO.tracar(q.get('traco'));
+</script>
+</html>

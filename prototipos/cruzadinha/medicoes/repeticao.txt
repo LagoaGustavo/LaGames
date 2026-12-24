@@ -1,0 +1,14 @@
+5 letras, 4 palavras, ao acaso   : a que mais volta aparece 6.6 vezes em 100 partidas; 28.7% já tinham saído; 0.9 ms, pior 11.7; falhas 0
+5 letras, 4 palavras, com memória: a que mais volta aparece 3.0 vezes em 100 partidas; 16.9% já tinham saído; 0.8 ms, pior 8.1; falhas 0
+5 letras, 8 palavras, ao acaso   : a que mais volta aparece 8.0 vezes em 30 partidas; 39.8% já tinham saído; 1.7 ms, pior 3.0; falhas 0
+5 letras, 8 palavras, com memória: a que mais volta aparece 7.2 vezes em 30 partidas; 35.5% já tinham saído; 1.5 ms, pior 2.9; falhas 0
+6 letras, 6 palavras, ao acaso   : a que mais volta aparece 8.8 vezes em 100 partidas; 34.0% já tinham saído; 1.0 ms, pior 1.9; falhas 0
+6 letras, 6 palavras, com memória: a que mais volta aparece 3.4 vezes em 100 partidas; 17.1% já tinham saído; 0.9 ms, pior 1.7; falhas 0
+6 letras, 8 palavras, ao acaso   : a que mais volta aparece 9.6 vezes em 100 partidas; 43.9% já tinham saído; 1.5 ms, pior 3.5; falhas 0
+6 letras, 8 palavras, com memória: a que mais volta aparece 4.0 vezes em 100 partidas; 32.3% já tinham saído; 1.7 ms, pior 4.7; falhas 0
+6 letras, 12 palavras, ao acaso   : a que mais volta aparece 25.8 vezes em 100 partidas; 59.2% já tinham saído; 3.3 ms, pior 5.9; falhas 0
+6 letras, 12 palavras, com memória: a que mais volta aparece 8.6 vezes em 100 partidas; 54.0% já tinham saído; 3.4 ms, pior 6.5; falhas 0
+7 letras, 8 palavras, ao acaso   : a que mais volta aparece 8.2 vezes em 100 partidas; 34.8% já tinham saído; 1.5 ms, pior 2.9; falhas 0
+7 letras, 8 palavras, com memória: a que mais volta aparece 3.2 vezes em 100 partidas; 15.8% já tinham saído; 1.8 ms, pior 3.1; falhas 0
+7 letras, 12 palavras, ao acaso   : a que mais volta aparece 16.4 vezes em 100 partidas; 49.0% já tinham saído; 3.8 ms, pior 9.3; falhas 0
+7 letras, 12 palavras, com memória: a que mais volta aparece 5.6 vezes em 100 partidas; 37.6% já tinham saído; 4.1 ms, pior 8.5; falhas 0

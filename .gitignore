@@ -19,3 +19,7 @@ src/games/palavra/palavras/livre*.ts
 # Capturas das verificações do Truco (etapa-*.png, 18 MB): ficam só no disco de quem verificou; o
 # histórico do plano as cita. As das manilhas (prototipos/truco/manilhas/capturas/) vão, o LEIAME as usa.
 prototipos/truco/capturas/
+
+# Ciranda: as listas de trabalho. A contagem de uso nem é gravada. Só as listas prontas, sem contagem nem ordem, são públicas
+# (ferramentas/cruzadinha/CREDITOS.md).
+ferramentas/cruzadinha/privado/

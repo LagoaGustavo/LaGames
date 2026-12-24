@@ -1,0 +1,11 @@
+formas 173402 · chaves que valem 164507 { '3': 725, '4': 4618, '5': 17996, '6': 46402, '7': 94766 }
+G1 pouco usada no Brasil 153746
+G2 sem verbete próprio (conjugação, plural, derivada) 6881
+G3 plural de outra palavra 202
+G4 palavra de ligação ou pronome 32
+G5 também é nome próprio 95
+G6 cara de estrangeira 95
+G7 tema a evitar 151
+G8 outra grafia conhecida que só muda no acento 113
+G9 retirada na conferência 74
+GRADE 3118 { '3': 158, '4': 338, '5': 727, '6': 883, '7': 1012 }

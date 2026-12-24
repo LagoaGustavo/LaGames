@@ -33,6 +33,9 @@ export default defineConfig({
         'src/games/connect/gesto.ts',
         'src/games/mahjong/motor/**/*.ts',
         'src/games/mahjong/toque.ts',
+        // Ciranda (docs/fase-9-cruzadinha.md): o motor, o dedo, as regras, o que fica guardado e o que se ouve.
+        'src/games/cruzadinha/motor/**/*.ts',
+        'src/games/cruzadinha/{anuncios,festa,gesto,regras}.ts',
       ],
       exclude: ['**/*.test.ts'],
       reporter: ['text-summary', 'text'],

@@ -1,0 +1,18 @@
+320×568 fase 0: casa 28 px, letra 50 px, área de toque começa a 50 px da borda, sem rolar
+320×568 fase 1: casa 25 px, letra 50 px, área de toque começa a 40 px da borda, sem rolar
+320×568 fase 2: casa 44 px, letra 50 px, área de toque começa a 42 px da borda, sem rolar
+320×568 fase 3: casa 25 px, letra 50 px, área de toque começa a 40 px da borda, sem rolar
+320×548 fase 0: casa 28 px, letra 50 px, área de toque começa a 58 px da borda, sem rolar
+320×548 fase 1: casa 25 px, letra 50 px, área de toque começa a 54 px da borda, sem rolar
+320×548 fase 2: casa 44 px, letra 50 px, área de toque começa a 52 px da borda, sem rolar
+320×548 fase 3: casa 25 px, letra 50 px, área de toque começa a 54 px da borda, sem rolar
+360×780 fase 0: casa 44 px, letra 50 px, área de toque começa a 47 px da borda, sem rolar
+360×780 fase 1: casa 40 px, letra 50 px, área de toque começa a 35 px da borda, sem rolar
+360×780 fase 2: casa 44 px, letra 50 px, área de toque começa a 37 px da borda, sem rolar
+360×780 fase 3: casa 28 px, letra 50 px, área de toque começa a 35 px da borda, sem rolar
+Arrastando: 7 de 7 palavras. Desenhar o traço: 0.10 ms no meio, pior 0.30 ms (66 avisos, PC)
+Palavra começada 0 a 300 ms depois de um acerto: 10 de 10 lidas certas
+Só com dicas: a fase termina
+Segundo dedo não mistura; interrupção descarta a palavra
+Só com toques: fase completa
+Sem erro no console

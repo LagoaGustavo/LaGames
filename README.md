@@ -33,7 +33,7 @@ npm run dev          # o app, http://localhost:5173 (repassa /api para o Worker)
 
 **O calendário do Letras é segredo:** a palavra do dia não pode estar num repositório público, então ele fica só no disco de quem
 publica, em `ferramentas/palavra/privado/`. Sem ele, dá para jogar e testar com um de exemplo, e o deploy é recusado. As listas de
-palavras têm licença própria: [CREDITOS.md](ferramentas/palavra/CREDITOS.md).
+palavras têm licença própria: [CREDITOS.md](ferramentas/palavra/CREDITOS.md). As da Ciranda também: [CREDITOS.md](ferramentas/cruzadinha/CREDITOS.md).
 
 ## Estrutura
 
