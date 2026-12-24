@@ -1,13 +1,14 @@
 # Fase 9 — Ciranda
 
-> **Status (24/12/2026):** EM PUBLICAÇÃO. O dono autorizou commit, push e deploy em 24/12/2026.
+> **Status (24/12/2026):** NO AR desde 24/12/2026, com autorização do dono. Falta jogar em celular real.
 >
 > - **Pronto:** o jogo inteiro, ligado para todos (`carregar`). 240 testes, motor e regras com 100% de cobertura.
 > - **Testado com toque real no Edge do PC:** partidas inteiras (arrastar, tocar, só dicas), teclado, voltar do celular, duas abas, armazenamento cheio e bloqueado, relógio errado,
 >   e as medidas de 320 × 568 a 600 × 960 com letra de 100%, 130% e 200%. No app compilado: de ponta a ponta nos dois temas, sem internet, e os outros jogos abrindo.
+> - **No site de verdade (toque simulado):** desafio do dia, jogo livre e partida sem internet, em 320 × 568 claro e 360 × 780 escuro; teclado; e a abertura dos outros jogos.
 > - **Revisado:** duas revisões independentes (13 pontos) e três rodadas de aceite do coordenador (8, 12 e 4 pontos); todos corrigidos.
 > - **Fica para depois:** Pausa e a casa da dica, tocadas com um dedo ainda na roda.
-> - **Primeiro desafio:** 24/12/2026 (`PRIMEIRO_DIA`, em `motor/desafio.ts`). Depois de publicado, `pedidas-v1.ts` e o gerador ficam congelados (design 9.2).
+> - **Primeiro desafio:** 24/12/2026 (`PRIMEIRO_DIA`, em `motor/desafio.ts`). `pedidas-v1.ts` e o gerador estão congelados (design 9.2).
 > - **Só no celular de verdade:** som de ouvido, vibração, TalkBack, velocidade, Safari.
 > - **Mudou o plano:** saíram as 32 rodas em que caberia um insulto ou uma palavra proibida; dois "voltar" seguidos sem toque ficam como limite do app (design 4.2).
 >
