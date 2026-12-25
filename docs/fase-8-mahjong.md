@@ -3,14 +3,12 @@
 > **O que é:** o plano da construção. As regras estão no [estudo](jogos/mahjong-estudo.md); o visual, as telas e os textos, no
 > [design](jogos/mahjong-design.md).
 >
-> **Status (24/12/2026):** a **versão 1** está no ar desde 24/12/2026. O dono a jogou e pediu mudanças, listadas na seção 10 do design.
-> A **versão 2** está construída e **NÃO foi publicada ainda**.
+> **Status (24/12/2026):** a **versão 2** está no ar. Ela responde ao que o dono pediu depois de jogar a 1, listado na seção 10 do design.
 > **Feito na 2:** espaço de 4 lugares, sem níveis e sem aviso de sem saída, 24 formações, próxima mesa na hora, montagem com som, relevo, save v2.
 > **Conferido na 2:** 2604 testes do projeto passando, com 100% de cobertura no que ela mede; 261 partidas do formato antigo convertidas sem
 > diferença; no app compilado, com toque simulado, partidas até o folheto, espaço cheio, save e desafios antigos, em 320 × 568 e 360 × 780.
-> **Prazo:** precisa ir ao ar antes de 26/12/2026, quando começa o sorteio novo. Nesse dia, quem abrir a versão antiga joga outro desafio.
-> **Falta:** a autorização do dono para publicar, a rodada longa dos testes (`MAHJONG_LONGO=1`) e jogar em celular real. Ninguém ouviu os sons
-> novos, e nada foi testado com leitor de tela, Safari ou Firefox.
+> No site, em navegadores limpos: partidas inteiras, save antigo, sem internet e os outros jogos abrindo sem erro. A rodada longa (`MAHJONG_LONGO=1`) passou.
+> **Falta:** jogar em celular real. Ninguém ouviu os sons novos, e nada foi testado com leitor de tela, Safari ou Firefox.
 > Aceito como está: quem pede dica num desafio, troca por outro e volta começa sem a marca de ajuda. Só engana a própria pessoa.
 
 ## 1. O que entra
@@ -136,7 +134,7 @@ CSS com prefixo `mj-`; tema por `data-tema` na raiz `.mj`. Chaves de armazenamen
 ## 4. Etapas
 
 **Versão 2.** Feita em 5 frentes ao mesmo tempo (regras, formações e sorteio, mesa e espaço, partida e som, fluxo e telas), depois juntada e
-conferida no app compilado. Falta publicar, **só com a autorização do dono**.
+conferida no app compilado. Publicada em 24/12/2026.
 
 **Versão 1,** no ar em 24/12/2026. O que a tabela diz de níveis, aviso, voltar e Travou saiu na versão 2.
 
