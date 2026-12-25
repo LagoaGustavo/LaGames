@@ -6,17 +6,23 @@
  * porcentagem: quem mostra decide a largura (o papel tem 200 × 284 de proporção). Os textos vêm do próprio jogo.
  */
 import { desenhoPorId } from './desenhos';
-import type { Nivel } from './motor/niveis';
-import { NOME_DO_NIVEL } from './textos';
+import { hash32, mulberry32 } from './motor/aleatorio';
+import { NIVEIS, type Nivel } from './motor/niveis';
 
 export type Tema = 'claro' | 'escuro';
 
-/** A cor diz o nível, e o papel também o traz escrito. */
+/** Os papéis que existem. Numa mesa antiga, a cor diz o nível. */
 export const PAPEL: Readonly<Record<Nivel, Readonly<Record<Tema, string>>>> = {
   facil: { claro: '#F3D98B', escuro: '#D9BC68' },
   medio: { claro: '#BFD9B4', escuro: '#9DBE93' },
   dificil: { claro: '#F0B9AC', escuro: '#D99A8C' },
 };
+/** Médio e difícil guardam a cor deles. No fácil, que é o de toda mesa nova, cada partida tem a sua, tirada do id. */
+export function corDoPapel({ id, nivel, tema }: { id?: string; nivel: Nivel; tema: Tema }): string {
+  // O id vem do aparelho: o que não for texto simples não entra na conta.
+  const sorteada = nivel === 'facil' && id ? NIVEIS[Math.floor(mulberry32(hash32(id.replace(/[^ -~]/g, '')))() * NIVEIS.length)] : nivel;
+  return PAPEL[sorteada][tema];
+}
 const TINTA = '#211814';
 /** O segundo tom, só no carimbo do meio. */
 const VERMELHO = '#9C2A14';
@@ -86,7 +92,7 @@ export function carimbos(ids: readonly string[]): Carimbo[] {
 const cores = (papel: string) => `--tinta1:${TINTA};--tinta2:${TINTA};--face:${papel}`;
 const curto = (v: number) => +v.toFixed(2);
 
-function papel(nivel: Nivel, titulo: string, cor: string): string {
+function papel(titulo: string, mesa: string | undefined, cor: string): string {
   // A moldura de dentes, como num bloco entalhado.
   const dente = (x: number, y: number, graus: number) => `<path d="M0 0L7 0L3.5 5Z" transform="translate(${x} ${y}) rotate(${graus})"/>`;
   let dentes = '';
@@ -99,23 +105,27 @@ function papel(nivel: Nivel, titulo: string, cor: string): string {
     `<rect x="5.5" y="5.5" width="${LARGURA - 11}" height="${ALTURA - 11}" fill="none" stroke="${TINTA}" stroke-width="2"/>` +
     `<g fill="${TINTA}">${dentes}</g>` +
     linha(28, 12.5, 900, titulo) +
-    linha(ALTURA - 18.5, 9.5, 800, `Mahjong · ${NOME_DO_NIVEL[nivel]}`)
+    linha(ALTURA - 18.5, 9.5, 800, mesa ? `Mahjong · ${mesa}` : 'Mahjong')
   );
 }
 
 export interface PedidoDeFolheto {
+  /** O da partida: sorteia a cor do papel. */
+  id?: string;
   /** Os ids dos desenhos, na ordem em que os pares saíram. */
   desenhos: readonly string[];
   nivel: Nivel;
   /** "23 de dezembro" ou "Jogo livre". */
   titulo: string;
+  /** O nome da formação, no pé. */
+  mesa?: string;
   tema: Tema;
   /** O que o leitor de tela diz. Sem ele, o folheto é enfeite. */
   rotulo?: string;
 }
 
-export function folheto({ desenhos, nivel, titulo, tema, rotulo }: PedidoDeFolheto): string {
-  const cor = PAPEL[nivel][tema];
+export function folheto({ id, desenhos, nivel, titulo, mesa, tema, rotulo }: PedidoDeFolheto): string {
+  const cor = corDoPapel({ id, nivel, tema });
   const emX = (v: number) => `${curto((v / LARGURA) * 100)}%`;
   const emY = (v: number) => `${curto((v / ALTURA) * 100)}%`;
   const batidos = carimbos(desenhos).map((c) => {
@@ -127,13 +137,13 @@ export function folheto({ desenhos, nivel, titulo, tema, rotulo }: PedidoDeFolhe
   });
   return (
     `<div class="mj-folheto" style="${cores(cor)}" ${rotulo ? `role="img" aria-label="${rotulo}"` : 'aria-hidden="true"'}>` +
-    `<svg class="mj-papel" viewBox="0 0 ${LARGURA} ${ALTURA}">${papel(nivel, titulo, cor)}</svg>${batidos.join('')}</div>`
+    `<svg class="mj-papel" viewBox="0 0 ${LARGURA} ${ALTURA}">${papel(titulo, mesa, cor)}</svg>${batidos.join('')}</div>`
   );
 }
 
 /** A miniatura do mês: papel, fio e só o último desenho, que é o que se reconhece nesse tamanho. `dia`: "23" ou "23/12". */
-export function miniatura({ desenhos, nivel, tema, dia }: Pick<PedidoDeFolheto, 'desenhos' | 'nivel' | 'tema'> & { dia: string }): string {
-  const cor = PAPEL[nivel][tema];
+export function miniatura({ id, desenhos, nivel, tema, dia }: Pick<PedidoDeFolheto, 'id' | 'desenhos' | 'nivel' | 'tema'> & { dia: string }): string {
+  const cor = corDoPapel({ id, nivel, tema });
   return (
     `<svg class="mj-mini" viewBox="0 0 40 57" aria-hidden="true" style="${cores(cor)}"><rect width="40" height="57" rx="2" fill="${cor}"/>` +
     `<rect x="2" y="2" width="36" height="53" fill="none" stroke="${TINTA}" stroke-width="1.3"/>` +

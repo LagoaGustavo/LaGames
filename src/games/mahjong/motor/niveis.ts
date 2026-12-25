@@ -1,21 +1,23 @@
 /**
  * Os níveis, e o que cada versão do sorteio usa. O nível de uma mesa é a "armadilha": em quantas de 24
  * partidas um jogador simulado, atento mas que não imagina o futuro, acaba travado. No Fácil cada desenho
- * aparece só 2 vezes, e aí não existe escolha errada: ninguém trava.
+ * aparece só 2 vezes, e aí não existe escolha errada: ninguém trava. Hoje só ele é sorteado; Médio e Difícil continuam
+ * aqui pelos desafios, folhetos e partidas da versão 1.
  *
  * VERSÃO PUBLICADA NUNCA MUDA: dela saem os desafios dos dias passados. Para mudar o que está em `Versao`
- * (formações, faixas, jogador, quantas partidas, sorteios e desenhos), crie outra linha em VERSOES, com data pelo
- * menos 30 dias depois de publicada, e deixe a antiga como está.
+ * (tamanhos, níveis, formações, faixas, jogador, quantas partidas, sorteios e desenhos), crie outra linha em VERSOES, com
+ * data pelo menos 30 dias depois de publicada, e deixe a antiga como está.
  *
- * O resto NÃO tem versão e vale para todos os dias: as listas TAMANHOS e NIVEIS, `solta` e `jogar` daqui, e as contas
- * de gerador.ts, saida.ts (desmontar), desafio.ts e aleatorio.ts. Mudar uma delas, até acrescentar um nível, muda os
- * dias já publicados: antes, leve-a para dentro de `Versao`, com a de hoje na versão 1. O teste "foto" acusa o descuido.
+ * O resto NÃO tem versão e vale para todos os dias: `solta` e `jogar` daqui, e as contas de gerador.ts, saida.ts
+ * (desmontar), desafio.ts e aleatorio.ts. Mudar uma delas muda os dias já publicados: antes, leve-a para dentro de
+ * `Versao`, com a de hoje na versão 1. O teste "foto" acusa o descuido.
  */
 import type { Sorteio } from './aleatorio';
-import { FORMACOES_DA_V1 } from './formacoes';
+import { FORMACOES_DA_V1, FORMACOES_DA_V2 } from './formacoes';
 import { livre, mesaCheia, pares, type Formacao, type Par, type Resta, type Tamanho } from './geometria';
 
 export type Nivel = 'facil' | 'medio' | 'dificil';
+/** Todos os que existem nos dados. Os sorteados estão em cada `Versao`. */
 export const NIVEIS: readonly Nivel[] = ['facil', 'medio', 'dificil'];
 
 export interface Faixa {
@@ -33,6 +35,9 @@ export interface Versao {
   versao: number;
   /** A primeira data que usa esta versão. */
   desde: string;
+  /** Os sorteados. A ordem também é do sorteio. */
+  tamanhos: readonly Tamanho[];
+  niveis: readonly Nivel[];
   formacoes: Readonly<Record<Tamanho, readonly Formacao[]>>;
   faixas: Readonly<Record<Nivel, Faixa>>;
   jogador: Jogador;
@@ -94,21 +99,27 @@ export function jogar(f: Formacao, faces: readonly number[], jogador: Jogador, s
   return { limpou: jogadas.length * 2 === f.n, resta, jogadas };
 }
 
-export const VERSOES: readonly Versao[] = [
-  {
-    versao: 1,
-    desde: '2026-12-23',
-    formacoes: FORMACOES_DA_V1,
-    faixas: {
-      facil: { quartetos: () => 0, de: 0, ate: 0 },
-      medio: { quartetos: (n) => Math.floor(n / 8), de: 1, ate: 10 },
-      dificil: { quartetos: (n) => Math.floor(n / 4), de: 11, ate: 24 },
-    },
-    jogador: atento,
-    partidas: 24,
-    teto: 200,
-    desenhos: 36,
+const V1: Versao = {
+  versao: 1,
+  desde: '2026-12-23',
+  tamanhos: ['curta', 'media'],
+  niveis: ['facil', 'medio', 'dificil'],
+  formacoes: FORMACOES_DA_V1,
+  faixas: {
+    facil: { quartetos: () => 0, de: 0, ate: 0 },
+    medio: { quartetos: (n) => Math.floor(n / 8), de: 1, ate: 10 },
+    dificil: { quartetos: (n) => Math.floor(n / 4), de: 11, ate: 24 },
   },
+  jogador: atento,
+  partidas: 24,
+  teto: 200,
+  desenhos: 36,
+};
+
+export const VERSOES: readonly Versao[] = [
+  V1,
+  // Só um nível: cada desenho aparece 2 vezes e sempre dá para terminar.
+  { ...V1, versao: 2, desde: '2026-12-26', niveis: ['facil'], formacoes: FORMACOES_DA_V2 },
 ];
 
 /** A versão mais nova: a do jogo livre. */

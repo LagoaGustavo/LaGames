@@ -9,6 +9,7 @@
  */
 import { sopro, tom } from '../../core/som/blocos';
 import { criarMotorDeSom, type Saida, type Voz } from '../../core/som/motor';
+import { TEMPOS } from './componentes/tempos';
 
 interface Batida {
   /** A nota em que o corpo assenta (Hz). */
@@ -29,16 +30,30 @@ function bater(s: Saida, t: number, { nota, dur, forca, estalo = 0, brilho = 180
   sopro(s, { t, dur: 0.035, vol: estalo, ataque: 0.0005, filtro: { tipo: 'bandpass', freq: brilho, q: 1.2 } });
 }
 
+/** Uma tecla mecânica: o fundo macio, o clique seco por cima e, baixinho, ela voltando. */
+function teclar(s: Saida, t: number, nota: number, peso: number): void {
+  tom(s, { t, dur: 0.05 * peso, freq: nota * 1.5, freqFim: nota, vol: 0.11 * peso, ataque: 0.001 });
+  sopro(s, { t, dur: 0.018, vol: 0.12, ataque: 0.0005, filtro: { tipo: 'bandpass', freq: nota * 13, q: 1.4 } });
+  sopro(s, { t: t + 0.05, dur: 0.012, vol: 0.035, ataque: 0.0005, filtro: { tipo: 'bandpass', freq: nota * 17, q: 1.6 } });
+}
+
 /** A maior mesa tem 72 peças. */
 const MAXIMO_DE_PARES = 36;
 
+/** Cada tecla da montagem afunda num tom um pouco diferente, fora de ordem para não virar escala. */
+const TECLAS = [205, 188, 221, 196, 178, 212, 191, 226];
+
 const VOZES: Record<string, Voz> = {
-  escolher: (s, t) => bater(s, t, { nota: 620, dur: 0.045, forca: 0.11, estalo: 0.11, brilho: 2600 }),
+  pegar: (s, t) => bater(s, t, { nota: 620, dur: 0.045, forca: 0.1, estalo: 0.1, brilho: 2600 }),
+  devolver: (s, t) => bater(s, t, { nota: 350, dur: 0.055, forca: 0.13, estalo: 0.1, brilho: 1500 }),
   presa: (s, t) => bater(s, t, { nota: 120, dur: 0.06, forca: 0.15, estalo: 0.06, brilho: 500 }),
-  semSaida(s, t) {
-    bater(s, t, { nota: 147, dur: 0.3, forca: 0.13, forma: 'triangle' });
-    bater(s, t + 0.2, { nota: 110, dur: 0.42, forca: 0.13, forma: 'triangle' });
+  // Dois toques numa caixa cheia.
+  cheio(s, t) {
+    bater(s, t, { nota: 165, dur: 0.07, forca: 0.2, estalo: 0.09, brilho: 700 });
+    bater(s, t + 0.085, { nota: 139, dur: 0.09, forca: 0.2, estalo: 0.09, brilho: 600 });
   },
+  // A barra de espaço, que fecha a montagem.
+  barra: (s, t) => teclar(s, t, 122, 1.5),
   rearranjar(s, t) {
     for (let i = 0; i < 14; i++) {
       const quando = t + i * 0.036 + Math.random() * 0.02;
@@ -51,6 +66,9 @@ const VOZES: Record<string, Voz> = {
     [196, 246.9, 293.7, 392].forEach((nota, k) => bater(s, t + 0.03 + k * 0.045, { nota, dur: 1.1, forca: 0.1, forma: 'triangle' }));
   },
 };
+TECLAS.forEach((nota, k) => {
+  VOZES[`tecla${k}`] = (s, t) => teclar(s, t, nota, 1);
+});
 for (let k = 0; k < MAXIMO_DE_PARES; k++) {
   VOZES[`par${k}`] = (s, t) => {
     bater(s, t, { nota: 130 * 2 ** (k / 12), dur: 0.15, forca: 0.3, estalo: 0.3, brilho: 1500 });
@@ -63,16 +81,17 @@ const motor = criarMotorDeSom<string>({
   sessao: 'ambient',
   volume: 0.8,
   tetoDeVozes: 24,
-  frequentes: new Set(Object.keys(VOZES).filter((nome) => /^(escolher|presa|carimbo)/.test(nome))),
+  frequentes: new Set(Object.keys(VOZES).filter((nome) => /^(pegar|devolver|presa|tecla|carimbo)/.test(nome))),
   vozes: VOZES,
 });
 
 const doPar = (k: number) => Math.min(MAXIMO_DE_PARES - 1, Math.max(0, k));
 
-/** Quando as duas peças se encontram, contado do toque (ms). */
-export const ENCONTRO_MS = 140;
-/** O aviso espera o par sair, para as notas não caírem em cima da batida (ms). */
-const AVISO_MS = 300;
+/** De uma tecla à outra, na montagem (ms). */
+const ENTRE_TECLAS = 35;
+/** As teclas são marcadas de poucas em poucas: soam no tempo certo com o aparelho ocupado, e ainda dá para parar. */
+const TECLAS_POR_VEZ = 4;
+const FOLGA_DAS_TECLAS = 20;
 
 /** Os carimbos e o acorde ainda por tocar. Vão por timer porque o motor não desmarca som já marcado. */
 let festa: ReturnType<typeof setTimeout>[] = [];
@@ -82,6 +101,9 @@ function pararFesta() {
   festa = [];
 }
 
+/** As teclas da montagem ainda por marcar. */
+let montagem: ReturnType<typeof setTimeout>[] = [];
+
 export const som = {
   /** Cria e destrava o áudio. Chamar dentro de um toque (o navegador só libera áudio num gesto). */
   destravar(): void {
@@ -90,6 +112,7 @@ export const som = {
   /** Ao sair do jogo: fecha o áudio e devolve a sessão do iPhone ao normal. */
   desligar(): void {
     pararFesta();
+    som.pararMontagem();
     motor.desligar();
   },
   ligar(sim: boolean): void {
@@ -98,26 +121,52 @@ export const som = {
   ligarVibracao(sim: boolean): void {
     motor.ligarVibracao(sim);
   },
-  escolher(): void {
-    motor.tocar('escolher');
+  /** Uma peça sobe para o espaço. */
+  pegar(): void {
+    motor.tocar('pegar');
+  },
+  /** Uma peça volta à mesa. */
+  devolver(): void {
+    motor.tocar('devolver');
   },
   /** Uma vibração curta, para quem acabou de ligá-la. */
   vibrar(): void {
     motor.vibrar(12);
   },
   /** Um par saiu; `antes` é quantos já tinham saído. Sem a animação, a batida é na hora (`emMs` 0). */
-  par(antes: number, emMs = ENCONTRO_MS): void {
+  par(antes: number, emMs: number = TEMPOS.batida): void {
     motor.tocar(`par${doPar(antes)}`, { emMs });
     motor.vibrar(12);
   },
   presa(): void {
     motor.tocar('presa');
   },
-  semSaida(): void {
-    motor.tocar('semSaida', { emMs: AVISO_MS });
+  /** Não cabe mais nenhuma no espaço. */
+  cheio(): void {
+    motor.tocar('cheio');
   },
   rearranjar(): void {
     motor.tocar('rearranjar');
+  },
+  /** A mesa se monta: um teclado do começo ao fim de `duracaoMs`, com no máximo uma tecla por peça. */
+  montar(quantas: number, duracaoMs: number): void {
+    som.pararMontagem();
+    const vaos = Math.min(quantas - 1, Math.round(duracaoMs / ENTRE_TECLAS));
+    if (vaos < 1) return;
+    const comeco = performance.now() + FOLGA_DAS_TECLAS;
+    const quando = (k: number) => (k * duracaoMs) / vaos;
+    const marcar = (primeira: number) => {
+      for (let k = primeira; k <= Math.min(vaos, primeira + TECLAS_POR_VEZ - 1); k++) {
+        motor.tocar(k === vaos ? 'barra' : `tecla${k % TECLAS.length}`, { emMs: comeco + quando(k) - performance.now() });
+      }
+    };
+    marcar(0);
+    for (let k = TECLAS_POR_VEZ; k <= vaos; k += TECLAS_POR_VEZ) montagem.push(setTimeout(marcar, quando(k), k));
+  },
+  /** A pessoa já joga, ou saiu: o teclado cala. */
+  pararMontagem(): void {
+    montagem.forEach(clearTimeout);
+    montagem = [];
   },
   /**
    * A mesa limpa virou folheto: um toque em cada instante de `carimbos` e o acorde no fim (ms a partir de

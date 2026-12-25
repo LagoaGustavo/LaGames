@@ -3,7 +3,7 @@ import { useTranca } from './tranca';
 
 interface Props {
   titulo: string;
-  nome: 'pausa' | 'travou' | 'trocar' | 'dia';
+  nome: 'pausa' | 'trocar' | 'dia';
   /** Tocar fora fecha. Sem isto, só os botões dela resolvem. */
   fechar?: () => void;
   children: ReactNode;

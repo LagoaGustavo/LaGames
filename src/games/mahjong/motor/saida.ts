@@ -1,4 +1,4 @@
-/** A saída: desmontar a formação, saber se ainda dá para limpar a mesa, até onde dava, e rearranjar o que sobrou. */
+/** A saída: desmontar a formação, saber se ainda dá para limpar a mesa, achar o próximo par e rearranjar o que sobrou. */
 import { embaralhar, type Sorteio } from './aleatorio';
 import { livre, livres, mesaCheia, type Formacao, type Par, type Resta } from './geometria';
 
@@ -106,7 +106,7 @@ export function temSaida(f: Formacao, faces: readonly number[], resta: Resta, li
       sobra[i] = 0;
       tirou++;
       amigas[i].forEach(entra);
-      for (const l of [f.abaixo[i], f.esq[i], f.dir[i]]) {
+      for (const l of [f.cobertos[i], f.esq[i], f.dir[i]]) {
         for (const j of l) {
           if (!sobra[j]) continue;
           entra(j);
@@ -185,27 +185,54 @@ export function temSaida(f: Formacao, faces: readonly number[], resta: Resta, li
 }
 
 /**
- * Numa mesa que já não tem saída: quantas das jogadas ficam para voltar a ter. `resta` é a mesa ANTES de todas elas.
- * Busca pela metade: se dava para terminar numa posição, dava em todas as anteriores. "Não sei" conta como sem
- * saída: volta-se um pouco mais, nunca de menos.
+ * Numa mesa sem par à mão: o caminho mais curto, pegando peças soltas e devolvendo as do espaço, até uma peça livre
+ * ter a igual no espaço. Dá a primeira jogada dele: um lugar, se é de pegar; ~lugar, se é de devolver. null: não há
+ * caminho nenhum. Quem segue a resposta chega um passo mais perto, então nunca fica rodando.
  */
-export function ateOndeDava(f: Formacao, faces: readonly number[], resta: Resta, jogadas: readonly Readonly<Par>[], limite?: number): number {
-  let bom = 0;
-  let ruim = jogadas.length;
-  while (ruim - bom > 1) {
-    const meio = (bom + ruim) >> 1;
-    const r = Uint8Array.from(resta);
-    for (const [a, b] of jogadas.slice(0, meio)) r[a] = r[b] = 0;
-    if (temSaida(f, faces, r, limite).tem) bom = meio;
-    else ruim = meio;
+export function rumoAoPar(f: Formacao, faces: readonly number[], resta: Resta, espaco: readonly number[], lugares: number): number | null {
+  const vistos = new Set<string>();
+  const fila: { resta: Resta; espaco: readonly number[]; primeira: number | null }[] = [];
+  const entra = (r: Resta, guardadas: readonly number[], primeira: number | null) => {
+    const chave = [...guardadas].sort((a, b) => a - b).join();
+    if (vistos.has(chave)) return;
+    vistos.add(chave);
+    fila.push({ resta: r, espaco: guardadas, primeira });
+  };
+  entra(resta, espaco, null);
+  for (const { resta: r, espaco: guardadas, primeira } of fila) {
+    const soltas = livres(f, r);
+    if (soltas.some((i) => guardadas.some((g) => faces[g] === faces[i]))) return primeira;
+    const com = (i: number, tem: 0 | 1) => {
+      const nova = Uint8Array.from(r);
+      nova[i] = tem;
+      return nova;
+    };
+    if (guardadas.length < lugares) for (const i of soltas) entra(com(i, 0), [...guardadas, i], primeira ?? i);
+    for (const i of guardadas) entra(com(i, 1), guardadas.filter((g) => g !== i), primeira ?? ~i);
   }
-  return bom;
+  return null;
+}
+
+/** Uma peça devolvida pode ter ficado sem as de baixo: desce para o lugar vazio que a segurava, até ter apoio. */
+function assentar(f: Formacao, resta: Resta): Resta {
+  const r = Uint8Array.from(resta);
+  for (let mudou = true; mudou; ) {
+    mudou = false;
+    for (let i = 0; i < f.n; i++) {
+      const vazio = r[i] ? f.abaixo[i].find((b) => !r[b]) : undefined;
+      if (vazio === undefined) continue;
+      r[i] = 0;
+      r[vazio] = 1;
+      mudou = true;
+    }
+  }
+  return r;
 }
 
 /**
- * Troca os desenhos do que sobrou, sempre para uma mesa com saída. Primeiro tenta manter as peças nos mesmos
- * lugares. Se esses lugares não têm saída com desenho nenhum (duas peças empilhadas, por exemplo), elas vão para os
- * últimos de um desmonte da formação inteira, que sempre se desmontam. Lugar vazio fica com -1.
+ * Troca os desenhos do que sobrou, sempre para uma mesa com saída e sem peça no ar. Primeiro tenta manter as
+ * peças nos mesmos lugares. Se esses lugares não têm saída com desenho nenhum (duas peças empilhadas, por exemplo),
+ * elas vão para os últimos de um desmonte da formação inteira, que sempre se desmontam. Lugar vazio fica com -1.
  */
 export function rearranjar(f: Formacao, faces: readonly number[], resta: Resta, sorteio: Sorteio): { faces: number[]; resta: Resta } {
   const quantas = new Map<number, number>();
@@ -213,7 +240,7 @@ export function rearranjar(f: Formacao, faces: readonly number[], resta: Resta, 
   const desenhos: number[] = [];
   for (const [d, q] of quantas) for (let k = 0; k < q; k += 2) desenhos.push(d);
   embaralhar(desenhos, sorteio);
-  let ordem = desmontarInsistindo(f, resta, sorteio, 40);
+  let ordem = desmontarInsistindo(f, assentar(f, resta), sorteio, 40);
   if (!ordem) {
     const inteira = desmontarTudo(f, sorteio);
     ordem = inteira.slice(inteira.length - desenhos.length);

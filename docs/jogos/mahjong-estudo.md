@@ -1,5 +1,8 @@
 # Mahjong — Estudo antes do design
 
+> **O que mudou depois (24/12/2026):** o dono jogou a primeira versão e pediu outra. Saíram os níveis e o aviso de sem saída; entraram o espaço de
+> 4 lugares e mais 16 formações. O que vale hoje está no [design](mahjong-design.md); o resto deste estudo fica como registro.
+
 > **O que é este documento:** o que precisamos saber antes de desenhar e codar um Mahjong para o LaGames: qual dos
 > dois jogos com esse nome fazer, o que não copiar, tamanho da peça, como gerar mesas que sempre têm saída, o que
 > fazer quando a pessoa trava, níveis, identidade e encaixe. Termina com as **decisões do dono** (seção 12).

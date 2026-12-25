@@ -5,7 +5,7 @@ import { Icone } from '../componentes/Icone';
 import { miniatura, type Tema } from '../folheto';
 import type { Folheto, Historia } from '../historia';
 import { diasDoMes, PRIMEIRO_DIA } from '../motor/desafio';
-import { diaCurto, diaEMes, mesEAno, NOME_DO_NIVEL, textoDoMes, vaosDoMes } from '../textos';
+import { diaCurto, diaEMes, mesEAno, textoDoMes, vaosDoMes } from '../textos';
 
 interface Props {
   historia: Historia;
@@ -113,15 +113,14 @@ interface DaMini {
 }
 
 function Mini({ folheto, tema, texto, nome, classe = '', estilo, abrir }: DaMini) {
-  const { desenhos, nivel } = folheto;
   return (
     <button
       type="button"
       style={estilo}
       className={`mj-dia${classe}`}
-      aria-label={`${nome}, ${NOME_DO_NIVEL[nivel]}. Ver o folheto`}
+      aria-label={`${nome}. Ver o folheto`}
       onClick={() => abrir(folheto)}
-      dangerouslySetInnerHTML={{ __html: miniatura({ desenhos, nivel, tema, dia: texto }) }}
+      dangerouslySetInnerHTML={{ __html: miniatura({ ...folheto, tema, dia: texto }) }}
     />
   );
 }

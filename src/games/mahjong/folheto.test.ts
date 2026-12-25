@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DESENHOS } from './desenhos';
-import { ALTURA, LARGURA, carimbos, folheto, miniatura } from './folheto';
+import { ALTURA, LARGURA, PAPEL, carimbos, corDoPapel, folheto, miniatura } from './folheto';
 import { FORMACOES } from './motor/formacoes';
 import { NIVEIS } from './motor/niveis';
 
@@ -46,10 +46,11 @@ describe('carimbos', () => {
 describe('folheto', () => {
   const pedido = { desenhos: partida(24), nivel: 'medio', titulo: '23 de dezembro', tema: 'claro' } as const;
 
-  it('traz o título, o nível escrito e um elemento por par, com o vermelho só no último', () => {
-    const html = folheto(pedido);
+  it('traz o título, o nome da mesa e um elemento por par, com o vermelho só no último', () => {
+    const html = folheto({ ...pedido, mesa: 'Pipa' });
     expect(html).toContain('>23 de dezembro</text>');
-    expect(html).toContain('>Mahjong · Médio</text>');
+    expect(html).toContain('>Mahjong · Pipa</text>');
+    expect(folheto(pedido)).toContain('>Mahjong</text>');
     expect(quantas(html, 'class="mj-carimbo')).toBe(24);
     expect(quantas(html, 'mj-ultimo')).toBe(1);
     expect(quantas(html, '--tinta2:#9C2A14')).toBe(1);
@@ -81,8 +82,39 @@ describe('folheto', () => {
   });
 });
 
+describe('a cor do papel', () => {
+  const cor = (id: string | undefined, nivel: 'facil' | 'medio' | 'dificil' = 'facil') => corDoPapel({ id, nivel, tema: 'claro' });
+
+  it('no fácil sai do id: a mesma sempre, e bem dividida entre os papéis', () => {
+    expect(cor('l:123:456')).toBe(cor('l:123:456'));
+    const vezes = new Map<string, number>();
+    for (let k = 0; k < 300; k++) {
+      const c = cor(`l:${k * 7919}:${1_766_000_000_000 + k}`);
+      vezes.set(c, (vezes.get(c) ?? 0) + 1);
+    }
+    expect([...vezes.keys()].sort()).toEqual(NIVEIS.map((n) => PAPEL[n].claro).sort());
+    for (const n of vezes.values()) expect(n).toBeGreaterThan(70);
+  });
+
+  it('nas mesas antigas diz o nível, e sem id é a do fácil', () => {
+    for (const id of ['a', 'b', 'c', 'd']) {
+      expect(cor(id, 'medio')).toBe(PAPEL.medio.claro);
+      expect(cor(id, 'dificil')).toBe(PAPEL.dificil.claro);
+    }
+    expect(cor(undefined)).toBe(PAPEL.facil.claro);
+  });
+
+  it('id estragado não quebra, e a miniatura tem a cor do folheto', () => {
+    expect(NIVEIS.map((n) => PAPEL[n].claro)).toContain(cor('peça ✂'));
+    const pedido = { id: 'd:2026-12-29', desenhos: ['sol'], nivel: 'facil', tema: 'escuro' } as const;
+    const esperada = `fill="${corDoPapel(pedido)}"`;
+    expect(folheto({ ...pedido, titulo: 'x' })).toContain(esperada);
+    expect(miniatura({ ...pedido, dia: '29' })).toContain(esperada);
+  });
+});
+
 describe('miniatura', () => {
-  it('mostra o dia, a cor do nível e só o último desenho', () => {
+  it('mostra o dia, a cor do papel e só o último desenho', () => {
     const svg = miniatura({ desenhos: ['sol', 'lua', 'galo'], nivel: 'dificil', tema: 'escuro', dia: '23/12' });
     const doId = (id: string) => DESENHOS.find((d) => d.id === id)!.svg;
     expect(svg).toContain('>23/12</text>');

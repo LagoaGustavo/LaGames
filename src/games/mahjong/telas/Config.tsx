@@ -31,7 +31,6 @@ export function Config({ preferencias: p, reduzido, mudar, voltar }: Props) {
           ))}
         </div>
         <div className="mj-chaves">
-          <Chave nome="Avisar quando não der para terminar" ligada={p.avisar} mudar={(avisar) => mudar({ ...p, avisar })} />
           <Chave nome="Destacar as peças livres" ligada={p.destacar} mudar={(destacar) => mudar({ ...p, destacar })} />
           <Chave
             nome="Som"
@@ -39,7 +38,7 @@ export function Config({ preferencias: p, reduzido, mudar, voltar }: Props) {
             mudar={(ligado) => {
               mudar({ ...p, som: ligado });
               som.ligar(ligado);
-              som.escolher();
+              som.pegar();
             }}
           />
           {vibra && (

@@ -4,10 +4,10 @@ import { aoAcaso, formacaoDeMentira, mesaDepois, reproduzir } from '../provas/me
 import { porForcaBruta, porJogadas } from '../provas/porJogadas';
 import { embaralhar, mulberry32 } from './aleatorio';
 import { FORMACOES, formacaoPorId } from './formacoes';
-import { mesaCheia, type Formacao, type Resta } from './geometria';
+import { livre, mesaCheia, type Formacao, type Resta } from './geometria';
 import { gerar } from './gerador';
 import { jogar } from './niveis';
-import { ateOndeDava, rearranjar, temSaida } from './saida';
+import { rearranjar, rumoAoPar, temSaida } from './saida';
 
 /** Duas empilhadas e duas soltas. */
 const TORRE = formacaoDeMentira('torre e soltas', [[0, 0, 0], [0, 0, 1], [4, 0, 0], [8, 0, 0]]);
@@ -39,6 +39,11 @@ describe('temSaida', () => {
     expect(temSaida(TORRE, [0, 1, 1, 0], mesaCheia(TORRE))).toEqual({ tem: true, ordem: [[1, 2], [3, 0]] });
     expect(temSaida(TORRE, [5, 5, 5, 5], mesaCheia(TORRE)).tem).toBe(true);
     expect(temSaida(TORRE, [-1, -1, -1, -1], new Uint8Array(4))).toEqual({ tem: true, ordem: [] });
+  });
+
+  it('uma peça devolvida em cima de um buraco: a do fundo sai depois dela', () => {
+    const f = formacaoDeMentira('buraco', [[8, 0, 0], [0, 0, 2], [0, 0, 1], [0, 0, 0], [4, 0, 0]]);
+    expect(temSaida(f, [1, 1, -1, 0, 0], Uint8Array.of(1, 1, 0, 1, 1))).toEqual({ tem: true, ordem: [[0, 1], [3, 4]] });
   });
 
   it('volta atrás direito: ao desistir de uma escolha, desfaz também os pares que ela forçou', () => {
@@ -123,34 +128,57 @@ describe('temSaida', () => {
   });
 });
 
-describe('ateOndeDava', () => {
-  it('é a última posição com saída: dali para a frente não dava mais', PESADO, () => {
-    let travadas = 0;
-    for (const { f, faces, jogadas, limpou } of partidas(LONGO ? 300 : 8, 31)) {
+describe('rumoAoPar', () => {
+  const pilha = (faces: readonly number[]) => formacaoDeMentira('uma em cima da outra', faces.map((_, z) => [0, 0, z] as const));
+
+  it('já com a igual livre, não há o que abrir', () => {
+    expect(rumoAoPar(TORRE, [0, 0, 1, 1], Uint8Array.from([1, 0, 1, 1]), [1], 4)).toBeNull();
+  });
+
+  it('numa pilha, vai pegando as de cima; se não couberem no espaço, não há caminho', () => {
+    for (const [lugares, primeira] of [[4, 7], [1, null]] as const) {
+      const faces = [0, 1, 2, 3, 0, 1, 2, 3];
+      expect(rumoAoPar(pilha(faces), faces, mesaCheia(pilha(faces)), [], lugares)).toBe(primeira);
+    }
+  });
+
+  it('com o espaço cheio, devolve uma', () => {
+    // Quatro soltas guardadas; na mesa, as iguais a elas estão embaixo de um par que pede um lugar.
+    const f = formacaoDeMentira('quatro pilhas', [[0, 0, 0], [4, 0, 0], [8, 0, 0], [12, 0, 0], [0, 0, 1], [4, 0, 1], [8, 0, 1], [12, 0, 1], [16, 0, 0], [20, 0, 0], [24, 0, 0], [28, 0, 0]]);
+    const faces = [0, 1, 2, 3, 4, 4, 5, 5, 0, 1, 2, 3];
+    const resta = Uint8Array.from([1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0]);
+    expect(rumoAoPar(f, faces, resta, [8, 9, 10, 11], 4)).toBe(~8);
+    expect(resta).toEqual(Uint8Array.from([1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0]));
+  });
+
+  it('em mesas travadas de verdade, seguir o rumo sempre chega a um par', PESADO, () => {
+    const vezes = { chegou: 0, semCaminho: 0 };
+    for (const { f, faces, resta, limpou } of partidas(LONGO ? 500 : 15, 41)) {
       if (limpou) continue;
-      travadas++;
-      const ficam = ateOndeDava(f, faces, mesaCheia(f), jogadas);
-      for (let k = 0; k <= jogadas.length; k++) expect(temSaida(f, faces, mesaDepois(f, jogadas, k)).tem, `${f.id}, ${k}`).toBe(k <= ficam);
+      const r = Uint8Array.from(resta);
+      let espaco: number[] = [];
+      const temPar = () => faces.some((d, i) => livre(f, r, i) && espaco.some((g) => faces[g] === d));
+      for (let passos = 0; !temPar(); passos++) {
+        const j = rumoAoPar(f, faces, r, espaco, 4);
+        if (j === null) {
+          expect(passos).toBe(0); // quem começou a andar chega
+          vezes.semCaminho++;
+          break;
+        }
+        expect(passos).toBeLessThan(8);
+        if (j < 0) {
+          r[~j] = 1;
+          espaco = espaco.filter((g) => g !== ~j);
+        } else {
+          expect(livre(f, r, j) && espaco.length < 4).toBe(true);
+          r[j] = 0;
+          espaco.push(j);
+        }
+      }
+      if (temPar()) vezes.chegou++;
     }
-    expect(travadas).toBeGreaterThan(10);
-  });
-
-  it('conta a partir da mesa recebida, que pode já ter lugares vazios', () => {
-    // Tirar as duas soltas iguais às da torre deixa só a torre, que não tem saída.
-    const f = formacaoDeMentira('torre e quatro', [[0, 0, 0], [0, 0, 1], [4, 0, 0], [8, 0, 0], [12, 0, 0], [16, 0, 0]]);
-    const faces = [0, 0, 0, 0, -1, -1];
-    const resta = Uint8Array.from([1, 1, 1, 1, 0, 0]);
-    expect(ateOndeDava(f, faces, resta, [[2, 3]])).toBe(0);
-    expect(ateOndeDava(f, faces, resta, [])).toBe(0);
-    const cheia = [0, 0, 0, 0, 1, 1];
-    expect(ateOndeDava(f, cheia, mesaCheia(f), [[4, 5], [2, 3]])).toBe(1);
-    expect(ateOndeDava(f, cheia, mesaCheia(f), [[2, 3], [4, 5]])).toBe(0);
-  });
-
-  it('na dúvida, volta um pouco mais, nunca de menos', () => {
-    for (const { f, faces, jogadas, limpou } of partidas(4, 31)) {
-      if (!limpou) expect(ateOndeDava(f, faces, mesaCheia(f), jogadas, 0)).toBeLessThanOrEqual(ateOndeDava(f, faces, mesaCheia(f), jogadas));
-    }
+    expect(vezes.chegou).toBeGreaterThan(20);
+    if (LONGO) console.log('Rumo ao par:', vezes);
   });
 });
 
@@ -185,6 +213,14 @@ describe('rearranjar', () => {
     conferir(TORRE, faces, resta, nova);
     expect(nova.resta).not.toEqual(resta);
     expect(resta).toEqual(Uint8Array.from([1, 1, 0, 0]));
+  });
+
+  it('peça devolvida sem as de baixo desce até ter apoio', () => {
+    const pilha = formacaoDeMentira('três pilhas', [0, 4, 8].flatMap((x) => [0, 1, 2].map((z) => [x, 0, z] as const)).concat([[12, 0, 0]]));
+    const faces = [-1, -1, 3, 5, -1, -1, 5, -1, -1, 3];
+    const nova = rearranjar(pilha, faces, Uint8Array.from(faces, (d) => (d < 0 ? 0 : 1)), mulberry32(2));
+    conferir(pilha, faces, Uint8Array.from(faces, (d) => (d < 0 ? 0 : 1)), nova);
+    expect([...nova.resta]).toEqual([1, 0, 0, 1, 0, 0, 1, 0, 0, 1]);
   });
 
   it('a mesma semente dá o mesmo rearranjo', () => {

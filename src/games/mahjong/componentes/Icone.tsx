@@ -21,7 +21,7 @@ const DESENHOS = {
   ajuda: { traco: 'M8 8.5C8 3 16.5 3 16.5 8.5C16.5 12 12.2 11.8 12.2 15.5', pontos: [[12.2, 20, 1.7]] },
   repetir: { traco: 'M19 12A7 7 0 1 1 16.5 6.6M17 2.5V7H12.5' },
   tempo: { traco: 'M12 7.5V12L15 14', bolas: [[12, 12, 8.5]] },
-  aviso: { traco: 'M12 5V13.5', pontos: [[12, 19, 1.8]] },
+  embaralhar: { traco: 'M3 7H6.5C12 7 11.5 17 17 17H20.5M3 17H6.5C8.2 17 9.3 16 10.1 14.8M13.4 9.2C14.2 8 15.3 7 17 7H20.5M17.8 3.8L21 7L17.8 10.2M17.8 13.8L21 17L17.8 20.2' },
 } as const satisfies Record<string, Desenho>;
 
 export type NomeDoIcone = keyof typeof DESENHOS;

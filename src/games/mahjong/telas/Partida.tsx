@@ -1,43 +1,48 @@
 /**
  * A partida (design, seções 4 a 7): a mesa manda, e nada do que aparece em volta a tira do lugar.
  *
- * Cada jogada passa pelas regras (partida-local) e é salva. A conta de saída é cara: roda depois de o par começar a
- * andar. A folha Travou não é um acontecimento, é um estado: com a partida à vista e nenhum par livre, ela está lá.
+ * Cada jogada passa pelas regras (partida-local) e é salva. A Mesa e o Espaço dizem em que peça o dedo caiu; se ela cabe
+ * no espaço, quem decide é a regra (oQueFaz), aqui. Os recados têm uma linha só deles, embaixo do espaço.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { criarPartidaLocal } from '../../../core/partida-local';
 import { usePartidaLocal } from '../../../core/react';
 import { liberarTela, manterTelaAcesa } from '../../../core/telaAcesa';
 import { BotaoLargo } from '../componentes/Comuns';
+import { Espaco, type ControleDoEspaco } from '../componentes/Espaco';
 import { Folha } from '../componentes/Folha';
 import { Icone } from '../componentes/Icone';
 import { Mesa, type ControleDaMesa } from '../componentes/Mesa';
+import { TEMPOS } from '../componentes/tempos';
 import { useTranca } from '../componentes/tranca';
 import { useVoz } from '../componentes/voz';
 import { DESENHOS } from '../desenhos';
 import { focoPerdido } from '../foco';
-import { pares, type Par } from '../motor/geometria';
 import type { Preferencias } from '../preferencias';
 import {
   carimbosDe,
+  dicaDe,
+  ESPACOS,
   formatarTempo,
   mesaDe,
+  oQueFaz,
   paresQueFaltam,
-  parDaDica,
   podeDesfazer,
   regrasDoMahjong,
-  saidaDe,
   tempoDe,
   type AcaoDoMahjong,
+  type DicaDoMahjong,
   type EstadoDoMahjong,
 } from '../regras';
 import { som } from '../som';
-import { falas, FOLHA_TRAVOU, medida, nomeDaPartida, parDe, RECADO_DO_RECOMECO, textoDaFaixa, textoDoDesfazer } from '../textos';
+import { ESPACO_CHEIO, falaDaDica, falas, medida, nomeDaPartida, recadoDaDica, RECADO_DO_RECOMECO } from '../textos';
 
 interface Props {
   inicio: EstadoDoMahjong;
   /** Outra aba jogou nela: a pessoa vê como ficou antes de continuar. */
   comecaPausada: boolean;
+  /** A mesa acabou de ser criada: as peças chegam uma a uma. */
+  montar: boolean;
   hoje: string;
   preferencias: Preferencias;
   reduzido: boolean;
@@ -52,29 +57,12 @@ interface Props {
   comoJogar: () => void;
 }
 
-/** Do último par ao folheto (ms). */
-const ATE_O_FOLHETO = { completo: 330, reduzido: 170 };
-
-/** Devolve a função que desiste. */
-function depoisDePintar(fazer: () => void): () => void {
-  let relogio: ReturnType<typeof setTimeout>;
-  const quadro = requestAnimationFrame(() => {
-    relogio = setTimeout(fazer);
-  });
-  return () => {
-    cancelAnimationFrame(quadro);
-    clearTimeout(relogio);
-  };
-}
-
-const jogadasDoTrecho = (e: EstadoDoMahjong) => e.trechos[e.trechos.length - 1].jogadas.length;
-
-/** Quantas jogadas voltar para ter saída, e em que jogada a conta foi feita. */
-const contar = (e: EstadoDoMahjong) => ({ voltar: saidaDe(e).voltar, jogadas: jogadasDoTrecho(e) });
+/** Quanto um recado de passagem fica na tela (ms). */
+const RECADO_MS = 2800;
 
 export function Partida(p: Props) {
   const { inicio, reduzido, coberta, salvar, definirVoltar, acabou, sair } = p;
-  const { avisar, destacar, mostrarTempo } = p.preferencias;
+  const { destacar, mostrarTempo } = p.preferencias;
   const [partida] = useState(() => criarPartidaLocal(regrasDoMahjong, { retomar: inicio, aoMudar: salvar }));
   const { estado } = usePartidaLocal(partida);
   const enviar = useCallback((acao: AcaoDoMahjong) => partida.enviar(acao), [partida]);
@@ -87,63 +75,38 @@ export function Partida(p: Props) {
   const pronto = estado.fim !== null;
 
   const controle = useRef<ControleDaMesa>(null);
+  const controleDoEspaco = useRef<ControleDoEspaco>(null);
   const botaoDesfazer = useRef<HTMLButtonElement>(null);
+  const botaoEmbaralhar = useRef<HTMLButtonElement>(null);
   const { voz, falar } = useVoz();
-  // Só o pé espera: é ali que cai o segundo toque de quem fechou uma folha, tocou em "Voltar N" ou começou a mesa.
+  // O segundo toque de quem começou a mesa, ou fechou a folha, não pega peça nem corta a montagem.
   const { trancar, guarda } = useTranca(true);
+  // Depois do Embaralhar só o pé espera: a mesa já responde.
+  const pe = useTranca();
 
-  const [escolhida, setEscolhida] = useState(-1);
-  const [dica, setDica] = useState<Readonly<Par> | null>(null);
-  const [saindo, setSaindo] = useState(false);
+  const [dica, setDica] = useState<DicaDoMahjong | null>(null);
   const [pausada, setPausada] = useState(p.comecaPausada);
 
-  /* --- A folha do momento --- */
-  const travou = useMemo(() => !pronto && !pares(mesa.formacao, mesa.resta, mesa.faces).length, [mesa, pronto]);
-  const semPar = travou && !saindo;
-  const folha = pausada ? 'pausa' : semPar ? 'travou' : null;
-
-  /* --- O aviso de sem saída --- */
-  const [conta, setConta] = useState(() => contar(inicio));
-  /** Com o aviso desligado, pediu dica depois de a saída fechar: aí a faixa aparece. */
-  const [insistiu, setInsistiu] = useState(false);
-  // Quem continua depois de a saída fechar tem mais uma para voltar a cada jogada, sem refazer a conta.
-  const voltar = conta.voltar && conta.voltar + jogadasDoTrecho(estado) - conta.jogadas;
-  const avisa = voltar > 0 && !pronto && (avisar || insistiu) && !semPar;
-  const faixa = avisa ? textoDaFaixa(voltar) : '';
-  useEffect(() => {
-    if (faixa) falar(faixa, true);
-  }, [faixa, falar]);
-  /** Um pulo só, para o olho ir até o Desfazer. Com menos movimento, ele esmaece e volta no lugar. */
-  const chamarDesfazer = () => {
-    const [parado, meio] = reduzido ? [{ opacity: 1 }, { opacity: 0.35 }] : [{ transform: 'none' }, { transform: 'scale(1.09)' }];
-    botaoDesfazer.current?.animate([parado, { ...meio, offset: 0.35 }, parado], { duration: 340, easing: 'ease-out' });
+  /* --- O recado de passagem --- */
+  const [aviso, setAviso] = useState('');
+  const relogioDoAviso = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(relogioDoAviso.current), []);
+  const avisar = (texto: string) => {
+    clearTimeout(relogioDoAviso.current);
+    setAviso(texto);
+    if (texto) relogioDoAviso.current = setTimeout(() => setAviso(''), RECADO_MS);
   };
+  const nomeEm = (i: number) => DESENHOS[mesa.faces[i]].nome;
+  const recado = aviso || (dica && recadoDaDica(dica, nomeEm)) || (estado.recomeco && RECADO_DO_RECOMECO);
 
-  const cancelarConta = useRef<() => void>(() => undefined);
-  useEffect(() => () => cancelarConta.current(), []);
-  /** Só depois de o par começar a andar na tela: a conta não pode atrasar o dedo. */
-  const contarDepois = () => {
-    if (conta.voltar) return;
-    cancelarConta.current();
-    cancelarConta.current = depoisDePintar(() => {
-      const nova = contar(agora());
-      setConta(nova);
-      if (!nova.voltar || !avisar) return;
-      som.semSaida();
-      chamarDesfazer();
-    });
-  };
-  /** A mesa mudou sem ser por um par: nada escolhido, nenhuma dica, e a conta na hora. */
-  const mesaNova = () => {
-    cancelarConta.current();
-    setEscolhida(-1);
+  /** A mesa mudou por outro caminho que não o da dica. */
+  const semDica = () => {
     setDica(null);
-    setInsistiu(false);
-    setConta(contar(agora()));
+    avisar('');
   };
 
   /* --- O tempo: corre só com a partida à vista --- */
-  const parada = folha !== null || coberta || pronto;
+  const parada = pausada || coberta || pronto;
   useEffect(() => {
     if (parada) return;
     // Já parada não manda de novo: gravaria por cima do que outra aba tenha jogado nela.
@@ -168,52 +131,81 @@ export function Partida(p: Props) {
     };
   }, [parada, enviar, partida]);
 
+  /* --- A mesa nova se monta --- */
+  const [montar] = useState(p.montar && !reduzido);
+  useLayoutEffect(() => {
+    if (!montar) return;
+    controle.current!.proxima('montar');
+    som.montar(inicio.trechos[0].faces.length, TEMPOS.montagem);
+  }, [montar, inicio]);
+  // A primeira jogada corta a montagem, e o teclado cala junto.
+  useLayoutEffect(() => som.pararMontagem, [mesa, dica, pausada]);
+
   /* --- Jogadas --- */
-  const escolher = (i: number) => {
-    setEscolhida(i);
-    if (i < 0) return;
-    // A dica fica enquanto a pessoa toca nas duas peças dela.
-    if (dica && !dica.includes(i)) setDica(null);
-    som.escolher();
+  const presa = (i: number) => {
+    som.presa();
+    falar(falas.presa(nomeEm(i)));
   };
-  const tirar = (a: number, b: number) => {
-    const antes = carimbosDe(estado).length;
-    enviar({ tipo: 'tirar', a, b });
-    if (carimbosDe(agora()).length === antes) return;
-    setEscolhida(-1);
-    setDica(null);
-    setSaindo(true);
-    som.par(antes, reduzido ? 0 : undefined);
-    falar(falas.par(DESENHOS[mesa.faces[a]].nome, paresQueFaltam(agora())));
-    if (!agora().fim) contarDepois();
+  const pegar = (i: number) => {
+    const toque = oQueFaz(mesa, i);
+    if (toque === 'presa') return presa(i);
+    if (toque === 'cheio') {
+      som.cheio();
+      controleDoEspaco.current!.negar();
+      avisar(ESPACO_CHEIO);
+      falar(ESPACO_CHEIO);
+      return;
+    }
+    enviar({ tipo: 'pegar', i });
+    avisar('');
+    if (toque === 'par') {
+      setDica(null);
+      som.par(carimbosDe(estado).length, reduzido ? 0 : undefined);
+      falar(falas.par(nomeEm(i), paresQueFaltam(agora())));
+      return;
+    }
+    // A dica fica enquanto a pessoa pega as duas peças dela.
+    const daDica = dica?.mesa.includes(i) ? dica.mesa.filter((j) => j !== i) : [];
+    setDica(daDica.length ? { mesa: daDica, espaco: i } : null);
+    som.pegar();
+    falar(falas.guardou(nomeEm(i), mesa.espaco.length + 1, ESPACOS));
   };
-  const desfazer = (quantas: number) => {
+  const devolver = (i: number) => {
+    enviar({ tipo: 'devolver', i });
+    semDica();
+    som.devolver();
+    falar(falas.devolveu(nomeEm(i)));
+  };
+  const desfazer = () => {
     const tinhaFoco = document.activeElement === botaoDesfazer.current;
-    // Desfazer um Recomeçar troca a mesa inteira.
-    if (estado.recomeco) controle.current?.proxima('seca');
-    enviar({ tipo: 'desfazer', quantas });
-    mesaNova();
-    som.escolher();
-    falar(falas.desfez(quantas, paresQueFaltam(agora())));
-    if (tinhaFoco && !podeDesfazer(agora())) controle.current?.focar();
+    // Desfazer um Recomeçar ou um Embaralhar troca a mesa inteira.
+    if (!trechos[trechos.length - 1].jogadas.length) controle.current!.proxima('seca');
+    enviar({ tipo: 'desfazer' });
+    semDica();
+    som.devolver();
+    falar(falas.desfez(paresQueFaltam(agora())));
+    if (tinhaFoco && !podeDesfazer(agora())) controle.current!.focar();
   };
   const pedirDica = () => {
     // Com a dica na tela, só mostra de novo: não conta outra.
-    const par = dica ?? parDaDica(estado, saidaDe(estado), escolhida);
-    if (!par) {
-      setConta(contar(estado));
-      setInsistiu(true);
-      if (faixa) falar(faixa);
-      chamarDesfazer();
+    const nova = dica ?? dicaDe(estado);
+    avisar('');
+    if (!nova) {
+      falar(falas.embaralhe);
+      chamar(botaoEmbaralhar.current!);
       return;
     }
     if (!dica) {
       enviar({ tipo: 'dica' });
-      setDica(par);
-      setEscolhida(-1);
+      setDica(nova);
     }
-    falar(parDe(DESENHOS[mesa.faces[par[0]]].nome));
+    falar(falaDaDica(nova, nomeEm));
     setBalanco((n) => n + 1);
+  };
+  /** Um pulo só, para o olho ir até o botão. Com menos movimento, ele esmaece e volta no lugar. */
+  const chamar = (botao: HTMLElement) => {
+    const [parado, meio] = reduzido ? [{ opacity: 1 }, { opacity: 0.35 }] : [{ transform: 'none' }, { transform: 'scale(1.09)' }];
+    botao.animate([parado, { ...meio, offset: 0.35 }, parado], { duration: 340, easing: 'ease-out' });
   };
   // As peças da dica sobem primeiro; o balanço parte de lá.
   const [balanco, setBalanco] = useState(0);
@@ -222,7 +214,7 @@ export function Partida(p: Props) {
     dicaDoBalanco.current = dica;
   }, [dica]);
   useLayoutEffect(() => {
-    if (balanco && dicaDoBalanco.current) controle.current?.balancar(dicaDoBalanco.current);
+    if (balanco && dicaDoBalanco.current) controle.current!.balancar(dicaDoBalanco.current.mesa);
   }, [balanco]);
 
   const fecharPausa = () => {
@@ -232,25 +224,25 @@ export function Partida(p: Props) {
   const recomecar = () => {
     enviar({ tipo: 'recomecar' });
     if (agora().trechos !== trechos) {
-      controle.current?.proxima('seca');
-      mesaNova();
+      controle.current!.proxima('seca');
+      semDica();
     }
     if (agora().recomeco) falar(falas.recomecou);
     fecharPausa();
   };
-  const rearranjar = () => {
-    trancar();
-    controle.current?.proxima('onda');
+  const embaralhar = () => {
+    pe.trancar();
+    controle.current!.proxima('onda');
     enviar({ tipo: 'rearranjar', semente: crypto.getRandomValues(new Uint32Array(1))[0] });
-    mesaNova();
+    semDica();
     som.rearranjar();
-    falar(falas.rearranjou);
+    falar(falas.embaralhou);
   };
 
   /* --- Mesa limpa: nada mais responde até o folheto --- */
   useEffect(() => {
     if (!pronto) return;
-    const relogio = setTimeout(() => acabou(estado), reduzido ? ATE_O_FOLHETO.reduzido : ATE_O_FOLHETO.completo);
+    const relogio = setTimeout(() => acabou(estado), reduzido ? TEMPOS.calmo : TEMPOS.par);
     return () => clearTimeout(relogio);
   }, [pronto, estado, reduzido, acabou]);
 
@@ -272,87 +264,70 @@ export function Partida(p: Props) {
   const raiz = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (coberta || pronto || !focoPerdido(document.activeElement)) return;
-    if (folha) raiz.current?.querySelector<HTMLElement>('.mj-folha')?.focus({ preventScroll: true });
+    if (pausada) raiz.current?.querySelector<HTMLElement>('.mj-folha')?.focus({ preventScroll: true });
     else controle.current?.focar();
-  }, [folha, coberta, pronto]);
+  }, [pausada, coberta, pronto]);
 
-  const atras = pronto || folha !== null;
+  const atras = pronto || pausada;
   return (
-    <div ref={raiz} className="mj-partida" data-folha={folha ?? undefined}>
-      <header className="mj-topo" inert={pronto || folha === 'pausa'}>
+    <div ref={raiz} className="mj-partida" {...guarda}>
+      <header className="mj-topo" inert={atras}>
         <button type="button" className="mj-so-icone" aria-label="Pausa" onClick={() => setPausada(true)}>
           <Icone nome="pausa" />
         </button>
-        <Contador faltam={faltam} par={dica && DESENHOS[mesa.faces[dica[0]]].nome} recomecou={estado.recomeco !== null} />
-        <span className="mj-tempo">{mostrarTempo && <Relogio estado={estado} />}</span>
-        {faixa && (
-          <p className="mj-faixa">
-            <Icone nome="aviso" />
-            <span>
-              {faixa.split('. ')[0]}. <br />
-              {faixa.split('. ')[1]}
-            </span>
+        <Espaco
+          ref={controleDoEspaco}
+          faces={mesa.faces}
+          formacao={mesa.formacao}
+          espaco={mesa.espaco}
+          dica={dica?.espaco ?? -1}
+          inerte={atras}
+          reduzido={reduzido}
+          aoDevolver={devolver}
+        />
+        <div className="mj-placar">
+          <p>
+            <b>{faltam}</b> <span>{faltam === 1 ? 'par' : 'pares'}</span>
           </p>
-        )}
+          {mostrarTempo && <Relogio estado={estado} />}
+        </div>
       </header>
+      {/* A linha existe sempre: um recado não mexe na mesa. O leitor de tela o ouve pela voz. */}
+      <p className="mj-recado" aria-hidden="true">
+        {recado && <span key={recado}>{recado}</span>}
+      </p>
       <Mesa
         ref={controle}
         formacao={mesa.formacao}
         faces={mesa.faces}
         resta={mesa.resta}
-        escolhida={escolhida}
-        dica={dica}
+        espaco={mesa.espaco}
+        dica={dica && dica.mesa}
         destacar={destacar}
         reduzido={reduzido}
         inerte={atras}
-        aoEscolher={escolher}
-        aoTirar={tirar}
-        aoTocarPresa={(i) => {
-          som.presa();
-          falar(falas.presa(DESENHOS[mesa.faces[i]].nome));
-        }}
-        aoAssentar={() => setSaindo(false)}
+        controleDoEspaco={controleDoEspaco}
+        aoPegar={pegar}
+        aoTocarPresa={presa}
       />
-      <footer className="mj-pe" inert={atras} {...guarda}>
-        <button
-          ref={botaoDesfazer}
-          type="button"
-          className={`mj-bt${faixa ? ' mj-destaque' : ''}`}
-          disabled={!podeDesfazer(estado)}
-          onClick={() => {
-            if (faixa) trancar();
-            desfazer(faixa ? voltar : 1);
-          }}
-        >
+      <footer className="mj-pe" inert={atras} {...pe.guarda}>
+        <button ref={botaoDesfazer} type="button" className="mj-bt" disabled={!podeDesfazer(estado)} onClick={desfazer}>
           <Icone nome="desfazer" />
-          <span>{textoDoDesfazer(avisa ? voltar : 0)}</span>
+          <span>Desfazer</span>
         </button>
         <button type="button" className="mj-bt" onClick={pedirDica}>
           <Icone nome="dica" />
           <span>Dica</span>
         </button>
+        <button ref={botaoEmbaralhar} type="button" className="mj-bt" onClick={embaralhar}>
+          <Icone nome="embaralhar" />
+          <span>Embaralhar</span>
+        </button>
       </footer>
-      {folha === 'travou' && (
-        <Folha key="travou" nome="travou" titulo={FOLHA_TRAVOU.titulo}>
-          <div className="mj-acoes">
-            {voltar > 0 && (
-              <BotaoLargo
-                titulo={FOLHA_TRAVOU.voltar(voltar)}
-                principal
-                aoTocar={() => {
-                  trancar();
-                  desfazer(voltar);
-                }}
-              />
-            )}
-            <BotaoLargo titulo={FOLHA_TRAVOU.rearranjar} aoTocar={rearranjar} />
-          </div>
-        </Folha>
-      )}
-      {folha === 'pausa' && (
+      {pausada && (
         <Folha key="pausa" nome="pausa" titulo="Pausa" fechar={fecharPausa}>
           <p>
-            {nomeDaPartida(estado.data, p.hoje)} · {medida(mesa.formacao.n / 2, estado.nivel)}
+            {nomeDaPartida(estado.data, p.hoje)} · {medida(mesa.formacao.n / 2)}
           </p>
           <BotaoLargo titulo="Continuar" principal aoTocar={fecharPausa} />
           <div className="mj-trinca">
@@ -377,23 +352,6 @@ export function Partida(p: Props) {
   );
 }
 
-/** Quantos pares faltam; no lugar disso, o par da dica ou o recado de quem recomeçou. */
-function Contador({ faltam, par, recomecou }: { faltam: number; par: string | null; recomecou: boolean }) {
-  if (par) {
-    return (
-      <p className="mj-conta mj-fala">
-        <b>{parDe(par)}</b>
-      </p>
-    );
-  }
-  if (recomecou) return <p className="mj-conta mj-recado">{RECADO_DO_RECOMECO}</p>;
-  return (
-    <p className="mj-conta">
-      <b>{faltam}</b> {faltam === 1 ? 'par' : 'pares'}
-    </p>
-  );
-}
-
 function Relogio({ estado }: { estado: EstadoDoMahjong }) {
   const [agora, setAgora] = useState(Date.now);
   const correndo = estado.tempo.desde !== null;
@@ -403,7 +361,7 @@ function Relogio({ estado }: { estado: EstadoDoMahjong }) {
     return () => clearInterval(r);
   }, [correndo]);
   return (
-    <span role="timer" aria-live="off">
+    <span className="mj-tempo" role="timer" aria-live="off">
       {formatarTempo(tempoDe(estado, Math.max(agora, estado.tempo.desde ?? 0)))}
     </span>
   );

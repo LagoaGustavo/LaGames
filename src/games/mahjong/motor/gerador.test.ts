@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { LONGO, PESADO } from '../provas/longo';
 import { formacaoDeMentira, reproduzir } from '../provas/mesa';
 import { embaralhar, mulberry32 } from './aleatorio';
-import { FORMACOES, formacaoPorId } from './formacoes';
+import { FORMACOES, FORMACOES_DA_V1, formacaoPorId } from './formacoes';
 import { mesaCheia, type Formacao } from './geometria';
 import { criarBusca, gerar, terminarBusca } from './gerador';
 import { NIVEIS, VERSOES, armadilha, regrasDaVersao, type Nivel } from './niveis';
 import { temSaida } from './saida';
 
 const V1 = regrasDaVersao(1);
+/** As únicas que têm Médio e Difícil. */
+const DA_V1 = [...FORMACOES_DA_V1.curta, ...FORMACOES_DA_V1.media];
 const mesaDe = (f: Formacao, nivel: Nivel, semente: number, teto?: number) => terminarBusca(criarBusca(f, nivel, mulberry32(semente), 1, teto));
 
 /**
@@ -73,7 +75,7 @@ describe('as mesas', () => {
       expect(mesa.formacao).toBe(id);
       expect(mesa.faces.map((d) => d.toString(36)).join(''), `${id} ${nivel} ${semente}`).toBe(faces);
     }
-    expect(DO_PROTOTIPO.length).toBe(FORMACOES.length * NIVEIS.length * 2);
+    expect(DO_PROTOTIPO.length).toBe(DA_V1.length * NIVEIS.length * 2);
   });
 
   it('cada desenho sai 2 ou 4 vezes, e a quantidade de quartetos é a do nível', PESADO, () => {
@@ -127,7 +129,7 @@ describe('a faixa do nível', () => {
   }
 
   it('a mesa entregue é a primeira que caiu na faixa', PESADO, () => {
-    for (const f of FORMACOES) {
+    for (const f of DA_V1) {
       for (const nivel of ['medio', 'dificil'] as const) {
         const { de, ate } = V1.faixas[nivel];
         for (let semente = 500; semente < (LONGO ? 550 : 501); semente++) {
@@ -177,7 +179,7 @@ describe('a faixa do nível', () => {
 
   it('quase nunca chega perto do teto', PESADO, () => {
     let mais = 0;
-    for (const f of FORMACOES) {
+    for (const f of DA_V1) {
       for (let semente = 0; semente < (LONGO ? 150 : 2); semente++) {
         for (const nivel of ['medio', 'dificil'] as const) mais = Math.max(mais, armadilhas(f, nivel, semente).notas.length);
       }

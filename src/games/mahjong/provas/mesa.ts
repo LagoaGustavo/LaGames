@@ -12,7 +12,7 @@ const encostam = (p: Lugar, q: Lugar) => Math.abs(p.y - q.y) < 2;
 export function livrePelaRegra(f: Formacao, resta: Resta, i: number): boolean {
   const p = f.pos[i];
   const vizinhas = f.pos.filter((q, j) => j !== i && resta[j] && encostam(p, q));
-  const emCima = vizinhas.some((q) => q.z === p.z + 1 && Math.abs(q.x - p.x) < 2);
+  const emCima = vizinhas.some((q) => q.z > p.z && Math.abs(q.x - p.x) < 2);
   const lado = (d: number) => vizinhas.some((q) => q.z === p.z && q.x === p.x + d);
   return resta[i] === 1 && !emCima && !(lado(-2) && lado(2));
 }

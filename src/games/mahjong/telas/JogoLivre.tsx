@@ -1,24 +1,24 @@
-import type { CSSProperties } from 'react';
+import { memo } from 'react';
 import { Barra, BotaoLargo, Tela } from '../componentes/Comuns';
-import { PAPEL, type Tema } from '../folheto';
-import { formacaoPorId } from '../motor/formacoes';
-import { TAMANHOS, type Formacao, type Tamanho } from '../motor/geometria';
-import { NIVEIS, type Nivel } from '../motor/niveis';
-import { NOME_DO_NIVEL, NOME_DO_TAMANHO, SOBRE_O_NIVEL, SOBRE_O_TAMANHO } from '../textos';
+import { TAMANHOS, type Formacao } from '../motor/geometria';
+import { ALGORITMO, regrasDaVersao } from '../motor/niveis';
+import type { TamanhoLivre } from '../preferencias';
+import { NOME_DO_TAMANHO, textoDosPares } from '../textos';
 
 interface Props {
-  tamanho: Tamanho;
-  nivel: Nivel;
-  tema: Tema;
-  mudar: (escolha: { ultimoTamanho?: Tamanho; ultimoNivel?: Nivel }) => void;
+  tamanho: TamanhoLivre;
+  mudar: (tamanho: TamanhoLivre) => void;
   jogar: () => void;
+  /** Começa pela formação deste id. */
+  escolher: (formacao: string) => void;
   voltar: () => void;
 }
 
-const EXEMPLO: Readonly<Record<Tamanho, Formacao>> = { curta: formacaoPorId('curta-pipa')!, media: formacaoPorId('media-ilha')! };
+const ESCOLHAS: readonly TamanhoLivre[] = ['sortida', ...TAMANHOS];
+const { formacoes } = regrasDaVersao(ALGORITMO);
 
 /** A formação vista de cima, peça por peça. */
-function Planta({ formacao: f }: { formacao: Formacao }) {
+const Planta = memo(function Planta({ formacao: f }: { formacao: Formacao }) {
   const deBaixoParaCima = [...f.pos].sort((a, b) => a.z - b.z);
   return (
     <svg className="mj-planta" viewBox={`-1 -1 ${f.largura + 2} ${f.altura * 1.25 + 2}`} aria-hidden="true">
@@ -27,35 +27,31 @@ function Planta({ formacao: f }: { formacao: Formacao }) {
       ))}
     </svg>
   );
-}
+});
 
-export function JogoLivre({ tamanho, nivel, tema, mudar, jogar, voltar }: Props) {
+export function JogoLivre({ tamanho, mudar, jogar, escolher, voltar }: Props) {
   return (
     <Tela nome="Jogo livre">
       <Barra titulo="Jogo livre" voltar={voltar} />
       <div className="mj-corpo-tela mj-livre">
-        <h2 id="mj-tamanho">Tamanho</h2>
-        <div className="mj-tamanhos" role="group" aria-labelledby="mj-tamanho">
-          {TAMANHOS.map((t) => (
-            <button key={t} type="button" aria-pressed={t === tamanho} onClick={() => mudar({ ultimoTamanho: t })}>
-              <Planta formacao={EXEMPLO[t]} />
-              <b>{NOME_DO_TAMANHO[t]}</b>
-              <small>{SOBRE_O_TAMANHO[t]}</small>
+        <div className="mj-trio" role="group" aria-label="Tamanho">
+          {ESCOLHAS.map((t) => (
+            <button key={t} type="button" aria-pressed={t === tamanho} onClick={() => mudar(t)}>
+              {NOME_DO_TAMANHO[t]}
             </button>
           ))}
         </div>
-        <h2 id="mj-nivel">Nível</h2>
-        <div className="mj-niveis" role="group" aria-labelledby="mj-nivel">
-          {NIVEIS.map((n) => (
-            <button key={n} type="button" aria-pressed={n === nivel} style={{ '--papel': PAPEL[n][tema] } as CSSProperties} onClick={() => mudar({ ultimoNivel: n })}>
-              <b>{NOME_DO_NIVEL[n]}</b>
-            </button>
-          ))}
-        </div>
-        <p className="mj-explica" aria-live="polite">
-          {SOBRE_O_NIVEL[nivel]}
-        </p>
         <BotaoLargo titulo="Jogar" principal aoTocar={jogar} />
+        <h2 id="mj-mesas">Ou escolha a mesa</h2>
+        <div className="mj-mesas" role="group" aria-labelledby="mj-mesas">
+          {TAMANHOS.flatMap((t) => formacoes[t]).map((f) => (
+            <button key={f.id} type="button" onClick={() => escolher(f.id)}>
+              <Planta formacao={f} />
+              <b>{f.nome}</b>
+              <small>{textoDosPares(f.n / 2)}</small>
+            </button>
+          ))}
+        </div>
       </div>
     </Tela>
   );

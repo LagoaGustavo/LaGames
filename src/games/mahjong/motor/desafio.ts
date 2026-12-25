@@ -4,9 +4,9 @@
  * tamanho, nível e formação, e a busca da mesa segue com o mesmo sorteador. Nada aqui lê o relógio.
  */
 import { hash32, mulberry32 } from './aleatorio';
-import { TAMANHOS, type Formacao } from './geometria';
+import type { Formacao } from './geometria';
 import { criarBusca, type Busca } from './gerador';
-import { NIVEIS, VERSOES, regrasDaVersao, type Nivel, type Versao } from './niveis';
+import { VERSOES, regrasDaVersao, type Nivel, type Versao } from './niveis';
 
 /** O primeiro desafio: dá para jogar os dias passados a partir daqui. */
 export const PRIMEIRO_DIA = '2026-12-24';
@@ -33,28 +33,29 @@ export function versaoDe(data: string, tabela: readonly Pick<Versao, 'versao' | 
   return vale.versao;
 }
 
-export function sementeDoDia(data: string): number {
+export function sementeDoDia(data: string, tabela: readonly Versao[] = VERSOES): number {
   if (!ehData(data)) throw new Error(`Data fora do formato AAAA-MM-DD: "${data}".`);
-  return hash32(`mahjong-diario:${versaoDe(data)}:${data}`);
+  return hash32(`mahjong-diario:${versaoDe(data, tabela)}:${data}`);
 }
 
-function comecar(data: string) {
-  const sorteio = mulberry32(sementeDoDia(data));
+function comecar(data: string, tabela: readonly Versao[]) {
+  const sorteio = mulberry32(sementeDoDia(data, tabela));
   const um = <T>(lista: readonly T[]) => lista[Math.floor(sorteio() * lista.length)];
-  const versao = versaoDe(data);
-  const tamanho = um(TAMANHOS);
-  const nivel = um(NIVEIS);
-  const formacao = um(regrasDaVersao(versao).formacoes[tamanho]);
+  const versao = versaoDe(data, tabela);
+  const { tamanhos, niveis, formacoes } = regrasDaVersao(versao);
+  const tamanho = um(tamanhos);
+  const nivel = um(niveis);
+  const formacao = um(formacoes[tamanho]);
   return { formacao, nivel, versao, sorteio };
 }
 
 /** A formação (que diz o tamanho) e o nível de um dia, sem gerar a mesa. */
-export function sorteioDoDia(data: string): { formacao: Formacao; nivel: Nivel } {
-  const { formacao, nivel } = comecar(data);
+export function sorteioDoDia(data: string, tabela: readonly Versao[] = VERSOES): { formacao: Formacao; nivel: Nivel } {
+  const { formacao, nivel } = comecar(data, tabela);
   return { formacao, nivel };
 }
 
-export function criarBuscaDoDia(data: string): Busca {
-  const { formacao, nivel, sorteio, versao } = comecar(data);
+export function criarBuscaDoDia(data: string, tabela: readonly Versao[] = VERSOES): Busca {
+  const { formacao, nivel, sorteio, versao } = comecar(data, tabela);
   return criarBusca(formacao, nivel, sorteio, versao);
 }

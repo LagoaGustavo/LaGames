@@ -1,28 +1,26 @@
 /**
  * A mesa limpa vira folheto (design, seção 7): o papel desce, os carimbos caem na ordem do jogo, acelerando, e o
- * último bate grande. Uns 2,4 s, e um toque pula.
+ * último bate grande. O acorde vem em 1,15 s, e um toque pula.
  */
 import { som } from '../som';
 import { RAIOS } from './peca';
 
 /** Quando o papel acaba de descer, e quanto levam todos os carimbos menos o último (ms). */
-const INICIO = 430;
-const CARIMBOS = 1270;
+const INICIO = 260;
+const CARIMBOS = 720;
 /** A batida grande. */
-const FINAL = 2060;
-/** Tempo e botões, depois dela. */
-const RESTO = 2280;
+const FINAL = 1150;
 
 /** O instante em que cada carimbo encosta no papel (ms), menos o último, que é o FINAL. */
 export function batidas(n: number): number[] {
   return Array.from({ length: n }, (_, k) => {
     const u = n > 1 ? k / (n - 1) : 1;
-    return INICIO + CARIMBOS * (0.3 * u + 0.7 * (1 - (1 - u) ** 2));
+    return INICIO + CARIMBOS * (0.6 * u + 0.4 * (1 - (1 - u) ** 2));
   });
 }
 
-/** `papel` é o .mj-folheto; `resto`, o que só aparece no fim. Devolve como pular e como desistir sem som. */
-export function comemorar(papel: HTMLElement, resto: Iterable<HTMLElement>, aoAcabar: () => void): { pular(): void; desistir(): void } {
+/** `papel` é o .mj-folheto. Devolve como pular, já com o acorde, e como desistir sem som. */
+export function comemorar(papel: HTMLElement, aoAcabar: () => void): { pular(): void; desistir(): void } {
   const carimbos = [...papel.querySelectorAll<HTMLElement>('.mj-carimbo')];
   const ultimo = carimbos.length - 1;
   const instantes = batidas(ultimo);
@@ -33,7 +31,7 @@ export function comemorar(papel: HTMLElement, resto: Iterable<HTMLElement>, aoAc
       { transform: 'translateY(6px) rotate(.5deg)', offset: 0.8, easing: 'ease-in-out' },
       { transform: 'none' },
     ],
-    { duration: 420, fill: 'backwards' },
+    { duration: 290, fill: 'backwards' },
   );
   const animacoes = [desce];
   carimbos.forEach((carimbo, k) => {
@@ -76,17 +74,6 @@ export function comemorar(papel: HTMLElement, resto: Iterable<HTMLElement>, aoAc
       { duration: 340, delay: FINAL },
     ),
   );
-  for (const parte of resto) {
-    animacoes.push(
-      parte.animate(
-        [
-          { opacity: 0, transform: 'translateY(8px)' },
-          { opacity: 1, transform: 'none' },
-        ],
-        { duration: 220, delay: RESTO, fill: 'backwards', easing: 'ease-out' },
-      ),
-    );
-  }
 
   let tocando = false;
   let acabou = false;

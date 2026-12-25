@@ -1,11 +1,57 @@
-/** Três cartões: o par, as livres e o folheto. As figuras são enfeite: o texto diz tudo. */
-import { useMemo, useState, type ReactNode } from 'react';
+/** Três cartões: o par, as livres e o espaço. As figuras são enfeite: o texto diz tudo. */
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { BotaoLargo, Tela } from '../componentes/Comuns';
 import { RAIOS } from '../componentes/peca';
 import { PecaSolta } from '../componentes/PecaSolta';
 import { useTranca } from '../componentes/tranca';
-import { folheto, type Tema } from '../folheto';
-import { COMO_JOGAR, diaEMes } from '../textos';
+import { ESPACOS } from '../regras';
+import { COMO_JOGAR } from '../textos';
+
+interface Atriz {
+  id: string;
+  /** A coluna dela na mesa e a posição no espaço. */
+  mesa: number;
+  vaga: number;
+  /** A cena que ela faz, em mahjong.css. */
+  cena?: string;
+}
+
+const PAR: readonly Atriz[] = [
+  { id: 'peixe', mesa: 1, vaga: -1 },
+  { id: 'lua', mesa: 2, vaga: -1 },
+  { id: 'galo', mesa: 0, vaga: 0, cena: 'primeira' },
+  { id: 'galo', mesa: 3, vaga: 0, cena: 'segunda' },
+];
+const CHEIO: readonly Atriz[] = [
+  { id: 'sol', mesa: -1, vaga: 0 },
+  { id: 'caju', mesa: -1, vaga: 1 },
+  { id: 'viola', mesa: -1, vaga: 3 },
+  { id: 'lua', mesa: 2, vaga: 2, cena: 'desce' },
+  { id: 'peixe', mesa: 1, vaga: 2, cena: 'sobe' },
+];
+
+/** O espaço em cima, a mesa embaixo, e as peças que vão de um para a outra. */
+function Palco({ nome, atrizes, children }: { nome: string; atrizes: readonly Atriz[]; children?: ReactNode }) {
+  return (
+    <div className={`mj-fig mj-palco mj-${nome}`}>
+      <div className="mj-vagas">
+        {Array.from({ length: ESPACOS }, (_, k) => (
+          <i key={k} />
+        ))}
+      </div>
+      {children}
+      {atrizes.map(({ id, mesa, vaga, cena }, k) => (
+        <span
+          key={k}
+          className={`mj-atriz${cena ? ` mj-${cena}` : mesa < 0 ? ' mj-guardada' : ''}`}
+          style={{ '--mesa': mesa, '--vaga': vaga } as CSSProperties}
+        >
+          <PecaSolta id={id} />
+        </span>
+      ))}
+    </div>
+  );
+}
 
 const FILEIRA = [
   { id: 'peixe', livre: true },
@@ -13,22 +59,6 @@ const FILEIRA = [
   { id: 'lua', livre: false },
   { id: 'viola', livre: true },
 ] as const;
-
-/** Um folheto de exemplo. */
-const DESENHOS_DO_EXEMPLO = [
-  'jangada', 'caranguejo', 'abacaxi', 'triangulo', 'sol', 'carta', 'pipa', 'galo', 'sombrinha', 'moringa', 'beijaflor', 'borboleta',
-  'sanfona', 'bandeirinhas', 'caju', 'piao', 'flor', 'milho', 'coracao', 'chave', 'roda', 'concha', 'peixe', 'zabumba',
-];
-
-function FiguraDoPar() {
-  return (
-    <div className="mj-fig mj-fig-par">
-      <i className="mj-golpe mj-parado" dangerouslySetInnerHTML={{ __html: RAIOS }} />
-      <PecaSolta id="galo" jeito="escolhida" />
-      <PecaSolta id="galo" jeito="escolhida" />
-    </div>
-  );
-}
 
 /** Quatro em fila e uma por cima das duas do meio. */
 function FiguraDasLivres() {
@@ -47,13 +77,16 @@ function FiguraDasLivres() {
   );
 }
 
-function FiguraDoFolheto({ tema }: { tema: Tema }) {
-  const papel = useMemo(() => ({ __html: folheto({ desenhos: DESENHOS_DO_EXEMPLO, nivel: 'facil', titulo: diaEMes('2026-12-20'), tema }) }), [tema]);
-  return <div className="mj-fig mj-fig-folheto" dangerouslySetInnerHTML={papel} />;
-}
+const FIGURAS: readonly ReactNode[] = [
+  <Palco nome="fig-par" atrizes={PAR}>
+    <i className="mj-golpe" dangerouslySetInnerHTML={{ __html: RAIOS }} />
+  </Palco>,
+  <FiguraDasLivres />,
+  <Palco nome="fig-cheio" atrizes={CHEIO} />,
+];
 
 /** `terminar`: Pular, Pronto e o "voltar" do celular fazem o mesmo. */
-export function ComoJogar({ tema, terminar }: { tema: Tema; terminar: () => void }) {
+export function ComoJogar({ terminar }: { terminar: () => void }) {
   const [cartao, setCartao] = useState(0);
   const { trancar, guarda } = useTranca(true);
   /** Um toque duplo passa um cartão só: não há como voltar ao que foi pulado. */
@@ -61,7 +94,6 @@ export function ComoJogar({ tema, terminar }: { tema: Tema; terminar: () => void
     trancar();
     setCartao(cartao + 1);
   };
-  const figuras: readonly ReactNode[] = [<FiguraDoPar />, <FiguraDasLivres />, <FiguraDoFolheto tema={tema} />];
   const { titulo, texto } = COMO_JOGAR[cartao];
   const ultimo = cartao === COMO_JOGAR.length - 1;
   return (
@@ -71,7 +103,7 @@ export function ComoJogar({ tema, terminar }: { tema: Tema; terminar: () => void
           Pular
         </button>
         <div key={cartao} className="mj-lugar-da-fig" aria-hidden="true">
-          {figuras[cartao]}
+          {FIGURAS[cartao]}
         </div>
         <div className="mj-texto" aria-live="polite">
           <div key={cartao}>

@@ -3,10 +3,10 @@
  *
  * - Gerador: conversa com o Worker (pedidos com id); se ele falhar ou se calar, a mesma busca roda na
  *   tela, um sorteio por vez (plano B), com o mesmo resultado.
- * - Reserva: uma mesa por tamanho e nível, mais o desafio de hoje, no localStorage. Repõe uma por vez,
- *   começando pela última combinação pedida. Cada mesa é conferida ao ler, e o guardado é relido antes de
+ * - Reserva: uma mesa de cada tamanho, mais o desafio de hoje, no localStorage. Repõe uma por vez,
+ *   começando pelo tamanho preferido. Cada mesa é conferida ao ler, e o guardado é relido antes de
  *   cada uso: com duas abas abertas, a mesa que uma já entregou não volta pela outra.
- * - Formação: a mesa livre nunca vem com a mesma formação da última entregue daquele tamanho.
+ * - Formação: a mesa livre nunca repete a formação das 3 últimas entregues daquele tamanho.
  * - Cancelar: quem desiste usa o `sinal`; a mesa que estava sendo feita vai para a reserva.
  * - Ciclo de vida: criar ao abrir o jogo, `encerrar` ao sair (um deploy apaga o arquivo do Worker
  *   antigo; uma partida aberta na versão velha não conseguiria criar outro).
@@ -17,8 +17,9 @@ import { ehData, sementeDoDia, sorteioDoDia, versaoDe } from './motor/desafio';
 import { formacaoPorId } from './motor/formacoes';
 import { TAMANHOS, type Tamanho } from './motor/geometria';
 import type { Mesa } from './motor/gerador';
-import { ALGORITMO, NIVEIS, regrasDaVersao, type Nivel } from './motor/niveis';
-import { buscaDoPedido, type Pedido } from './pedido';
+import { ALGORITMO, regrasDaVersao, type Nivel } from './motor/niveis';
+import { NIVEL_LIVRE, buscaDoPedido, type Pedido } from './pedido';
+import type { TamanhoLivre } from './preferencias';
 import type { MesaPronta } from './regras';
 
 /* ------------------------------------------------------------------ Gerador */
@@ -72,7 +73,7 @@ function proximoTique(tentar: () => void): void {
 
 /** Junta ao que a busca achou o que o pedido já sabia. */
 function completar(pedido: Pedido, { formacao, faces }: Mesa): MesaPronta {
-  if (!('data' in pedido)) return { formacao, faces, nivel: pedido.nivel, semente: pedido.semente, algoritmo: ALGORITMO };
+  if (!('data' in pedido)) return { formacao, faces, nivel: NIVEL_LIVRE, semente: pedido.semente, algoritmo: ALGORITMO };
   const { data } = pedido;
   return { formacao, faces, nivel: sorteioDoDia(data).nivel, semente: sementeDoDia(data), algoritmo: versaoDe(data), data };
 }
@@ -180,22 +181,15 @@ export function criarGerador(opcoes: OpcoesDoGerador = {}): Gerador {
 
 export const CHAVE_DA_RESERVA = 'lagames:mahjong:reserva';
 
-interface Vaga {
-  chave: string;
-  tamanho: Tamanho;
-  nivel: Nivel;
-}
-
-const VAGAS: readonly Vaga[] = TAMANHOS.flatMap((tamanho) => NIVEIS.map((nivel) => ({ chave: `${tamanho}-${nivel}`, tamanho, nivel })));
-const vagaDe = (tamanho: Tamanho, nivel: Nivel) => VAGAS.find((v) => v.tamanho === tamanho && v.nivel === nivel)!;
+/** Quantas entregas passam até uma formação poder voltar. */
+const SEM_REPETIR = 3;
 
 interface Reserva {
-  /** A mesa de cada combinação, pela chave da vaga. */
-  mesas: Record<string, MesaPronta>;
+  mesas: Partial<Record<Tamanho, MesaPronta>>;
   /** O desafio de hoje; o de outro dia é jogado fora. */
   dia: MesaPronta | null;
-  /** A última formação entregue de cada tamanho. */
-  ultimas: Partial<Record<Tamanho, string>>;
+  /** As últimas formações entregues de cada tamanho, da mais antiga à mais nova. */
+  ultimas: Partial<Record<Tamanho, readonly string[]>>;
 }
 
 const tamanhoDa = (formacao: string) => formacaoPorId(formacao)?.tamanho;
@@ -205,18 +199,21 @@ function lerMesa(x: unknown): MesaPronta | null {
   if (typeof x !== 'object' || x === null) return null;
   const { formacao, nivel, semente, algoritmo, faces, data } = x as Record<string, unknown>;
   const f = typeof formacao === 'string' ? formacaoPorId(formacao) : null;
-  if (!f || !NIVEIS.includes(nivel as Nivel) || !Array.isArray(faces) || faces.length !== f.n) return null;
+  if (!f || !Array.isArray(faces) || faces.length !== f.n) return null;
   if (typeof semente !== 'number' || !Number.isInteger(semente) || semente < 0 || semente > 0xffffffff) return null;
   if (data !== undefined) {
     if (!ehData(data) || semente !== sementeDoDia(data)) return null;
     const certo = sorteioDoDia(data);
     if (f.id !== certo.formacao.id || nivel !== certo.nivel) return null;
-  }
+  } else if (nivel !== NIVEL_LIVRE) return null;
   if (algoritmo !== (data === undefined ? ALGORITMO : versaoDe(data))) return null;
   const copias = new Map<unknown, number>();
   for (const d of faces) copias.set(d, (copias.get(d) ?? 0) + 1);
   const { desenhos } = regrasDaVersao(algoritmo);
-  for (const [d, n] of copias) if (!Number.isInteger(d) || (d as number) < 0 || (d as number) >= desenhos || (n !== 2 && n !== 4)) return null;
+  for (const [d, n] of copias) {
+    if (!Number.isInteger(d) || (d as number) < 0 || (d as number) >= desenhos) return null;
+    if (n !== 2 && (n !== 4 || nivel === NIVEL_LIVRE)) return null;
+  }
   const pronta = { formacao: f.id, nivel: nivel as Nivel, semente, algoritmo, faces: faces as number[] };
   return data === undefined ? pronta : { ...pronta, data };
 }
@@ -229,15 +226,15 @@ function lerReserva(texto: string | null): Reserva {
   } catch {
     return reserva;
   }
-  for (const { chave, tamanho, nivel } of VAGAS) {
-    const pronta = lerMesa(guardada?.mesas?.[chave]);
-    if (pronta && !pronta.data && pronta.nivel === nivel && tamanhoDa(pronta.formacao) === tamanho) reserva.mesas[chave] = pronta;
+  for (const tamanho of TAMANHOS) {
+    const pronta = lerMesa(guardada?.mesas?.[tamanho]);
+    if (pronta && !pronta.data && tamanhoDa(pronta.formacao) === tamanho) reserva.mesas[tamanho] = pronta;
   }
   const dia = lerMesa(guardada?.dia);
   if (dia?.data) reserva.dia = dia;
   for (const tamanho of TAMANHOS) {
-    const ultima = guardada?.ultimas?.[tamanho];
-    if (typeof ultima === 'string') reserva.ultimas[tamanho] = ultima;
+    const ultimas = guardada?.ultimas?.[tamanho];
+    if (Array.isArray(ultimas)) reserva.ultimas[tamanho] = ultimas.filter((id) => typeof id === 'string').slice(-SEM_REPETIR);
   }
   return reserva;
 }
@@ -247,11 +244,13 @@ function lerReserva(texto: string | null): Reserva {
 /** Com `sinal` cancelado, a promessa é recusada quando a mesa terminar (a tela já não espera por ela). */
 export interface Fabrica {
   /** Uma mesa livre: da reserva na hora, ou feita agora. Depois, repõe. */
-  pedir(tamanho: Tamanho, nivel: Nivel, sinal?: AbortSignal): Promise<MesaPronta>;
+  pedir(tamanho: Tamanho, sinal?: AbortSignal): Promise<MesaPronta>;
+  /** Uma mesa livre na formação dada, mesmo que tenha acabado de sair. */
+  pedirFormacao(id: string, sinal?: AbortSignal): Promise<MesaPronta>;
   /** O desafio de uma data. O de hoje fica na reserva até o dia virar; os outros são feitos na hora. */
   pedirDoDia(data: string, sinal?: AbortSignal): Promise<MesaPronta>;
-  /** Repõe o que falta, uma mesa por vez, começando pela combinação dada (a última jogada). */
-  repor(tamanho?: Tamanho, nivel?: Nivel): void;
+  /** Repõe o que falta, uma mesa por vez, começando pelo tamanho dado; 'sortida' começa pelos dois. */
+  repor(tamanho?: TamanhoLivre): void;
   encerrar(): void;
 }
 
@@ -295,7 +294,7 @@ export function criarFabrica(opcoes: OpcoesDaFabrica = {}): Fabrica {
   const reserva = lerReserva(visto);
   /** Uma mesa livre sendo feita. `levada`: alguém espera por ela; sem isso, ela vai para a reserva. */
   interface Obra {
-    vaga: Vaga;
+    tamanho: Tamanho;
     formacao: string;
     levada: boolean;
     promessa: Promise<MesaPronta>;
@@ -303,7 +302,7 @@ export function criarFabrica(opcoes: OpcoesDaFabrica = {}): Fabrica {
   const obras = new Set<Obra>();
   /** Os dias sendo feitos agora: dois pedidos da mesma data esperam a mesma busca. */
   const dias = new Map<string, Promise<MesaPronta>>();
-  let primeira: Vaga = VAGAS[0];
+  let preferido: TamanhoLivre = 'sortida';
   let encerrada = false;
 
   function lerGuardada(): string | null {
@@ -332,18 +331,30 @@ export function criarFabrica(opcoes: OpcoesDaFabrica = {}): Fabrica {
     }
   }
 
-  function comecarObra(vaga: Vaga, levada: boolean): Obra {
-    const { tamanho, nivel, chave } = vaga;
-    const outras = regrasDaVersao(ALGORITMO).formacoes[tamanho].filter((f) => f.id !== reserva.ultimas[tamanho]);
-    const formacao = outras[acaso() % outras.length].id;
-    const obra: Obra = { vaga, formacao, levada, promessa: semVazar(gerador.gerar({ formacao, nivel, semente: acaso() })) };
+  /** Saiu há pouco? */
+  const repetida = (formacao: string) => reserva.ultimas[tamanhoDa(formacao)!]?.includes(formacao) ?? false;
+
+  /** A guardada que ficou repetida (o desafio saiu com a mesma formação) também dá lugar a outra. */
+  function falta(tamanho: Tamanho): boolean {
+    const guardada = reserva.mesas[tamanho];
+    return !guardada || repetida(guardada.formacao);
+  }
+
+  function sortearFormacao(tamanho: Tamanho): string {
+    const outras = regrasDaVersao(ALGORITMO).formacoes[tamanho].filter((f) => !repetida(f.id));
+    return outras[acaso() % outras.length].id;
+  }
+
+  function comecarObra(formacao: string, levada: boolean): Obra {
+    const tamanho = tamanhoDa(formacao)!;
+    const obra: Obra = { tamanho, formacao, levada, promessa: semVazar(gerador.gerar({ formacao, semente: acaso() })) };
     obras.add(obra);
     obra.promessa.then(
       (pronta) => {
         obras.delete(obra);
         atualizar();
-        if (!obra.levada && !reserva.mesas[chave]) {
-          reserva.mesas[chave] = pronta;
+        if (!obra.levada && falta(tamanho) && !repetida(formacao)) {
+          reserva.mesas[tamanho] = pronta;
           guardar();
         }
         reporDepois();
@@ -375,13 +386,31 @@ export function criarFabrica(opcoes: OpcoesDaFabrica = {}): Fabrica {
     return promessa;
   }
 
-  /** A mesa sai para a tela. */
+  /** A mesa sai para a tela, e a próxima já começa a ser feita. */
   function entregar(pronta: MesaPronta, sinal?: AbortSignal): MesaPronta {
     if (sinal?.aborted) throw new Error('Pedido cancelado.');
     atualizar();
-    reserva.ultimas[tamanhoDa(pronta.formacao)!] = pronta.formacao;
+    const tamanho = tamanhoDa(pronta.formacao)!;
+    reserva.ultimas[tamanho] = [...(reserva.ultimas[tamanho] ?? []), pronta.formacao].slice(-SEM_REPETIR);
     guardar();
+    repor();
     return pronta;
+  }
+
+  /** Da reserva, da obra que ninguém espera, ou de uma obra nova: a primeira que `serve`. */
+  function livre(tamanho: Tamanho, serve: (formacao: string) => boolean, qual: () => string, sinal?: AbortSignal): Promise<MesaPronta> {
+    atualizar();
+    const guardada = reserva.mesas[tamanho];
+    if (guardada && serve(guardada.formacao)) {
+      delete reserva.mesas[tamanho];
+      return Promise.resolve(entregar(guardada));
+    }
+    let obra = [...obras].find((o) => !o.levada && o.tamanho === tamanho && serve(o.formacao));
+    if (obra) obra.levada = true;
+    else obra = comecarObra(qual(), true);
+    const minha = obra;
+    sinal?.addEventListener('abort', () => (minha.levada = false), { once: true });
+    return semVazar(minha.promessa.then((pronta) => entregar(pronta, sinal)));
   }
 
   /** Espera a mesa ser entregue, para a próxima já nascer com outra formação. */
@@ -389,39 +418,22 @@ export function criarFabrica(opcoes: OpcoesDaFabrica = {}): Fabrica {
     queueMicrotask(() => repor());
   }
 
-  function repor(tamanho?: Tamanho, nivel?: Nivel) {
-    if (tamanho && nivel) primeira = vagaDe(tamanho, nivel);
+  function repor(tamanho?: TamanhoLivre) {
+    if (tamanho) preferido = tamanho;
     if (encerrada || obras.size || dias.size) return;
     atualizar();
-    const falta = (vaga: Vaga) => !reserva.mesas[vaga.chave];
-    if (falta(primeira)) comecarObra(primeira, false);
-    else if (reserva.dia?.data !== hoje()) void fazerODia(hoje());
-    else {
-      const vaga = VAGAS.find(falta);
-      if (vaga) comecarObra(vaga, false);
-    }
+    const antes = TAMANHOS.find((t) => (preferido === 'sortida' || t === preferido) && falta(t));
+    if (!antes && reserva.dia?.data !== hoje()) return void fazerODia(hoje());
+    const vaga = antes ?? TAMANHOS.find(falta);
+    if (vaga) comecarObra(sortearFormacao(vaga), false);
   }
 
   return {
-    pedir(tamanho, nivel, sinal) {
-      const vaga = vagaDe(tamanho, nivel);
-      primeira = vaga;
-      atualizar();
-      const nova = ({ formacao }: { formacao: string }) => formacao !== reserva.ultimas[tamanho];
-      const guardada = reserva.mesas[vaga.chave];
-      // Se a guardada repete a última formação, fica para depois.
-      if (guardada && nova(guardada)) {
-        delete reserva.mesas[vaga.chave];
-        entregar(guardada);
-        repor();
-        return Promise.resolve(guardada);
-      }
-      let obra = [...obras].find((o) => o.vaga === vaga && !o.levada && nova(o));
-      if (obra) obra.levada = true;
-      else obra = comecarObra(vaga, true);
-      const minha = obra;
-      sinal?.addEventListener('abort', () => (minha.levada = false), { once: true });
-      return semVazar(minha.promessa.then((pronta) => entregar(pronta, sinal)));
+    pedir: (tamanho, sinal) => livre(tamanho, (id) => !repetida(id), () => sortearFormacao(tamanho), sinal),
+    pedirFormacao(id, sinal) {
+      const tamanho = tamanhoDa(id);
+      if (!tamanho) return semVazar(Promise.reject(new Error(`Formação desconhecida: "${id}".`)));
+      return livre(tamanho, (formacao) => formacao === id, () => id, sinal);
     },
     pedirDoDia(data, sinal) {
       if (!ehData(data)) return semVazar(Promise.reject(new Error('Data inválida.')));

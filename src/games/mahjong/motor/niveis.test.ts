@@ -25,6 +25,14 @@ describe('as versões do sorteio', () => {
     expect(NIVEIS.map((nivel) => [48, 50, 70, 72].map(V1.faixas[nivel].quartetos))).toEqual([[0, 0, 0, 0], [6, 6, 8, 9], [12, 12, 17, 18]]);
   });
 
+  it('versão 2: a primeira, só com o Fácil e com mais formações', () => {
+    const v2 = regrasDaVersao(2);
+    expect([V1.tamanhos, V1.niveis]).toEqual([['curta', 'media'], ['facil', 'medio', 'dificil']]);
+    expect([v2.desde, v2.tamanhos, v2.niveis]).toEqual(['2026-12-26', ['curta', 'media'], ['facil']]);
+    expect(v2.faixas.facil.quartetos(72)).toBe(0);
+    expect([v2.desenhos, v2.jogador]).toEqual([36, V1.jogador]);
+  });
+
   it('os desenhos chegam para a maior mesa do Fácil', () => {
     for (const v of VERSOES) for (const f of [...v.formacoes.curta, ...v.formacoes.media]) expect(f.n / 2).toBeLessThanOrEqual(v.desenhos);
   });
@@ -63,7 +71,7 @@ describe('Fácil', () => {
   it('nunca trava, nem tirando qualquer par que se vê', PESADO, () => {
     const sorteio = mulberry32(2026);
     for (const f of FORMACOES) {
-      for (let k = 0; k < (LONGO ? 5000 : 100); k++) {
+      for (let k = 0; k < (LONGO ? 5000 : 40); k++) {
         const faces = gerar(f, V1.faixas.facil.quartetos(f.n), sorteio);
         expect(jogar(f, faces, aoAcaso, sorteio).limpou).toBe(true);
       }

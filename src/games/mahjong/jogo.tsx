@@ -4,7 +4,7 @@
  * - A fábrica nasce ao abrir o jogo, já repondo a reserva, e é encerrada ao sair.
  * - O save guarda uma partida livre e uma de desafio; cada jogada é salva. Ao reabrir, o relógio que corria para no
  *   instante do último save.
- * - Mesa limpa: primeiro entra na história, só depois a partida sai do save.
+ * - Mesa limpa: primeiro entra na história, só depois a partida sai do save. Dali, um toque só abre a próxima.
  * - Duas abas: vale o que a outra guardou. A partida que ela mudou reabre aqui na pausa; a que ela terminou ou trocou
  *   fecha.
  * - "Voltar" do celular: uma captura só para todas as telas menos a abertura. Config e Como jogar abertos da pausa
@@ -22,9 +22,16 @@ import { focoPerdido } from './foco';
 import { registrarFontes } from './fontes';
 import { CHAVE_DA_HISTORIA, folhetoDe, lerHistoria, registrarFim, type Folheto } from './historia';
 import { sorteioDoDia } from './motor/desafio';
-import type { Tamanho } from './motor/geometria';
-import type { Nivel } from './motor/niveis';
-import { CHAVE_DAS_PREFERENCIAS, gravarPreferencias, lerPreferencias, movimentoReduzido, temaEfetivo, type Preferencias } from './preferencias';
+import { TAMANHOS, type Tamanho } from './motor/geometria';
+import {
+  CHAVE_DAS_PREFERENCIAS,
+  gravarPreferencias,
+  lerPreferencias,
+  movimentoReduzido,
+  temaEfetivo,
+  type Preferencias,
+  type TamanhoLivre,
+} from './preferencias';
 import {
   antesDeComecar,
   compararComFora,
@@ -53,8 +60,8 @@ import { UmFolheto } from './telas/UmFolheto';
 import { diaEMes, FOLHA_TROCAR, medida } from './textos';
 import './mahjong.css';
 
-/** O que preparar: uma mesa livre ou o desafio de um dia. */
-type Pedido = { tamanho: Tamanho; nivel: Nivel } | { data: string };
+/** O que preparar: uma mesa livre, de um tamanho ou de uma formação, ou o desafio de um dia. */
+type Pedido = { tamanho: TamanhoLivre } | { formacao: string } | { data: string };
 const origemDe = (pedido: Pedido): Origem => ('data' in pedido ? 'diario' : 'livre');
 
 type Tela =
@@ -65,8 +72,8 @@ type Tela =
   /** `pedido`: a primeira partida, que começa quando a aula acaba. */
   | { tipo: 'comoJogar'; pedido: Pedido | null; de: Tela }
   | { tipo: 'preparando'; pedido: Pedido; erro: boolean; de: Tela }
-  /** `vez`: qual abertura é esta. Só a última grava no save. */
-  | { tipo: 'partida'; estado: EstadoDoMahjong; vez: number; pausada: boolean }
+  /** `vez`: qual abertura é esta. Só a última grava no save. `montar`: mesa nova, que se monta peça por peça. */
+  | { tipo: 'partida'; estado: EstadoDoMahjong; vez: number; pausada: boolean; montar: boolean }
   | { tipo: 'pronto'; folheto: Folheto };
 
 /** A folha por cima da tela: jogar um dia passado, ou trocar a partida guardada. */
@@ -77,10 +84,9 @@ type Camada = 'config' | 'comoJogar' | null;
 
 /** O fundo de cada tema (mahjong.css). */
 const COR_DA_BARRA = { claro: '#e9dbbd', escuro: '#15100d' };
-const medidaDoDia = (data: string) => {
-  const { formacao, nivel } = sorteioDoDia(data);
-  return medida(formacao.n / 2, nivel);
-};
+/** Quanto a tela de antes espera a mesa nova (ms). Com reserva ela vem na hora, e nada pisca no meio. */
+const ESPERA_DA_MESA = 120;
+const algumTamanho = (t: TamanhoLivre): Tamanho => (t === 'sortida' ? TAMANHOS[Math.floor(Math.random() * TAMANHOS.length)] : t);
 const hojeAgora = () => dataLocal(new Date());
 
 const gravadoEm = (kit: Kit) => kit.save?.ler()?.salvoEm;
@@ -143,8 +149,8 @@ function Mahjong({ kit }: { kit: Kit }) {
     return () => nova.encerrar();
   }, []);
   // Também quando o dia vira: a reserva passa a ter o desafio novo.
-  const { ultimoTamanho, ultimoNivel } = preferencias;
-  useEffect(() => fabrica?.repor(ultimoTamanho, ultimoNivel), [fabrica, hoje, ultimoTamanho, ultimoNivel]);
+  const { ultimoTamanho } = preferencias;
+  useEffect(() => fabrica?.repor(ultimoTamanho), [fabrica, hoje, ultimoTamanho]);
   useEffect(() => registrarFontes(), []);
 
   /* --- Tema, barra de status, movimento, som --- */
@@ -220,19 +226,28 @@ function Mahjong({ kit }: { kit: Kit }) {
 
   /** Ao abrir o jogo ninguém pediu o foco. */
   const trocouDeTela = useRef(false);
-  const setTela = useCallback((t: Tela) => {
+  const mostrar = useCallback((t: Tela) => {
     trocouDeTela.current = true;
-    emPreparo.current?.abort(); // uma mesa que ainda estava sendo feita não abre mais: vai para a reserva
-    emPreparo.current = undefined;
     setDescartou(false);
     setPergunta(null);
     setCamada(null);
     setSave(saveRef.current);
     setTelaCrua(t);
   }, []);
+  const setTela = useCallback(
+    (t: Tela) => {
+      emPreparo.current?.abort(); // uma mesa que ainda estava sendo feita não abre mais: vai para a reserva
+      emPreparo.current = undefined;
+      mostrar(t);
+    },
+    [mostrar],
+  );
   const abertura = useCallback(() => setTela({ tipo: 'abertura' }), [setTela]);
   const vez = useRef(0);
-  const abrirPartida = useCallback((estado: EstadoDoMahjong, pausada = false) => setTela({ tipo: 'partida', estado, vez: ++vez.current, pausada }), [setTela]);
+  const abrirPartida = useCallback(
+    (estado: EstadoDoMahjong, { pausada = false, montar = false } = {}) => setTela({ tipo: 'partida', estado, vez: ++vez.current, pausada, montar }),
+    [setTela],
+  );
   const acabou = useCallback(
     (e: EstadoDoMahjong) => {
       if (e.fim) setTela({ tipo: 'pronto', folheto: folhetoDe({ ...e, fim: e.fim }) });
@@ -253,7 +268,7 @@ function Mahjong({ kit }: { kit: Kit }) {
       const situacao = minha && compararComFora(deFora, minha);
       saveRef.current = minha && situacao === 'segue' ? guardarPartida(deFora, minha, Date.now()) : deFora;
       const nova = tela.tipo === 'partida' && situacao === 'mudou' ? deFora?.[tela.estado.origem] : undefined;
-      if (nova) abrirPartida(nova, true);
+      if (nova) abrirPartida(nova, { pausada: true });
       else if (situacao === 'saiu') {
         vez.current++;
         abertura();
@@ -278,25 +293,33 @@ function Mahjong({ kit }: { kit: Kit }) {
     const feito = 'data' in pedido && historia.dias[pedido.data];
     if (feito) return setTela({ tipo: 'folheto', folheto: feito, de });
     if (!fabrica) return;
-    setTela({ tipo: 'preparando', pedido, erro: false, de });
+    emPreparo.current?.abort();
     const preparo = new AbortController();
     emPreparo.current = preparo;
     const { signal } = preparo;
-    const promessa = 'data' in pedido ? fabrica.pedirDoDia(pedido.data, signal) : fabrica.pedir(pedido.tamanho, pedido.nivel, signal);
+    const espera = setTimeout(() => {
+      if (!signal.aborted) mostrar({ tipo: 'preparando', pedido, erro: false, de });
+    }, ESPERA_DA_MESA);
+    const promessa =
+      'data' in pedido
+        ? fabrica.pedirDoDia(pedido.data, signal)
+        : 'formacao' in pedido
+          ? fabrica.pedirFormacao(pedido.formacao, signal)
+          : fabrica.pedir(algumTamanho(pedido.tamanho), signal);
     promessa
       .then((pronta) => {
         if (signal.aborted) return;
         const estado = novaPartida(pronta, origemDe(pedido), Date.now());
         salvar(estado);
-        abrirPartida(estado);
+        abrirPartida(estado, { montar: true });
       })
       .catch(() => {
         if (!signal.aborted) setTela({ tipo: 'preparando', pedido, erro: true, de });
-      });
+      })
+      .finally(() => clearTimeout(espera));
   };
   const comecar = (pedido: Pedido) => {
-    if ('nivel' in pedido) mudarPreferencias({ ...preferencias, ultimoTamanho: pedido.tamanho, ultimoNivel: pedido.nivel });
-    // Quem desiste de "Outra mesa" não volta para o folheto, que faria a festa de novo.
+    // Quem desiste de "Próxima mesa" não volta para o folheto, que faria a festa de novo.
     const de: Tela = tela.tipo === 'pronto' ? { tipo: 'livre' } : tela;
     if (preferencias.veterano) preparar(pedido, de);
     else setTela({ tipo: 'comoJogar', pedido, de });
@@ -313,10 +336,11 @@ function Mahjong({ kit }: { kit: Kit }) {
     if (!pergunta) quemPerguntou.current = document.activeElement;
     setPergunta(nova);
   };
-  const jogar = (pedido: Pedido, seguir = comecar) => {
-    switch (antesDeComecar(saveRef.current, 'data' in pedido ? pedido.data : null)) {
+  const conferir = (pedido: Pedido) => antesDeComecar(saveRef.current, 'data' in pedido ? pedido.data : null);
+  const jogar = (pedido: Pedido) => {
+    switch (conferir(pedido)) {
       case 'comecar':
-        return seguir(pedido);
+        return comecar(pedido);
       case 'retomar':
         return retomar('diario');
       case 'perguntar':
@@ -330,7 +354,6 @@ function Mahjong({ kit }: { kit: Kit }) {
     rolagem.current = 0;
     setTela({ tipo: 'folhetos', mes: data.slice(0, 7) });
   };
-  const verLivre = () => setTela({ tipo: 'livre' });
   const verFolheto = (folheto: Folheto) => setTela({ tipo: 'folheto', folheto, de: tela });
   /** O fim do Como jogar, por qualquer botão ou pelo "voltar". */
   const terminarAula = () => {
@@ -339,9 +362,10 @@ function Mahjong({ kit }: { kit: Kit }) {
     else if (tela.tipo !== 'comoJogar') return;
     else {
       const { pedido, de } = tela;
+      if (pedido && conferir(pedido) === 'comecar') return preparar(pedido, de);
       setTela(de);
-      // Outra aba pode ter guardado uma partida durante a aula: a mesma conferência de quem toca em Jogar.
-      if (pedido) jogar(pedido, () => preparar(pedido, de));
+      // Outra aba guardou uma partida durante a aula: o mesmo que tocar em Jogar.
+      if (pedido) jogar(pedido);
     }
   };
 
@@ -401,7 +425,7 @@ function Mahjong({ kit }: { kit: Kit }) {
           descartou={descartou}
           continuar={() => save && retomar(save.ativa)}
           desafio={() => (historia.dias[hoje] ? verFolheto(historia.dias[hoje]) : jogar({ data: hoje }))}
-          livre={verLivre}
+          livre={() => setTela({ tipo: 'livre' })}
           folhetos={() => verFolhetos(hoje)}
           estatisticas={() => setTela({ tipo: 'estatisticas' })}
           config={() => setTela({ tipo: 'config' })}
@@ -414,10 +438,9 @@ function Mahjong({ kit }: { kit: Kit }) {
       conteudo = (
         <JogoLivre
           tamanho={ultimoTamanho}
-          nivel={ultimoNivel}
-          tema={tema}
-          mudar={(escolha) => mudarPreferencias({ ...preferencias, ...escolha })}
-          jogar={() => jogar({ tamanho: ultimoTamanho, nivel: ultimoNivel })}
+          mudar={(tamanho) => mudarPreferencias({ ...preferencias, ultimoTamanho: tamanho })}
+          jogar={() => jogar({ tamanho: ultimoTamanho })}
+          escolher={(formacao) => jogar({ formacao })}
           voltar={abertura}
         />
       );
@@ -447,13 +470,15 @@ function Mahjong({ kit }: { kit: Kit }) {
       conteudo = <Estatisticas marcas={historia.marcas} tema={tema} voltar={abertura} />;
       break;
     case 'comoJogar':
-      conteudo = <ComoJogar tema={tema} terminar={terminarAula} />;
+      conteudo = <ComoJogar terminar={terminarAula} />;
       break;
     case 'preparando':
       conteudo = <Preparando erro={tela.erro} cancelar={() => setTela(tela.de)} tentar={() => preparar(tela.pedido, tela.de)} />;
       break;
     case 'pronto': {
       const { folheto } = tela;
+      // A que acabou de sair só ainda está no save se o aparelho recusou o folheto: essa a pergunta protege.
+      const pelaMetade = save?.livre?.id !== folheto.id && antesDeComecar(save, null) === 'perguntar';
       conteudo = (
         <FolhetoPronto
           folheto={folheto}
@@ -461,8 +486,8 @@ function Mahjong({ kit }: { kit: Kit }) {
           reduzido={reduzido}
           definirVoltar={definirVoltar}
           voltar={abertura}
-          outra={() => jogar({ tamanho: folheto.tamanho, nivel: folheto.nivel })}
-          livre={verLivre}
+          pelaMetade={pelaMetade}
+          proxima={() => (pelaMetade ? retomar('livre') : jogar({ tamanho: ultimoTamanho }))}
           folhetos={() => verFolhetos(folheto.data ?? hoje)}
         />
       );
@@ -475,6 +500,7 @@ function Mahjong({ kit }: { kit: Kit }) {
             key={tela.vez}
             inicio={tela.estado}
             comecaPausada={tela.pausada}
+            montar={tela.montar}
             hoje={hoje}
             preferencias={preferencias}
             reduzido={reduzido}
@@ -505,10 +531,10 @@ function Mahjong({ kit }: { kit: Kit }) {
         {conteudo}
       </div>
       {camada === 'config' && config}
-      {camada === 'comoJogar' && <ComoJogar tema={tema} terminar={terminarAula} />}
+      {camada === 'comoJogar' && <ComoJogar terminar={terminarAula} />}
       {pergunta?.tipo === 'dia' && (
         <Folha key="dia" nome="dia" titulo={diaEMes(pergunta.data)} fechar={fecharPergunta}>
-          <p>{medidaDoDia(pergunta.data)}</p>
+          <p>{medida(sorteioDoDia(pergunta.data).formacao.n / 2)}</p>
           <div className="mj-acoes">
             <BotaoLargo titulo="Jogar" principal aoTocar={() => jogar({ data: pergunta.data })} />
           </div>

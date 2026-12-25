@@ -13,6 +13,8 @@ import { NIVEIS, type Nivel } from './motor/niveis';
 import { carimbosDe, deVersaoNova, mesaDe, type EstadoDoMahjong, type Origem } from './regras';
 
 export const CHAVE_DA_HISTORIA = 'lagames:mahjong:historia';
+/** A do formato guardado: não anda junto com a do save da partida. */
+const VERSAO = 1;
 export const FOLHETOS_LIVRES = 12;
 /** Ids já contados que a lista lembra. Os dias não dependem dela: ficam guardados para sempre. */
 export const IDS_GUARDADOS = 200;
@@ -110,7 +112,7 @@ export function registrarFim(e: EstadoDoMahjong): { historia: Historia; guardou:
   const historia = lerHistoria();
   if (!porGuardar.length) return { historia, guardou: true };
   try {
-    if (deVersaoNova(abrir(localStorage.getItem(CHAVE_DA_HISTORIA)))) return { historia, guardou: false };
+    if (deVersaoNova(abrir(localStorage.getItem(CHAVE_DA_HISTORIA)), VERSAO)) return { historia, guardou: false };
     localStorage.setItem(CHAVE_DA_HISTORIA, JSON.stringify(historia));
     porGuardar = [];
     return { historia, guardou: true };

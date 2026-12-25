@@ -1,29 +1,23 @@
 import { describe, expect, it } from 'vitest';
+import { ESPACOS } from './regras';
 import {
-  FOLHA_TRAVOU, diaCurto, diaEMes, duracao, falaDoFolheto, falas, medida, mesEAno, nomeDaPartida, nomeDaPeca, parDe,
-  textoDaFaixa, textoDasDicas, textoDoDesfazer, textoDoMes, textoDosPares, textoDosRearranjos, tituloDoFolheto, vaosDoMes,
+  COMO_JOGAR, diaCurto, diaEMes, duracao, falaDaDica, falaDoFolheto, falas, medida, mesEAno, nomeDaPartida, nomeDaPeca, parDe,
+  recadoDaDica, textoDasDicas, textoDoMes, textoDosPares, textoDosRearranjos, tituloDoFolheto, vaosDoMes,
 } from './textos';
 
 describe('textos', () => {
   it('contagens', () => {
     expect(textoDosPares(24)).toBe('24 pares');
     expect(textoDosPares(1)).toBe('1 par');
-    expect(medida(36, 'medio')).toBe('36 pares · Médio');
+    expect(medida(36)).toBe('36 pares');
     expect(textoDasDicas(0)).toBe('Sem dica');
     expect(textoDasDicas(1)).toBe('1 dica');
     expect(textoDasDicas(2)).toBe('2 dicas');
-    expect(textoDosRearranjos(1)).toBe('1 rearranjo');
+    expect(textoDosRearranjos(1)).toBe('Embaralhou 1 vez');
   });
 
-  it('a faixa e o botão contam a mesma coisa', () => {
-    expect(textoDaFaixa(0)).toBe('');
-    expect(textoDoDesfazer(0)).toBe('Desfazer');
-    expect(textoDaFaixa(1)).toBe('Assim não dá para terminar. Desfaça.');
-    expect(textoDoDesfazer(1)).toBe('Desfazer');
-    expect(textoDaFaixa(3)).toBe('Assim não dá para terminar. Volte 3.');
-    expect(textoDoDesfazer(3)).toBe('Voltar 3 jogadas');
-    expect(FOLHA_TRAVOU.voltar(6)).toBe('Voltar 6 jogadas');
-    expect(FOLHA_TRAVOU.voltar(1)).toBe('Voltar 1 jogada');
+  it('a aula diz quantas cabem no espaço', () => {
+    expect(COMO_JOGAR[2].titulo).toBe(`Cabem ${ESPACOS} no espaço.`);
   });
 
   it('datas', () => {
@@ -47,10 +41,24 @@ describe('textos', () => {
     expect(duracao(0)).toBe('0 s');
     expect(tituloDoFolheto(null)).toBe('Jogo livre');
     expect(tituloDoFolheto('2026-12-23')).toBe('23 de dezembro');
-    expect(falaDoFolheto('2026-12-23', 'dificil', 'Galo')).toBe('Folheto de 23 de dezembro, nível Difícil. No meio: Galo.');
-    expect(falaDoFolheto(null, 'facil', 'Lua')).toBe('Folheto do jogo livre, nível Fácil. No meio: Lua.');
+    expect(falaDoFolheto('2026-12-23', 'Galo')).toBe('Folheto de 23 de dezembro. No meio: Galo.');
+    expect(falaDoFolheto(null, 'Lua')).toBe('Folheto do jogo livre. No meio: Lua.');
     expect(textoDoMes(0, true)).toBe('Nenhum folheto neste mês. Os dias tracejados ainda podem ser jogados.');
     expect(textoDoMes(1, false)).toBe('1 folheto neste mês.');
+  });
+
+  it('a dica diz o que fazer com as peças marcadas', () => {
+    const nome = (i: number) => ['Galo', 'Galo', 'Lua'][i];
+    const casos = [
+      [{ mesa: [0, 1], espaco: -1 }, 'Par de Galo', 'Par de Galo.'],
+      [{ mesa: [0], espaco: 1 }, 'Par de Galo', 'Par de Galo. Uma está no espaço.'],
+      [{ mesa: [2], espaco: -1 }, 'Pegue esta.', 'Pegue Lua.'],
+      [{ mesa: [], espaco: 2 }, 'Devolva esta.', 'Devolva Lua, que está no espaço.'],
+    ] as const;
+    for (const [dica, recado, fala] of casos) {
+      expect(recadoDaDica(dica, nome)).toBe(recado);
+      expect(falaDaDica(dica, nome)).toBe(fala);
+    }
   });
 
   it('a posição para o leitor de tela', () => {
@@ -63,8 +71,9 @@ describe('textos', () => {
     expect(parDe('Galo')).toBe('Par de Galo');
     expect(falas.par('Galo', 12)).toBe('Par de Galo. 12 pares.');
     expect(falas.par('Galo', 0)).toBe('Par de Galo. Mesa limpa.');
-    expect(falas.desfez(1, 13)).toBe('Jogada desfeita. 13 pares.');
-    expect(falas.desfez(4, 16)).toBe('4 jogadas desfeitas. 16 pares.');
+    expect(falas.guardou('Galo', 3, 4)).toBe('Galo no espaço, 3 de 4.');
+    expect(falas.devolveu('Galo')).toBe('Galo de volta à mesa.');
+    expect(falas.desfez(13)).toBe('Jogada desfeita. 13 pares.');
     expect(falas.presa('Galo')).toBe('Galo: peça presa.');
   });
 });

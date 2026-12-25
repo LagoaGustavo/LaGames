@@ -12,7 +12,6 @@ import {
 
 const TROCADAS: Preferencias = {
   tema: 'escuro',
-  avisar: false,
   destacar: false,
   som: false,
   vibracao: false,
@@ -20,7 +19,6 @@ const TROCADAS: Preferencias = {
   movimento: 'reduzido',
   veterano: true,
   ultimoTamanho: 'media',
-  ultimoNivel: 'dificil',
 };
 
 afterEach(() => vi.unstubAllGlobals());
@@ -38,7 +36,18 @@ describe('interpretarPreferencias', () => {
 
   it('um campo estragado volta ao padrão sem levar os outros', () => {
     const texto = JSON.stringify({ ...TROCADAS, tema: 'roxo', som: 'não', ultimoTamanho: 'longa', movimento: 3 });
-    expect(interpretarPreferencias(texto)).toEqual({ ...TROCADAS, tema: 'sistema', som: true, ultimoTamanho: 'curta', movimento: 'sistema' });
+    expect(interpretarPreferencias(texto)).toEqual({ ...TROCADAS, tema: 'sistema', som: true, ultimoTamanho: 'sortida', movimento: 'sistema' });
+  });
+
+  it('o guardado pela versão antiga continua valendo; o que saiu é ignorado', () => {
+    const texto = JSON.stringify({ ...TROCADAS, avisar: false, ultimoNivel: 'dificil' });
+    expect(interpretarPreferencias(texto)).toEqual(TROCADAS);
+  });
+
+  it("'curta' guardada pela versão antiga era só o padrão dela; guardada pela de agora, é escolha", () => {
+    const curta = { ...TROCADAS, ultimoTamanho: 'curta' };
+    expect(interpretarPreferencias(JSON.stringify({ ...curta, ultimoNivel: 'facil' })).ultimoTamanho).toBe('sortida');
+    expect(interpretarPreferencias(JSON.stringify(curta)).ultimoTamanho).toBe('curta');
   });
 });
 

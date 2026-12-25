@@ -14,25 +14,25 @@ export interface Tranca {
 
 /**
  * `fechada`: já nasce trancada, para o que acaba de aparecer. `insistente`: cada toque recusado recomeça a espera, para
- * quem segue batendo no mesmo lugar não responder sem ver uma pergunta.
+ * quem segue batendo no mesmo lugar não responder sem ver uma pergunta. `ms`: quanto dura.
  */
-export function useTranca(fechada = false, insistente = false): Tranca {
+export function useTranca(fechada = false, insistente = false, ms = TRANCA_MS): Tranca {
   const ate = useRef<number | null>(null);
-  // O clique vale pelo instante em que o dedo encostou, não pelo que soltou.
+  // Vale o instante em que o dedo encostou: não o que soltou, nem aquele em que um celular lento veio cuidar dele.
   const recusado = useRef(false);
-  ate.current ??= fechada ? performance.now() + TRANCA_MS : 0;
+  ate.current ??= fechada ? performance.now() + ms : 0;
   return useMemo(() => {
-    const trancada = () => performance.now() < ate.current!;
+    const trancada = (quando = performance.now()) => quando < ate.current!;
     return {
       trancar: () => {
-        ate.current = performance.now() + TRANCA_MS;
+        ate.current = performance.now() + ms;
       },
       guarda: {
         onPointerDownCapture: (ev) => {
-          recusado.current = trancada();
+          recusado.current = trancada(ev.timeStamp);
           if (!recusado.current) return;
           ev.stopPropagation();
-          if (insistente) ate.current = performance.now() + TRANCA_MS;
+          if (insistente) ate.current = performance.now() + ms;
         },
         onClickCapture: (ev) => {
           if (ev.detail && (recusado.current || trancada())) ev.stopPropagation();
@@ -40,5 +40,5 @@ export function useTranca(fechada = false, insistente = false): Tranca {
         },
       },
     };
-  }, [insistente]);
+  }, [insistente, ms]);
 }

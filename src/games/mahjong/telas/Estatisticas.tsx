@@ -1,13 +1,22 @@
 import type { CSSProperties } from 'react';
 import { Barra, Tela } from '../componentes/Comuns';
 import { PAPEL, type Tema } from '../folheto';
-import type { Historia } from '../historia';
-import { TAMANHOS } from '../motor/geometria';
-import { NIVEIS } from '../motor/niveis';
+import type { Historia, Marca } from '../historia';
+import { TAMANHOS, type Tamanho } from '../motor/geometria';
+import { NIVEIS, type Nivel } from '../motor/niveis';
 import { formatarTempo } from '../regras';
-import { NOME_DO_NIVEL, NOME_DO_TAMANHO } from '../textos';
+import { NOME_DO_TAMANHO } from '../textos';
 
 const HORA = 3_600_000;
+/** Cada tamanho no seu papel. */
+const COR: Readonly<Record<Tamanho, Nivel>> = { curta: 'facil', media: 'medio' };
+
+/** As marcas de todos os níveis numa só. */
+function juntar(porNivel: Readonly<Record<Nivel, Marca>>): Marca {
+  const todas = NIVEIS.map((n) => porNivel[n]);
+  const tempos = todas.map((m) => m.melhor).filter((t) => t !== null);
+  return { limpas: todas.reduce((soma, m) => soma + m.limpas, 0), melhor: tempos.length ? Math.min(...tempos) : null };
+}
 
 export function Estatisticas({ marcas, tema, voltar }: { marcas: Historia['marcas']; tema: Tema; voltar: () => void }) {
   return (
@@ -15,31 +24,22 @@ export function Estatisticas({ marcas, tema, voltar }: { marcas: Historia['marca
       <Barra titulo="Estatísticas" voltar={voltar} />
       <div className="mj-corpo-tela mj-marcas">
         {TAMANHOS.map((t) => {
-          const total = NIVEIS.reduce((soma, n) => soma + marcas[t][n].limpas, 0);
+          const { limpas, melhor } = juntar(marcas[t]);
           return (
-            <section key={t}>
-              <header>
-                <h2>{NOME_DO_TAMANHO[t]}</h2>
-                <p>
-                  <b>{total}</b> {total === 1 ? 'mesa limpa' : 'mesas limpas'}
-                </p>
-              </header>
-              <div className="mj-tempos">
-                {NIVEIS.map((n) => {
-                  const { limpas, melhor } = marcas[t][n];
-                  return (
-                    <div key={n} style={{ '--papel': PAPEL[n][tema] } as CSSProperties}>
-                      <small>{NOME_DO_NIVEL[n]}</small>
-                      <b className={melhor !== null && melhor >= HORA ? 'mj-comprido' : undefined}>{melhor === null ? '–' : formatarTempo(melhor)}</b>
-                      <small>{limpas === 1 ? '1 mesa' : `${limpas} mesas`}</small>
-                    </div>
-                  );
-                })}
-              </div>
+            <section key={t} style={{ '--papel': PAPEL[COR[t]][tema] } as CSSProperties}>
+              <h2>{NOME_DO_TAMANHO[t]}</h2>
+              <p>
+                <b>{limpas}</b>
+                <small>{limpas === 1 ? 'mesa limpa' : 'mesas limpas'}</small>
+              </p>
+              <p>
+                <b className={melhor !== null && melhor >= HORA ? 'mj-comprido' : undefined}>{melhor === null ? '–' : formatarTempo(melhor)}</b>
+                <small>melhor tempo</small>
+              </p>
             </section>
           );
         })}
-        <p className="mj-explica">O melhor tempo vale sem dica e sem rearranjar.</p>
+        <p className="mj-explica">O melhor tempo vale sem dica e sem embaralhar.</p>
       </div>
     </Tela>
   );

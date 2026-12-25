@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ENCONTRO_MS, som } from './som';
+import { TEMPOS } from './componentes/tempos';
+import { som } from './som';
 
 /** O que foi marcado para tocar: a nota de cada oscilador e quando (ms desde o começo). */
 let notas: { freq: number; em: number }[] = [];
@@ -15,9 +16,14 @@ class AudioDeMentira {
     return (performance.now() - this.inicio) / 1000;
   }
   private no(extra: object = {}) {
+    const { inicio } = this;
     const param = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, cancelScheduledValues() {}, setTargetAtTime() {} });
     return {
-      connect() {}, disconnect() {}, start() {}, stop() {},
+      connect() {}, disconnect() {}, start() {}, onended: () => undefined,
+      // Avisa que acabou: é assim que o motor sabe quantas vozes soam.
+      stop: function (this: { onended(): void }, fim: number) {
+        setTimeout(() => this.onended(), fim * 1000 - (performance.now() - inicio));
+      },
       gain: param(), frequency: param(), detune: param(), Q: param(),
       threshold: param(), knee: param(), ratio: param(), attack: param(), release: param(),
       ...extra,
@@ -68,18 +74,62 @@ describe('som', () => {
     expect(notas).toEqual([]);
     som.destravar();
     som.ligar(false);
-    som.escolher();
+    som.pegar();
+    som.montar(48, 900);
+    vi.advanceTimersByTime(1000);
     expect(notas).toEqual([]);
   });
 
-  it('escolher, presa, sem saída e rearranjar têm som; só o par vibra', () => {
+  it('pegar, devolver, presa, cheio e rearranjar têm som, um diferente do outro; só o par vibra', () => {
     som.destravar();
-    const quantas = [som.escolher, som.presa, som.semSaida, som.rearranjar].map((tocar) => {
+    const tocadas = [som.pegar, som.devolver, som.presa, som.cheio, som.rearranjar].map((tocar) => {
       tocar();
-      return ouvir().length;
+      return ouvir();
     });
-    expect(quantas).toEqual([2, 2, 2, 28]);
+    expect(tocadas.map((n) => n.length)).toEqual([2, 2, 2, 4, 28]);
+    expect(new Set(tocadas.map(([primeira]) => primeira.freq)).size).toBe(5);
     expect(vibracoes).toEqual([]);
+  });
+
+  it('a montagem é um teclado: uma tecla a cada uns 35 ms, até o fim, e nunca a mesma nota duas vezes seguidas', () => {
+    som.destravar();
+    som.montar(72, 910);
+    vi.advanceTimersByTime(2000);
+    const teclas = ouvir();
+    expect(teclas).toHaveLength(27);
+    const vaos = teclas.slice(1).map((n, k) => n.em - teclas[k].em);
+    expect(Math.min(...vaos)).toBeGreaterThanOrEqual(34);
+    expect(Math.max(...vaos)).toBeLessThanOrEqual(36);
+    expect(teclas.every((n, k) => !k || n.freq !== teclas[k - 1].freq)).toBe(true);
+    // A última é a barra de espaço, a mais grave.
+    expect(teclas[26].freq).toBe(Math.min(...teclas.map((n) => n.freq)));
+  });
+
+  it('a montagem não passa de uma tecla por peça, e mesa de uma peça só não digita', () => {
+    som.destravar();
+    som.montar(4, 910);
+    vi.advanceTimersByTime(1000);
+    expect(ouvir()).toHaveLength(4);
+    som.montar(1, 910);
+    vi.advanceTimersByTime(1000);
+    expect(ouvir()).toEqual([]);
+  });
+
+  it('parar a montagem, sair ou começar outra cala as teclas que faltavam', () => {
+    som.destravar();
+    for (const calar of [som.pararMontagem, () => som.montar(1, 0)]) {
+      som.montar(72, 1400);
+      vi.advanceTimersByTime(300);
+      expect(ouvir().length).toBeLessThanOrEqual(12);
+      calar();
+      vi.advanceTimersByTime(2000);
+      expect(ouvir()).toEqual([]);
+    }
+    som.montar(72, 1400);
+    ouvir();
+    som.desligar();
+    vi.advanceTimersByTime(2000);
+    expect(ouvir()).toEqual([]);
   });
 
   it('a nota do par sobe um semitom por par, até o último da maior mesa', () => {
@@ -100,7 +150,7 @@ describe('som', () => {
     som.par(0);
     const comEspera = ouvir()[0].em;
     som.par(0, 0);
-    expect(comEspera - ouvir()[0].em).toBe(ENCONTRO_MS);
+    expect(comEspera - ouvir()[0].em).toBe(TEMPOS.batida);
     expect(vibracoes).toEqual([12]); // a segunda veio em cima da primeira
   });
 

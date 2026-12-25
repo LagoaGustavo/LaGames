@@ -1,14 +1,34 @@
 /** O desenho de uma peça, em texto: a Mesa troca o miolo de uma peça sem passar pelo React. */
 import { DESENHOS } from '../desenhos';
+import { DEGRAU } from '../toque';
 
-// Um bloco de 64 x 80, com a espessura para baixo e para a direita.
-const X = 6.6;
-const Y = 8.3;
+/** A face tem 64 x 80, com os cantos deste raio. */
+const [W, H, R] = [64, 80, 8];
+// A espessura é do tamanho do degrau entre as camadas: a peça de cima pousa certinho na de baixo.
+const X = W * DEGRAU.x;
+const Y = H * DEGRAU.y;
+/** Para onde a peça cresce: para baixo e para a direita. */
+const LONGE = Math.sqrt(X * X + Y * Y);
+const RX = (R * X) / LONGE;
+const RY = (R * Y) / LONGE;
+
+const ponto = (x: number, y: number) => `${+x.toFixed(2)} ${+y.toFixed(2)}`;
+const arco = (x: number, y: number) => `A${R} ${R} 0 0 1 ${ponto(x, y)}`;
+/** O lado direito e o de baixo, até `x` e `y` para fora da face. A face cobre o que sobra por dentro. */
+const direita = (x: number, y: number) =>
+  `M${ponto(W - R + RY, R - RX)}l${ponto(x, y)}${arco(W + x, R + y)}V${H - R + y}${arco(W - R + RX + x, H - R + RY + y)}L${ponto(W - R, H - R)}Z`;
+const baixo = (x: number, y: number) =>
+  `M${ponto(W - R, H - R)}L${ponto(W - R + RX + x, H - R + RY + y)}${arco(W - R + x, H + y)}H${R + x}${arco(R - RY + x, H - R + RX + y)}L${ponto(R - RY, H - R + RX)}Z`;
+/** A sombra no que estiver embaixo: tudo o que a peça cobriria se fosse mais grossa. */
+const sombra = (quanto: number) => `<path class="mj-b-sombra" d="${direita(X * quanto, Y * quanto)}${baixo(X * quanto, Y * quanto)}"/>`;
+
 const BLOCO =
-  '<rect class="mj-b-sombra" x="12.5" y="15.7" width="64" height="80" rx="9"/>' +
-  `<path class="mj-b-baixo" d="M0 70V72Q0 76 2.4 77.6L${X + 2.4} ${77.6 + Y}Q${X + 4} ${80 + Y} ${X + 8} ${80 + Y}H${X + 56}Q${X + 60} ${80 + Y} ${X + 61.6} ${77.6 + Y}L62 70Z"/>` +
-  `<path class="mj-b-lado" d="M54 0H56Q60 0 61.6 2.4L${X + 61.6} ${Y + 2.4}Q${X + 64} ${Y + 4} ${X + 64} ${Y + 8}V${Y + 72}Q${X + 64} ${Y + 76} ${X + 61.6} ${Y + 77.6}L56 72Z"/>` +
-  '<rect class="mj-b-face" x=".7" y=".7" width="62.6" height="78.6" rx="8"/>';
+  sombra(1.85) +
+  sombra(1.4) +
+  `<path class="mj-b-baixo" d="${baixo(X, Y)}"/>` +
+  `<path class="mj-b-lado" d="${direita(X, Y)}"/>` +
+  '<rect class="mj-b-face" x=".8" y=".8" width="62.4" height="78.4" rx="7.4"/>' +
+  '<path class="mj-b-luz" d="M3.2 71V10.5Q3.2 3.2 10.5 3.2H53"/>';
 
 /** `desenho` é a posição em DESENHOS. */
 export function mioloDaPeca(desenho: number): string {

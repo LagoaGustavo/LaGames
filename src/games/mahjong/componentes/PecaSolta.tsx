@@ -7,7 +7,7 @@ interface Props {
   id: string;
   /** Onde fica, em larguras e alturas de peça. Sem isto, segue a linha. */
   em?: readonly [x: number, y: number];
-  jeito?: 'escolhida' | 'presa';
+  jeito?: 'presa';
 }
 
 /** Uma peça fora da mesa, só de enfeite. */

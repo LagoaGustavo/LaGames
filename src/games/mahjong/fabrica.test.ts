@@ -6,7 +6,7 @@ import { criarBuscaDoDia, sementeDoDia, sorteioDoDia, versaoDe } from './motor/d
 import { formacaoPorId } from './motor/formacoes';
 import { TAMANHOS, type Tamanho } from './motor/geometria';
 import { criarBusca, terminarBusca } from './motor/gerador';
-import { ALGORITMO, NIVEIS, VERSOES, type Nivel } from './motor/niveis';
+import { ALGORITMO, NIVEIS, regrasDaVersao } from './motor/niveis';
 import type { Pedido } from './pedido';
 import type { MesaPronta } from './regras';
 
@@ -21,8 +21,9 @@ function direto(pedido: Pedido): MesaPronta {
     const { data } = pedido;
     return { ...terminarBusca(criarBuscaDoDia(data)), nivel: sorteioDoDia(data).nivel, semente: sementeDoDia(data), algoritmo: versaoDe(data), data };
   }
-  const { formacao, nivel, semente } = pedido;
-  return { ...terminarBusca(criarBusca(formacaoPorId(formacao)!, nivel, mulberry32(semente), ALGORITMO)), nivel, semente, algoritmo: ALGORITMO };
+  const { formacao, semente } = pedido;
+  const mesa = terminarBusca(criarBusca(formacaoPorId(formacao)!, 'facil', mulberry32(semente), ALGORITMO));
+  return { ...mesa, nivel: 'facil', semente, algoritmo: ALGORITMO };
 }
 
 /* ------------------------------------------------------------------ O Worker de verdade e o plano B */
@@ -70,9 +71,9 @@ const semWorker = () => {
 };
 
 describe('criarGerador', () => {
-  /** As 8 formações, passando pelos 3 níveis, e 6 dias. */
+  /** Todas as formações do jogo livre, e 6 dias das duas versões do sorteio. */
   const PEDIDOS: Pedido[] = [
-    ...TAMANHOS.flatMap((t) => VERSOES[0].formacoes[t]).map((f, i) => ({ formacao: f.id, nivel: NIVEIS[i % 3], semente: i * 500_000_003 })),
+    ...TAMANHOS.flatMap((t) => regrasDaVersao(ALGORITMO).formacoes[t]).map((f, i) => ({ formacao: f.id, semente: i * 170_000_003 })),
     ...['2026-12-23', HOJE, AMANHA, '2027-02-28', '2028-02-29', '2020-01-01'].map((data) => ({ data })),
   ];
   let esperadas: MesaPronta[];
@@ -121,14 +122,14 @@ describe('criarGerador', () => {
       tique(f);
     };
     const gerador = criarGerador({ criarWorker: semWorker, agendar });
-    // Uma semente que precisa de vários sorteios.
-    const semente = Array.from({ length: 50 }, (_, i) => i).find((s) => {
-      const busca = criarBusca(formacaoPorId('curta-pipa')!, 'dificil', mulberry32(s), ALGORITMO);
-      return !busca.tentar() && !busca.tentar() && !busca.tentar();
-    })!;
-    const pedido = { formacao: 'curta-pipa', nivel: 'dificil', semente } as const;
+    // Um dia Difícil da versão 1, que precisa de vários sorteios.
+    const pedido = { data: '2026-12-24' };
+    const busca = criarBuscaDoDia(pedido.data);
+    let sorteios = 1;
+    while (!busca.tentar()) sorteios++;
+    expect(sorteios).toBeGreaterThan(1);
     expect(await gerador.gerar(pedido)).toEqual(direto(pedido));
-    expect(tiques).toBeGreaterThan(3);
+    expect(tiques).toBe(sorteios);
     gerador.encerrar();
   });
 
@@ -137,7 +138,7 @@ describe('criarGerador', () => {
       const gerador = criarGerador({ criarWorker: () => canalDoWorker(jeito).canal, agendar: tique });
       const boa = gerador.gerar(PEDIDOS[0]);
       await expect(gerador.gerar({ data: '2026-02-30' })).rejects.toThrow('2026-02-30');
-      await expect(gerador.gerar({ formacao: 'tartaruga', nivel: 'facil', semente: 1 })).rejects.toThrow('tartaruga');
+      await expect(gerador.gerar({ formacao: 'tartaruga', semente: 1 })).rejects.toThrow('tartaruga');
       expect(await boa).toEqual(esperadas[0]);
       gerador.encerrar();
     }
@@ -200,9 +201,9 @@ function geradorControlado() {
 }
 
 interface Guardada {
-  mesas: Record<string, MesaPronta>;
+  mesas: Partial<Record<Tamanho, MesaPronta>>;
   dia: MesaPronta | null;
-  ultimas: Partial<Record<Tamanho, string>>;
+  ultimas: Partial<Record<Tamanho, string[]>>;
 }
 
 function memoria(inicial?: unknown) {
@@ -216,12 +217,11 @@ function memoria(inicial?: unknown) {
   };
 }
 
-const livre = (formacao: string, nivel: Nivel, semente = 1) => direto({ formacao, nivel, semente });
+const livre = (formacao: string, semente = 1) => direto({ formacao, semente });
 const tamanhoDe = (id: string) => formacaoPorId(id)!.tamanho;
-/** 'curta-medio' no pedido livre; a data no do dia. */
-const nomeDo = (p: Pedido) => ('data' in p ? p.data : `${tamanhoDe(p.formacao)}-${p.nivel}`);
+/** O tamanho, no pedido livre; a data, no do dia. */
+const nomeDo = (p: Pedido) => ('data' in p ? p.data : tamanhoDe(p.formacao));
 const formaDo = (p: Pedido) => ('data' in p ? '' : p.formacao);
-const TODAS = TAMANHOS.flatMap((t) => NIVEIS.map((nivel) => `${t}-${nivel}`));
 
 function montar(inicial?: unknown, opcoes: OpcoesDaFabrica = {}) {
   const controle = geradorControlado();
@@ -232,35 +232,53 @@ function montar(inicial?: unknown, opcoes: OpcoesDaFabrica = {}) {
 }
 
 describe('a reserva', () => {
-  it('repõe uma por vez: a última pedida, o dia, e o resto das 6; ao reabrir, entrega sem fazer', async () => {
+  it.each([
+    ['media', ['media', HOJE, 'curta']],
+    ['curta', ['curta', HOJE, 'media']],
+    ['sortida', ['curta', 'media', HOJE]],
+  ] as const)('repõe uma por vez, com %s na frente; ao reabrir, entrega sem fazer', async (preferido, ordem) => {
     const { fabrica, fila, responder, armazenamento } = montar();
-    fabrica.repor('media', 'medio');
-    const ordem: string[] = [];
+    fabrica.repor(preferido);
+    const feitas: string[] = [];
     while (fila.length) {
       expect(fila).toHaveLength(1);
-      ordem.push(nomeDo(await responder()));
+      feitas.push(nomeDo(await responder()));
     }
-    expect(TODAS).toHaveLength(6);
-    expect(ordem).toEqual(['media-medio', HOJE, ...TODAS.filter((c) => c !== 'media-medio')]);
+    expect(feitas).toEqual(ordem);
     const guardada = armazenamento.reserva();
-    expect(Object.keys(guardada.mesas).sort()).toEqual([...TODAS].sort());
+    expect(Object.keys(guardada.mesas).sort()).toEqual([...TAMANHOS].sort());
     expect(guardada.dia).toEqual(direto({ data: HOJE }));
 
     const reaberta = montar(guardada);
     reaberta.fabrica.repor();
     expect(reaberta.fila).toHaveLength(0);
-    expect(await reaberta.fabrica.pedir('curta', 'dificil')).toEqual(guardada.mesas['curta-dificil']);
+    expect(await reaberta.fabrica.pedir('curta')).toEqual(guardada.mesas.curta);
     expect(await reaberta.fabrica.pedirDoDia(HOJE)).toEqual(guardada.dia);
-    expect(reaberta.fila.map((f) => nomeDo(f.pedido))).toEqual(['curta-dificil']);
+    expect(reaberta.fila.map((f) => nomeDo(f.pedido))).toEqual(['curta']);
+  });
+
+  it('a da versão antiga, com uma mesa por nível, é descartada sem erro; o dia dela continua valendo', async () => {
+    const velha = { ...livre('curta-pipa'), algoritmo: 1 };
+    const dia = direto({ data: HOJE });
+    const { fabrica, fila, responder, armazenamento } = montar({
+      mesas: { 'curta-facil': velha, 'curta-medio': velha, 'media-dificil': velha },
+      dia,
+      ultimas: { curta: 'curta-pipa', media: 'media-ilha' },
+    });
+    expect(await fabrica.pedirDoDia(HOJE)).toEqual(dia);
+    while (fila.length) await responder();
+    expect(Object.keys(armazenamento.reserva().mesas).sort()).toEqual([...TAMANHOS].sort());
+    expect(armazenamento.reserva().ultimas).toEqual({ [tamanhoDe(dia.formacao)]: [dia.formacao] });
+    expect((await fabrica.pedir('curta')).algoritmo).toBe(ALGORITMO);
   });
 
   it('a mesma mesa não sai duas vezes, nem com dois pedidos durante a reposição', async () => {
-    const guardada = livre('curta-pipa', 'facil');
-    const { fabrica, fila, responder } = montar({ mesas: { 'curta-facil': guardada } });
-    expect(await fabrica.pedir('curta', 'facil')).toEqual(guardada);
-    const a = fabrica.pedir('curta', 'facil');
+    const guardada = livre('curta-pipa');
+    const { fabrica, fila, responder } = montar({ mesas: { curta: guardada } });
+    expect(await fabrica.pedir('curta')).toEqual(guardada);
+    const a = fabrica.pedir('curta');
     expect(fila).toHaveLength(1); // aproveita a reposição que já começou
-    const b = fabrica.pedir('curta', 'facil');
+    const b = fabrica.pedir('curta');
     expect(fila).toHaveLength(2);
     await responder();
     await responder();
@@ -268,14 +286,15 @@ describe('a reserva', () => {
   });
 
   it('descarta a de outra versão, a estragada e a que está na vaga errada', async () => {
-    const boa = livre('curta-pipa', 'facil');
-    const media = livre('media-ilha', 'dificil');
+    const boa = livre('curta-pipa');
+    const media = livre('media-ilha');
     const dia = direto({ data: HOJE });
     const com = (faces: (f: number[]) => unknown[]) => ({ ...boa, faces: faces([...boa.faces]) });
     const ruins: unknown[] = [
       { ...boa, algoritmo: ALGORITMO + 1 },
       { ...boa, algoritmo: undefined },
       { ...boa, formacao: 'tartaruga' },
+      { ...boa, algoritmo: 1 },
       { ...boa, formacao: 'curta-laco' }, // 50 peças, e a mesa tem 48
       { ...boa, nivel: 'medio' },
       { ...boa, nivel: 'impossivel' },
@@ -289,22 +308,23 @@ describe('a reserva', () => {
       com((f) => f.map((d) => (d === f[0] ? -1 : d))),
       com((f) => f.map((d) => (d === f[0] ? String(d) : d))),
       com(([, b, ...resto]) => [b, b, ...resto]), // três de um, um de outro
+      com((f) => f.map((d) => (d === f[0] ? f.find((x) => x !== d)! : d))), // quatro do mesmo
       media,
       dia,
       null,
       7,
     ];
     for (const ruim of ruins) {
-      const { fabrica, fila } = montar({ mesas: { 'curta-facil': ruim }, dia: null, ultimas: {} });
-      void fabrica.pedir('curta', 'facil');
+      const { fabrica, fila } = montar({ mesas: { curta: ruim }, dia: null, ultimas: {} });
+      void fabrica.pedir('curta');
       expect(fila, JSON.stringify(ruim)?.slice(0, 80)).toHaveLength(1);
     }
-    const { fabrica, fila } = montar({ mesas: { 'curta-facil': boa } });
-    expect(await fabrica.pedir('curta', 'facil')).toEqual(boa);
+    const { fabrica, fila } = montar({ mesas: { curta: boa } });
+    expect(await fabrica.pedir('curta')).toEqual(boa);
     expect(fila).toHaveLength(1); // só a reposição
 
     const outroNivel = NIVEIS.find((n) => n !== dia.nivel)!;
-    const outraFormacao = { ...livre('curta-janela', dia.nivel), semente: dia.semente, data: HOJE };
+    const outraFormacao = { ...livre('curta-janela'), nivel: dia.nivel, algoritmo: 1, semente: dia.semente, data: HOJE };
     expect(dia.formacao).not.toBe(outraFormacao.formacao);
     const diasRuins = [{ ...dia, algoritmo: 2 }, { ...dia, semente: 1 }, { ...dia, data: AMANHA }, { ...dia, data: '2026-02-30' }];
     for (const ruim of [...diasRuins, { ...dia, nivel: outroNivel }, outraFormacao, boa, 4]) {
@@ -315,20 +335,20 @@ describe('a reserva', () => {
   });
 
   it('com versão nova publicada para mais tarde, a livre velha sai e a do dia, na versão da data dela, fica', async () => {
-    const guardada = { mesas: { 'curta-facil': livre('curta-pipa', 'facil') }, dia: direto({ data: HOJE }), ultimas: {} };
+    const guardada = { mesas: { curta: livre('curta-pipa') }, dia: direto({ data: HOJE }), ultimas: {} };
     vi.resetModules();
     vi.doMock('./motor/niveis', async (original) => {
       const niveis = await original<typeof import('./motor/niveis')>();
-      return { ...niveis, ALGORITMO: 2, regrasDaVersao: () => niveis.VERSOES[0] };
+      return { ...niveis, ALGORITMO: 3, regrasDaVersao: (v: number) => niveis.regrasDaVersao(Math.min(v, 2)) };
     });
     try {
       const { criarFabrica: criarComVersaoNova } = await import('./fabrica');
       const { gerador, fila } = geradorControlado();
       const fabrica = criarComVersaoNova({ gerador, armazenamento: memoria(guardada), hoje: () => HOJE });
       expect(await fabrica.pedirDoDia(HOJE)).toEqual(guardada.dia);
-      expect(fila).toHaveLength(0);
-      void fabrica.pedir('curta', 'facil');
-      expect(fila).toHaveLength(1);
+      // Só a reposição da livre, que o pedido aproveita.
+      void fabrica.pedir('curta');
+      expect(fila.map((f) => nomeDo(f.pedido))).toEqual(['curta']);
     } finally {
       vi.doUnmock('./motor/niveis');
       vi.resetModules();
@@ -339,7 +359,7 @@ describe('a reserva', () => {
     for (const texto of ['{quebrado', '3', '"x"', 'null', '[]', JSON.stringify({ mesas: null, dia: 4, ultimas: 'x' })]) {
       const { fabrica, fila } = montar(texto);
       fabrica.repor();
-      expect(fila.map((f) => nomeDo(f.pedido))).toEqual(['curta-facil']);
+      expect(fila.map((f) => nomeDo(f.pedido))).toEqual(['curta']);
     }
   });
 
@@ -348,17 +368,17 @@ describe('a reserva', () => {
       throw new Error('bloqueado');
     };
     const { fabrica, fila, responder } = montar(undefined, { armazenamento: { getItem: bloqueado, setItem: bloqueado } });
-    fabrica.repor('curta', 'medio');
+    fabrica.repor('curta');
     const feita = await responder();
     fila.length = 0;
-    expect(await fabrica.pedir('curta', 'medio')).toEqual(direto(feita));
+    expect(await fabrica.pedir('curta')).toEqual(direto(feita));
   });
 });
 
 describe('duas abas', () => {
-  /** Duas fábricas sobre o mesmo armazenamento, com a reserva de Curta e Fácil e a do dia já prontas. */
+  /** Duas fábricas sobre o mesmo armazenamento, com a reserva de Curta e a do dia já prontas. */
   function duas() {
-    const armazenamento = memoria({ mesas: { 'curta-facil': livre('curta-pipa', 'facil') }, dia: direto({ data: HOJE }) });
+    const armazenamento = memoria({ mesas: { curta: livre('curta-pipa') }, dia: direto({ data: HOJE }) });
     const aba = (semente: number) => {
       const sorteio = mulberry32(semente);
       return montar(undefined, { armazenamento, acaso: () => sorteio() * 2 ** 32 });
@@ -368,8 +388,8 @@ describe('duas abas', () => {
 
   it('a mesa que uma já entregou não sai na outra, nem a mesma formação em seguida', async () => {
     const { a, b } = duas();
-    const primeira = await a.fabrica.pedir('curta', 'facil');
-    const pedido = b.fabrica.pedir('curta', 'facil');
+    const primeira = await a.fabrica.pedir('curta');
+    const pedido = b.fabrica.pedir('curta');
     expect(b.fila).toHaveLength(1);
     await b.responder();
     expect((await pedido).formacao).not.toBe(primeira.formacao);
@@ -377,97 +397,142 @@ describe('duas abas', () => {
 
   it('gravar numa aba não traz de volta a mesa entregue na outra, nem apaga a que ela repôs', async () => {
     const { a, b, armazenamento } = duas();
-    const entregue = await a.fabrica.pedir('curta', 'facil');
-    void b.fabrica.pedir('media', 'medio');
+    const entregue = await a.fabrica.pedir('curta');
+    void b.fabrica.pedir('media');
     await b.responder();
-    expect(armazenamento.reserva().mesas['curta-facil']).toBeUndefined();
+    expect(armazenamento.reserva().mesas.curta).toBeUndefined();
     const reposta = direto(await a.responder());
     await b.responder();
-    expect(armazenamento.reserva().mesas['curta-facil']).toEqual(reposta);
+    expect(armazenamento.reserva().mesas.curta).toEqual(reposta);
     expect(reposta.semente).not.toBe(entregue.semente);
-    expect(armazenamento.reserva().ultimas).toMatchObject({ curta: entregue.formacao });
+    expect(armazenamento.reserva().ultimas).toMatchObject({ curta: [entregue.formacao] });
   });
 
   it('sem espaço para gravar, o guardado velho não volta a valer', async () => {
-    const guardada = memoria({ mesas: { 'curta-facil': livre('curta-pipa', 'facil') } });
+    const guardada = memoria({ mesas: { curta: livre('curta-pipa') } });
     const cheio = () => {
       throw new Error('cheio');
     };
     const { fabrica, responder } = montar(undefined, { armazenamento: { getItem: guardada.getItem, setItem: cheio } });
-    const primeira = await fabrica.pedir('curta', 'facil');
+    const primeira = await fabrica.pedir('curta');
     const reposta = direto(await responder());
-    expect(await fabrica.pedir('curta', 'facil')).toEqual(reposta);
+    expect(await fabrica.pedir('curta')).toEqual(reposta);
     expect(reposta.semente).not.toBe(primeira.semente);
   });
 });
 
 describe('sem repetir a formação', () => {
-  it('300 mesas seguidas, trocando de nível e de tamanho, nunca repetem a última do tamanho', async () => {
-    const acaso = mulberry32(99);
-    // O gerador responde na hora e não faz a mesa: aqui só importa a formação.
+  /** Responde na hora e não faz a mesa: aqui só importa a formação. */
+  function geradorRapido(): Gerador {
     const feitas = new Map<string, readonly number[]>();
-    const gerador: Gerador = {
+    return {
       async gerar(p) {
         if ('data' in p) return direto(p);
-        const faces = feitas.get(p.formacao) ?? livre(p.formacao, 'facil').faces;
+        const faces = feitas.get(p.formacao) ?? livre(p.formacao).faces;
         feitas.set(p.formacao, faces);
-        return { ...p, faces, algoritmo: ALGORITMO };
+        return { ...p, nivel: 'facil', faces, algoritmo: ALGORITMO };
       },
       encerrar: () => undefined,
     };
+  }
+
+  it('600 mesas seguidas, trocando de tamanho, nunca repetem as 3 últimas do tamanho, e passam por todas', async () => {
+    const acaso = mulberry32(99);
+    const gerador = geradorRapido();
     let armazenamento = memoria();
-    let fabrica = criarFabrica({ gerador, armazenamento, hoje: () => HOJE, acaso: () => acaso() * 2 ** 32 });
-    const ultima: Partial<Record<Tamanho, string>> = {};
-    const vistas = new Set<string>();
-    for (let i = 0; i < 300; i++) {
+    const abrir = () => criarFabrica({ gerador, armazenamento, hoje: () => HOJE, acaso: () => acaso() * 2 ** 32 });
+    let fabrica = abrir();
+    const entregues: Record<Tamanho, string[]> = { curta: [], media: [] };
+    for (let i = 0; i < 600; i++) {
       const tamanho = TAMANHOS[Math.floor(acaso() * 2)];
-      const { formacao } = await fabrica.pedir(tamanho, NIVEIS[Math.floor(acaso() * 3)]);
+      const { formacao } = await fabrica.pedir(tamanho);
       expect(tamanhoDe(formacao)).toBe(tamanho);
-      expect(formacao).not.toBe(ultima[tamanho]);
-      ultima[tamanho] = formacao;
-      vistas.add(formacao);
+      expect(entregues[tamanho].slice(-3)).not.toContain(formacao);
+      entregues[tamanho].push(formacao);
       if (i % 10 === 0) await respirar();
       // Fechar e abrir não faz esquecer.
       if (i % 50 === 0) {
         armazenamento = memoria(armazenamento.reserva());
-        fabrica = criarFabrica({ gerador, armazenamento, hoje: () => HOJE, acaso: () => acaso() * 2 ** 32 });
+        fabrica = abrir();
       }
     }
-    expect(vistas.size).toBe(8);
+    for (const t of TAMANHOS) expect(new Set(entregues[t]).size).toBe(regrasDaVersao(ALGORITMO).formacoes[t].length);
   });
 
-  it('a guardada igual à última fica para depois, e outra é feita na hora', async () => {
-    const pipa = livre('curta-pipa', 'facil');
-    const { fabrica, responder, armazenamento } = montar({ mesas: { 'curta-facil': pipa }, ultimas: { curta: 'curta-pipa' } });
-    const pedido = fabrica.pedir('curta', 'facil');
+  it('a guardada que saiu há pouco não é entregue, e dá lugar a outra na reserva', async () => {
+    const { fabrica, fila, responder, armazenamento } = montar({
+      mesas: { curta: livre('curta-pipa') },
+      ultimas: { curta: ['curta-pipa', 'curta-casa', 'curta-peixe'] },
+    });
+    const pedido = fabrica.pedir('curta');
     await responder();
-    expect((await pedido).formacao).not.toBe('curta-pipa');
-    expect(armazenamento.reserva().mesas['curta-facil']).toEqual(pipa);
-    expect(await fabrica.pedir('curta', 'facil')).toEqual(pipa);
+    const { formacao } = await pedido;
+    expect(['curta-pipa', 'curta-casa', 'curta-peixe']).not.toContain(formacao);
+    while (fila.length) await responder();
+    // A mais antiga das 3 já pode voltar: a guardada volta a servir.
+    expect(armazenamento.reserva().mesas.curta?.formacao).toBe('curta-pipa');
+
+    const outra = montar({ mesas: { curta: livre('curta-pipa') }, ultimas: { curta: ['curta-pipa'] } });
+    outra.fabrica.repor('curta');
+    while (outra.fila.length) await outra.responder();
+    expect(outra.armazenamento.reserva().mesas.curta?.formacao).not.toBe('curta-pipa');
   });
 
   it('o desafio também conta: a reposição e a mesa livre seguintes vêm com outra', async () => {
-    const dias = Array.from({ length: 31 }, (_, i) => `2027-01-${String(i + 1).padStart(2, '0')}`);
-    // O primeiro dia de cada formação.
-    const datas = dias.filter((d, i) => dias.findIndex((x) => sorteioDoDia(x).formacao === sorteioDoDia(d).formacao) === i);
-    expect(datas).toHaveLength(8);
-    for (const data of datas) {
-      const { formacao, nivel } = sorteioDoDia(data);
-      const { fabrica, fila, responder } = montar(undefined, { hoje: () => data });
-      const { tamanho } = formacao;
+    for (const data of [HOJE, AMANHA, '2026-12-27', '2026-12-28', '2026-12-29']) {
+      const { formacao } = sorteioDoDia(data);
+      const { fabrica, fila, responder } = montar({ mesas: { [formacao.tamanho]: livre(formacao.id) } }, { hoje: () => data });
       const dia = fabrica.pedirDoDia(data);
-      // Prepara a última pedida antes de a mesa do dia sair.
-      fabrica.repor(tamanho, nivel);
+      // Prepara o tamanho preferido antes de a mesa do dia sair.
+      fabrica.repor(formacao.tamanho);
       await responder();
       expect((await dia).formacao).toBe(formacao.id);
-      expect(nomeDo(fila[0].pedido)).toBe(`${tamanho}-${nivel}`);
+      expect(nomeDo(fila[0].pedido)).toBe(formacao.tamanho);
       expect(formaDo(fila[0].pedido)).not.toBe(formacao.id);
     }
   });
 });
 
+describe('pedir uma formação', () => {
+  it('vem ela, mesmo que tenha acabado de sair, e conta como entregue', async () => {
+    const { fabrica, responder, armazenamento } = montar({ ultimas: { curta: ['curta-casa'] } });
+    const pedido = fabrica.pedirFormacao('curta-casa');
+    expect(await responder()).toMatchObject({ formacao: 'curta-casa' });
+    expect((await pedido).formacao).toBe('curta-casa');
+    expect(armazenamento.reserva().ultimas.curta).toEqual(['curta-casa', 'curta-casa']);
+  });
+
+  it('se é a da reserva, sai na hora; se não, a reserva fica', async () => {
+    const mesas = { curta: livre('curta-casa'), media: livre('media-sol') };
+    const { fabrica, fila, armazenamento } = montar({ mesas });
+    expect(await fabrica.pedirFormacao('curta-casa')).toEqual(mesas.curta);
+    fila.length = 0;
+    void fabrica.pedirFormacao('media-gato');
+    expect(fila.map((f) => formaDo(f.pedido))).toEqual(['media-gato']);
+    expect(armazenamento.reserva().mesas.media).toEqual(mesas.media);
+  });
+
+  it('cancelada, vai para a reserva se couber; a que acabou de sair, não', async () => {
+    for (const [ultimas, fica] of [[[], true], [['curta-casa'], false]] as const) {
+      const { fabrica, responder, armazenamento } = montar({ mesas: {}, ultimas: { curta: ultimas } });
+      const desistencia = new AbortController();
+      const pedido = fabrica.pedirFormacao('curta-casa', desistencia.signal);
+      desistencia.abort();
+      await responder();
+      await expect(pedido).rejects.toThrow('cancelado');
+      expect(armazenamento.reserva().mesas.curta?.formacao === 'curta-casa').toBe(fica);
+    }
+  });
+
+  it('formação que não existe é recusada', async () => {
+    const { fabrica, fila } = montar();
+    await expect(fabrica.pedirFormacao('tartaruga')).rejects.toThrow('tartaruga');
+    expect(fila).toHaveLength(0);
+  });
+});
+
 describe('o desafio do dia', () => {
-  const cheia = () => ({ mesas: { 'curta-facil': livre('curta-pipa', 'facil') } });
+  const cheia = () => ({ mesas: { curta: livre('curta-pipa') } });
 
   it('um dia passado é feito na hora e não mexe na reserva de hoje', async () => {
     const dia = direto({ data: HOJE });
@@ -475,7 +540,7 @@ describe('o desafio do dia', () => {
     const passado = fabrica.pedirDoDia('2026-12-24');
     await responder();
     expect(await passado).toEqual(direto({ data: '2026-12-24' }));
-    expect(nomeDo(fila[0].pedido)).toBe('curta-medio'); // a reposição segue sem pedir hoje de novo
+    expect(nomeDo(fila[0].pedido)).toBe('media'); // a reposição segue sem pedir hoje de novo
     await responder();
     expect(armazenamento.reserva().dia).toEqual(dia);
     expect(await fabrica.pedirDoDia(HOJE)).toEqual(dia);
@@ -483,7 +548,7 @@ describe('o desafio do dia', () => {
 
   it('pedidos da mesma data esperam a mesma busca, inclusive a da reposição', async () => {
     const { fabrica, fila, responder } = montar(cheia());
-    fabrica.repor();
+    fabrica.repor('curta');
     const pedidos = [fabrica.pedirDoDia(HOJE), fabrica.pedirDoDia(HOJE)];
     expect(fila).toHaveLength(1);
     await responder();
@@ -522,24 +587,24 @@ describe('erros e cancelamento', () => {
   it('a mesa cancelada vai para a reserva, sem contar como entregue', async () => {
     const { fabrica, fila, responder, armazenamento } = montar();
     const desistencia = new AbortController();
-    const pedido = fabrica.pedir('media', 'facil', desistencia.signal);
+    const pedido = fabrica.pedir('media', desistencia.signal);
     desistencia.abort();
     const feita = direto(await responder());
     await expect(pedido).rejects.toThrow('cancelado');
-    expect(armazenamento.reserva().mesas['media-facil']).toEqual(feita);
+    expect(armazenamento.reserva().mesas.media).toEqual(feita);
     expect(armazenamento.reserva().ultimas).toEqual({});
-    expect(nomeDo(fila[0].pedido)).toBe(HOJE); // a reposição segue
-    expect(await fabrica.pedir('media', 'facil')).toEqual(feita);
+    expect(nomeDo(fila[0].pedido)).toBe('curta'); // a reposição segue
+    expect(await fabrica.pedir('media')).toEqual(feita);
   });
 
   it('pedir, cancelar e pedir de novo, muitas vezes, espera sempre a mesma busca', async () => {
     const { fabrica, fila, responder } = montar();
     for (let i = 0; i < 10; i++) {
       const desistencia = new AbortController();
-      void fabrica.pedir('media', 'dificil', desistencia.signal);
+      void fabrica.pedir('media', desistencia.signal);
       desistencia.abort();
     }
-    const valendo = fabrica.pedir('media', 'dificil', new AbortController().signal);
+    const valendo = fabrica.pedir('media', new AbortController().signal);
     expect(fila).toHaveLength(1);
     const feita = direto(await responder());
     expect(await valendo).toEqual(feita);
@@ -560,9 +625,9 @@ describe('erros e cancelamento', () => {
   it('sair com pedidos que ninguém mais espera não deixa erro solto', async () => {
     processo.on('unhandledRejection', anotar);
     const { fabrica, fila } = montar();
-    fabrica.repor('curta', 'facil');
-    void fabrica.pedir('curta', 'facil');
-    void fabrica.pedir('media', 'facil');
+    fabrica.repor('curta');
+    void fabrica.pedir('curta');
+    void fabrica.pedir('media');
     void fabrica.pedirDoDia(HOJE);
     void fabrica.pedirDoDia('nada');
     expect(fila).toHaveLength(3);
@@ -575,7 +640,7 @@ describe('erros e cancelamento', () => {
 
   it('quem espera recebe o erro, e o próximo pedido tenta de novo', async () => {
     const { fabrica, fila, responder } = montar();
-    const pedido = fabrica.pedir('curta', 'facil');
+    const pedido = fabrica.pedir('curta');
     const dia = fabrica.pedirDoDia(HOJE);
     await responder(new Error('quebrou'));
     await responder(new Error('quebrou'));

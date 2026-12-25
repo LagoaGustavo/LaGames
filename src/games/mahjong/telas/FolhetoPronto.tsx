@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
-import { Barra, Tela } from '../componentes/Comuns';
+import { useEffect, useLayoutEffect, useRef, type SyntheticEvent } from 'react';
+import { Barra, BotaoLargo, Tela } from '../componentes/Comuns';
 import { comemorar } from '../componentes/festa';
 import { Papel, Resumo } from '../componentes/Papel';
 import { useTranca } from '../componentes/tranca';
@@ -11,39 +11,46 @@ interface Props {
   folheto: Folheto;
   tema: Tema;
   reduzido: boolean;
+  /** Há uma partida livre guardada, já começada: é ela que o botão grande abre. */
+  pelaMetade: boolean;
   definirVoltar: (f: (() => void) | null) => void;
   voltar: () => void;
-  /** Mesmo tamanho e nível. */
-  outra: () => void;
-  livre: () => void;
+  proxima: () => void;
   folhetos: () => void;
 }
 
-/** A mesa ficou limpa: a festa e, depois dela, o que fazer. O folheto já está guardado quando esta tela abre. */
-export function FolhetoPronto({ folheto, tema, reduzido, definirVoltar, voltar, outra, livre, folhetos }: Props) {
+/** O último toque da partida não aperta os botões que acabam de aparecer; daí em diante eles valem (ms). */
+const TRANCA_DA_CHEGADA = 250;
+
+const numBotao = (ev: SyntheticEvent) => (ev.target as Element).closest('button') !== null;
+
+/** A mesa ficou limpa: a festa e, já valendo, a próxima. O folheto já está guardado quando esta tela abre. */
+export function FolhetoPronto({ folheto, tema, reduzido, pelaMetade, definirVoltar, voltar, proxima, folhetos }: Props) {
   const papel = useRef<HTMLDivElement>(null);
-  const resumo = useRef<HTMLDivElement>(null);
-  const botoes = useRef<HTMLDivElement>(null);
   const festa = useRef<ReturnType<typeof comemorar>>(null);
-  const { trancar, guarda } = useTranca(true);
+  const { guarda } = useTranca(true, false, TRANCA_DA_CHEGADA);
 
   const semMovimento = useRef(reduzido);
   // Antes de pintar: o papel já nasce fora da tela.
   useLayoutEffect(() => {
     if (semMovimento.current) return som.folheto([], 0);
-    const esta = comemorar(papel.current!.querySelector<HTMLElement>('.mj-folheto')!, [resumo.current!, botoes.current!], () => {
+    const esta = comemorar(papel.current!.querySelector<HTMLElement>('.mj-folheto')!, () => {
       festa.current = null;
     });
     festa.current = esta;
     return () => esta.desistir();
   }, []);
 
-  /** Verdadeiro se havia festa. O segundo toque de quem pulou não aperta botão. */
+  /** Verdadeiro se havia festa. */
   const pular = () => {
     if (!festa.current) return false;
     festa.current.pular();
-    trancar();
     return true;
+  };
+  /** Um toque só corta a festa e já sai daqui. */
+  const cortando = (fazer: () => void) => () => {
+    pular();
+    fazer();
   };
   const aoVoltar = useRef<() => void>(() => undefined);
   useLayoutEffect(() => {
@@ -62,41 +69,24 @@ export function FolhetoPronto({ folheto, tema, reduzido, definirVoltar, voltar, 
       semEntrada
       guarda={{
         ...guarda,
-        onPointerDownCapture: (ev) => {
-          pular();
-          guarda.onPointerDownCapture(ev);
+        onPointerDown: (ev) => {
+          if (!numBotao(ev)) pular();
         },
-        // O leitor de tela pode clicar sem encostar.
-        onClickCapture: (ev) => {
-          if (pular()) ev.stopPropagation();
-          else guarda.onClickCapture(ev);
-        },
-        onKeyDownCapture: (ev) => {
+        onKeyDown: (ev) => {
           // Enter ainda segurado do último par não pula.
-          if (!ev.repeat && (ev.key === 'Enter' || ev.key === ' ') && pular()) ev.preventDefault();
+          if (!ev.repeat && (ev.key === 'Enter' || ev.key === ' ') && !numBotao(ev) && pular()) ev.preventDefault();
         },
       }}
     >
-      <Barra titulo="Folheto pronto" escondido voltar={voltar} />
+      <Barra titulo="Folheto pronto" escondido voltar={cortando(voltar)} />
       <div className="mj-pronto">
         <Papel ref={papel} folheto={folheto} tema={tema} />
-        <div ref={resumo}>
-          <Resumo folheto={folheto} />
-        </div>
-        <div ref={botoes} className="mj-dupla">
-          {folheto.data === null && (
-            <button type="button" className="mj-bt mj-principal" onClick={outra}>
-              Outra mesa
-            </button>
-          )}
-          <button type="button" className={`mj-bt${folheto.data === null ? '' : ' mj-principal'}`} onClick={folhetos}>
+        <Resumo folheto={folheto} />
+        <div className="mj-depois">
+          <BotaoLargo titulo={pelaMetade ? 'Continuar o jogo livre' : 'Próxima mesa'} principal aoTocar={cortando(proxima)} />
+          <button type="button" className="mj-menor" onClick={cortando(folhetos)}>
             Meus folhetos
           </button>
-          {folheto.data !== null && (
-            <button type="button" className="mj-bt" onClick={livre}>
-              Jogo livre
-            </button>
-          )}
         </div>
       </div>
     </Tela>

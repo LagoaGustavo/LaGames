@@ -1,14 +1,14 @@
 /**
  * Preferências do Mahjong neste aparelho, fora do save (design, tela 11). Só o que é gosto pessoal
- * vira opção; `veterano`, `ultimoTamanho` e `ultimoNivel` são lembranças, não opções da Config.
+ * vira opção; `veterano` e `ultimoTamanho` são lembranças, não opções da Config.
  */
 import { TAMANHOS, type Tamanho } from './motor/geometria';
-import { NIVEIS, type Nivel } from './motor/niveis';
+
+/** O tamanho do jogo livre: um dos dois, ou qualquer um. */
+export type TamanhoLivre = Tamanho | 'sortida';
 
 export interface Preferencias {
   tema: 'claro' | 'escuro' | 'sistema';
-  /** Avisar na hora em que a mesa fica sem saída. */
-  avisar: boolean;
   /** As peças presas ficam mais apagadas. */
   destacar: boolean;
   som: boolean;
@@ -17,28 +17,26 @@ export interface Preferencias {
   movimento: 'completo' | 'reduzido' | 'sistema';
   /** Já viu o "Como jogar". */
   veterano: boolean;
-  ultimoTamanho: Tamanho;
-  ultimoNivel: Nivel;
+  ultimoTamanho: TamanhoLivre;
 }
 
 export const PREFERENCIAS_PADRAO: Preferencias = {
   tema: 'sistema',
-  avisar: true,
   destacar: true,
   som: true,
   vibracao: true,
   mostrarTempo: false,
   movimento: 'sistema',
   veterano: false,
-  ultimoTamanho: 'curta',
-  ultimoNivel: 'facil',
+  ultimoTamanho: 'sortida',
 };
 
 export const CHAVE_DAS_PREFERENCIAS = 'lagames:mahjong:preferencias';
 
 const TEMAS: readonly Preferencias['tema'][] = ['claro', 'escuro', 'sistema'];
 const MOVIMENTOS: readonly Preferencias['movimento'][] = ['completo', 'reduzido', 'sistema'];
-const CHAVES_SIM_NAO = ['avisar', 'destacar', 'som', 'vibracao', 'mostrarTempo', 'veterano'] as const;
+const TAMANHOS_LIVRES: readonly TamanhoLivre[] = ['sortida', ...TAMANHOS];
+const CHAVES_SIM_NAO = ['destacar', 'som', 'vibracao', 'mostrarTempo', 'veterano'] as const;
 
 /** Lê o texto guardado: o que faltar ou vier estragado volta ao padrão, campo a campo. */
 export function interpretarPreferencias(texto: string | null): Preferencias {
@@ -51,13 +49,14 @@ export function interpretarPreferencias(texto: string | null): Preferencias {
   if (typeof guardado !== 'object' || guardado === null) return PREFERENCIAS_PADRAO;
   const g = guardado as Record<string, unknown>;
   const escolha = <T>(valor: unknown, opcoes: readonly T[], padrao: T): T => (opcoes.includes(valor as T) ? (valor as T) : padrao);
+  // A versão com níveis gravava o padrão dela, 'curta', mesmo sem ninguém escolher.
+  const semEscolha = 'ultimoNivel' in g && g.ultimoTamanho === 'curta';
 
   const lidas: Preferencias = {
     ...PREFERENCIAS_PADRAO,
     tema: escolha(g.tema, TEMAS, PREFERENCIAS_PADRAO.tema),
     movimento: escolha(g.movimento, MOVIMENTOS, PREFERENCIAS_PADRAO.movimento),
-    ultimoTamanho: escolha(g.ultimoTamanho, TAMANHOS, PREFERENCIAS_PADRAO.ultimoTamanho),
-    ultimoNivel: escolha(g.ultimoNivel, NIVEIS, PREFERENCIAS_PADRAO.ultimoNivel),
+    ultimoTamanho: escolha(semEscolha ? null : g.ultimoTamanho, TAMANHOS_LIVRES, PREFERENCIAS_PADRAO.ultimoTamanho),
   };
   for (const chave of CHAVES_SIM_NAO) {
     const valor = g[chave];

@@ -17,6 +17,14 @@ describe('os vizinhos', () => {
     expect([FILEIRA.n, FILEIRA.largura, FILEIRA.altura, FILEIRA.camadas]).toEqual([4, 6, 2, 2]);
   });
 
+  it('por cima de um buraco, a de cima continua cobrindo o fundo', () => {
+    const f = formacaoDeMentira('torre', [[0, 0, 0], [0, 0, 1], [0, 0, 2]]);
+    expect(f.acima).toEqual([[1, 2], [2], []]);
+    expect(f.cobertos).toEqual([[], [0], [0, 1]]);
+    expect(f.abaixo).toEqual([[], [0], [1]]);
+    expect(livres(f, Uint8Array.of(1, 0, 1))).toEqual([2]);
+  });
+
   it('a meia altura também encosta; só na quina, não', () => {
     const f = formacaoDeMentira('meia', [[2, 2, 0], [0, 1, 0], [0, 3, 0], [4, 4, 0], [4, 0, 0]]);
     expect(f.esq[0]).toEqual([1, 2]);

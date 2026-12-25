@@ -3,9 +3,9 @@ import { LONGO, PESADO } from '../provas/longo';
 import { reproduzir } from '../provas/mesa';
 import { PRIMEIRO_DIA, criarBuscaDoDia, diasDoMes, ehData, sementeDoDia, sorteioDoDia, versaoDe } from './desafio';
 import { formacaoPorId } from './formacoes';
-import { mesaCheia } from './geometria';
+import { TAMANHOS, mesaCheia } from './geometria';
 import { terminarBusca } from './gerador';
-import { NIVEIS, VERSOES, type Nivel } from './niveis';
+import { VERSOES, type Nivel } from './niveis';
 import { temSaida } from './saida';
 
 /** Os dias seguidos a partir de `data`, contados à mão, sem Date. */
@@ -56,8 +56,8 @@ describe('a versão de cada data', () => {
     expect(vale).toEqual([1, 1, 1, 2, 2, 3, 3]);
   });
 
-  it('o primeiro dia é da versão 1', () => {
-    expect(versaoDe(PRIMEIRO_DIA)).toBe(1);
+  it('24 e 25/12/2026 são da versão 1; de 26 em diante, da 2', () => {
+    expect([PRIMEIRO_DIA, '2026-12-25', '2026-12-26', '2030-10-15'].map((d) => versaoDe(d))).toEqual([1, 1, 2, 2]);
     expect(VERSOES.every((v) => ehData(v.desde))).toBe(true);
   });
 });
@@ -65,27 +65,31 @@ describe('a versão de cada data', () => {
 describe('o sorteio do dia', () => {
   const DIAS = diasSeguidos(PRIMEIRO_DIA, 1461); // quatro anos
 
-  it('os 2 tamanhos, os 3 níveis e as 8 formações saem bem espalhados', () => {
-    const vezes = new Map<string, number>();
-    for (const data of DIAS) {
-      const { formacao, nivel } = sorteioDoDia(data);
-      vezes.set(`${formacao.id} ${nivel}`, (vezes.get(`${formacao.id} ${nivel}`) ?? 0) + 1);
+  it('todo tamanho, nível e formação de cada versão saem bem espalhados', () => {
+    for (const v of VERSOES) {
+      const vezes = new Map<string, number>();
+      for (const data of DIAS) {
+        const { formacao, nivel } = sorteioDoDia(data, [v]);
+        vezes.set(`${formacao.id} ${nivel}`, (vezes.get(`${formacao.id} ${nivel}`) ?? 0) + 1);
+      }
+      // São 24 combinações nas duas versões. Cada uma deveria sair ~61 vezes.
+      expect(vezes.size).toBe(v.tamanhos.reduce((soma, t) => soma + v.formacoes[t].length, 0) * v.niveis.length);
+      for (const [qual, n] of vezes) expect(Math.abs(n - DIAS.length / vezes.size), `versão ${v.versao}: ${qual}`).toBeLessThan(30);
     }
-    // Cada uma das 24 combinações deveria sair ~61 vezes.
-    expect(vezes.size).toBe(24);
-    for (const [qual, v] of vezes) expect(Math.abs(v - DIAS.length / 24), qual).toBeLessThan(30);
   });
 
-  it('em 30 dias seguidos aparecem os 2 tamanhos e os 3 níveis', () => {
-    for (let inicio = 0; inicio + 30 <= DIAS.length; inicio += 30) {
-      const sorteios = DIAS.slice(inicio, inicio + 30).map(sorteioDoDia);
-      expect(new Set(sorteios.map((s) => s.formacao.tamanho)).size).toBe(2);
-      expect(new Set(sorteios.map((s) => s.nivel)).size).toBe(NIVEIS.length);
+  it('em 30 dias seguidos aparecem os 2 tamanhos e todos os níveis da versão', () => {
+    for (const v of VERSOES) {
+      for (let inicio = 0; inicio + 30 <= DIAS.length; inicio += 30) {
+        const sorteios = DIAS.slice(inicio, inicio + 30).map((data) => sorteioDoDia(data, [v]));
+        expect(new Set(sorteios.map((s) => s.formacao.tamanho)).size).toBe(TAMANHOS.length);
+        expect(new Set(sorteios.map((s) => s.nivel)).size).toBe(v.niveis.length);
+      }
     }
   });
 
   it('cada dia tem a sua semente', () => {
-    expect(new Set(DIAS.map(sementeDoDia)).size).toBe(DIAS.length);
+    expect(new Set(DIAS.map((data) => sementeDoDia(data))).size).toBe(DIAS.length);
   });
 
   it('a mesa do dia sai na formação anunciada, com saída e sempre igual', PESADO, () => {
@@ -99,8 +103,11 @@ describe('o sorteio do dia', () => {
   });
 });
 
-/** Foto: o desafio destes dias já está decidido, um algarismo de base 36 por peça. Não refaça: crie outra versão (niveis.ts). */
-const FOTO: [string, string, Nivel, string][] = [
+/**
+ * Fotos: a mesa de cada versão nestes dias, um algarismo de base 36 por peça. Não refaça: crie outra versão (niveis.ts).
+ * As da versão 1 fora de 24 e 25/12/2026 nunca foram ao ar: só provam que o sorteio dela não mudou.
+ */
+const FOTO_DA_V1: [string, string, Nivel, string][] = [
   ['2026-12-23', 'curta-balaio', 'medio', '3bbr0nz8pt3mpg0y11t1m8t6fygzm0dnd6zr1ftzu03xu3mx'],
   ['2026-12-24', 'media-ilha', 'dificil', '25arfhgytczr55sdyymdooxcghfu2yg6h5oodxud6zuauthsxx2gsfsmf66cmzzmtcraatr2'],
   ['2026-12-25', 'curta-pipa', 'facil', 'mjvdrlxgbaet5gvom7kxtep7oi2p12ijkr85lawsdzz81bws'],
@@ -109,11 +116,30 @@ const FOTO: [string, string, Nivel, string][] = [
   ['2030-10-15', 'curta-pipa', 'dificil', 'imiyj1pnpmxibml1gliynpyp1xjn1bnyggallbaxjbgxjama'],
 ];
 
-describe('foto dos desafios', () => {
-  it.each(FOTO)('%s', (data, formacao, nivel, texto) => {
-    expect(sorteioDoDia(data).nivel).toBe(nivel);
-    const mesa = terminarBusca(criarBuscaDoDia(data));
-    expect(mesa.formacao).toBe(formacao);
-    expect(mesa.faces.map((d) => d.toString(36)).join('')).toBe(texto);
+const FOTO_DA_V2: [string, string, Nivel, string][] = [
+  ['2026-12-26', 'media-cogumelo', 'facil', '0urhpzr631esutkel7vm6yzc22scm7jnvjynkphtw0lq4aab5b4w51q3'],
+  ['2026-12-27', 'curta-escada', 'facil', 's9kuhsaxq2v7pm2bcp7vca6bt6i55iuqntjxkomon9h11j'],
+  ['2026-12-28', 'curta-pipa', 'facil', 'w8bvmjh198ieoqc1joyhqv4ia29ukb2am4ceuy0w6x60kzzx'],
+  ['2026-12-29', 'curta-coracao', 'facil', '0xxcfnkku5tsou4pmdwvvwn9cp54lf0togl9sirmigrd'],
+  ['2026-12-30', 'media-ilha', 'facil', 'td6hejz7i9znl4f015n8vtbh2ooep3qi93xf74gmk8510xpdvq6ysgslwyarwcj2uuckbmra'],
+  ['2026-12-31', 'media-ilha', 'facil', 'kznlw96cko23t8rer6mj8dpuvbal92xs1hanqeqm3pzfcow7tfjdvxug5i01h0sg4574byiy'],
+  ['2027-01-01', 'curta-mandacaru', 'facil', 'o373bk8hjl8e5kbsqqyu5fcczlyusjofziepgi7pddhgxx'],
+  ['2028-02-29', 'media-sol', 'facil', '15g43rb5bp93sju48hj19y6yanr6gswzuh8apnxkkvilw77lxzi0o0ov'],
+  ['2030-10-15', 'curta-barco', 'facil', '5kfp70gjh7zit60jre5iwfzergu26k3hput1939w21'],
+];
+
+describe.each([
+  [1, FOTO_DA_V1],
+  [2, FOTO_DA_V2],
+])('foto dos desafios da versão %i', (versao, foto) => {
+  it.each(foto)('%s', (data, formacao, nivel, texto) => {
+    // Só com a linha desta versão, a data cai nela; quando é mesmo a dela, a tabela inteira dá igual.
+    const tabelas = [VERSOES.filter((v) => v.versao === versao), ...(versaoDe(data) === versao ? [VERSOES] : [])];
+    for (const tabela of tabelas) {
+      expect(sorteioDoDia(data, tabela).nivel).toBe(nivel);
+      const mesa = terminarBusca(criarBuscaDoDia(data, tabela));
+      expect(mesa.formacao).toBe(formacao);
+      expect(mesa.faces.map((d) => d.toString(36)).join('')).toBe(texto);
+    }
   });
 });

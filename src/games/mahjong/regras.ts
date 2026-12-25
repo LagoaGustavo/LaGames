@@ -1,8 +1,11 @@
 /**
- * Regras da partida de Mahjong (docs/fase-8-mahjong.md, seção 3), puras, no formato RegrasOnline:
- * rodam em criarPartidaLocal, no celular.
+ * Regras da partida de Mahjong (docs/fase-8-mahjong.md), puras, no formato RegrasOnline: rodam em
+ * criarPartidaLocal, no celular.
  *
- * - A partida é uma lista de TRECHOS: a mesa nova e, a cada Rearranjar, mais uma. Desfazer tira a última jogada
+ * - Pegar uma peça livre a leva para o ESPAÇO, de ESPACOS lugares. Se a igual já está lá, as duas saem.
+ * - Ninguém fica preso: a peça do espaço volta para a mesa quando a pessoa quiser, e Embaralhar está sempre à mão.
+ *   Com cada desenho só 2 vezes, a ordem de saída da mesa nova continua valendo para o que restou.
+ * - A partida é uma lista de TRECHOS: a mesa nova e, a cada Embaralhar, mais uma. Desfazer tira a última jogada
  *   ou, sem jogada, o último trecho. Nada além disso é guardado: a mesa de agora sai da conta (`mesaDe`).
  * - Recomeçar guarda a partida inteira em `recomeco`, até a primeira jogada.
  * - Relógio e sorteio vêm de fora. Mexer na mesa com o relógio parado o liga: um "continuar" que se perdeu não
@@ -14,10 +17,15 @@ import { DESENHOS } from './desenhos';
 import { mulberry32 } from './motor/aleatorio';
 import { ehData } from './motor/desafio';
 import { formacaoPorId } from './motor/formacoes';
-import { livre, mesaCheia, pares, type Formacao, type Par, type Resta } from './motor/geometria';
+import { livre, livres, mesaCheia, pares, type Formacao, type Resta } from './motor/geometria';
 import { ALGORITMO, NIVEIS, type Nivel } from './motor/niveis';
-import { ateOndeDava, rearranjar, temSaida, type Saida } from './motor/saida';
+import { rearranjar, rumoAoPar, temSaida } from './motor/saida';
 import { diaEMes, medida } from './textos';
+
+/** Quantas peças cabem no espaço. */
+export const ESPACOS = 4;
+/** O formato do estado e do save. O 1 guardava as jogadas em pares: `atualizar` o converte. */
+const VERSAO = 2;
 
 /* ------------------------------------------------------------------ Tipos */
 
@@ -39,13 +47,14 @@ export interface MesaPronta {
 export interface Trecho {
   /** O desenho de cada lugar; -1 onde já não havia peça. */
   faces: readonly number[];
-  /** Os lugares com peça ANTES das jogadas do trecho: '1' tem, '0' não. */
+  /** Os lugares com peça ANTES das jogadas do trecho: '1' tem, '0' não. O espaço começa vazio. */
   resta: string;
-  jogadas: readonly Readonly<Par>[];
+  /** i: pegou a peça do lugar i. ~i, que é negativo: devolveu a do lugar i. */
+  jogadas: readonly number[];
 }
 
 export interface EstadoDoMahjong {
-  v: 1;
+  v: typeof VERSAO;
   id: string;
   origem: Origem;
   /** 'AAAA-MM-DD' no desafio do dia; null no jogo livre. */
@@ -69,45 +78,68 @@ export interface EstadoDoMahjong {
 }
 
 export type AcaoDoMahjong =
-  | { tipo: 'tirar'; a: number; b: number }
-  /** `quantas` conta só dentro do último trecho, que sempre começa com saída. */
-  | { tipo: 'desfazer'; quantas?: number }
-  /** Só com a mesa travada. */
+  | { tipo: 'pegar'; i: number }
+  | { tipo: 'devolver'; i: number }
   | { tipo: 'rearranjar'; semente: number }
-  | { tipo: 'recomecar' | 'dica' | 'pausar' | 'continuar' };
+  | { tipo: 'desfazer' | 'recomecar' | 'dica' | 'pausar' | 'continuar' };
 
 /* ------------------------------------------------------------------ Consultas */
 
 export interface MesaDeAgora {
   formacao: Formacao;
+  /** O desenho de cada lugar. Vale também para as peças do espaço. */
   faces: readonly number[];
+  /** Já sem as peças do espaço. */
   resta: Resta;
+  /** Os lugares das peças guardadas, na ordem em que entraram. Nunca há duas iguais. */
+  espaco: readonly number[];
 }
 
 const lerResta = (texto: string): Resta => Uint8Array.from(texto, Number);
 const escreverResta = (resta: Resta): string => resta.join('');
 
-function depoisDe({ resta, jogadas }: Trecho): Resta {
-  const r = lerResta(resta);
-  for (const [a, b] of jogadas) r[a] = r[b] = 0;
-  return r;
+/** Faz a jogada, já conferida, mexendo em `resta` e `espaco`. Devolve o desenho do par formado, ou -1. */
+function jogar(faces: readonly number[], resta: Resta, espaco: number[], jogada: number): number {
+  if (jogada < 0) {
+    resta[~jogada] = 1;
+    espaco.splice(espaco.indexOf(~jogada), 1);
+    return -1;
+  }
+  resta[jogada] = 0;
+  const igual = espaco.findIndex((g) => faces[g] === faces[jogada]);
+  if (igual < 0) {
+    espaco.push(jogada);
+    return -1;
+  }
+  espaco.splice(igual, 1);
+  return faces[jogada];
+}
+
+/** Como a mesa e o espaço ficaram depois do trecho, e o desenho de cada par que saiu nele. */
+function depoisDe({ faces, resta: texto, jogadas }: Trecho) {
+  const resta = lerResta(texto);
+  const espaco: number[] = [];
+  const sairam = jogadas.map((j) => jogar(faces, resta, espaco, j)).filter((d) => d >= 0);
+  return { resta, espaco, sairam };
 }
 
 const ultimoDe = (trechos: readonly Trecho[]): Trecho => trechos[trechos.length - 1];
 
 export function mesaDe(e: EstadoDoMahjong): MesaDeAgora {
   const trecho = ultimoDe(e.trechos);
-  return { formacao: formacaoPorId(e.formacao)!, faces: trecho.faces, resta: depoisDe(trecho) };
+  const { resta, espaco } = depoisDe(trecho);
+  return { formacao: formacaoPorId(e.formacao)!, faces: trecho.faces, resta, espaco };
 }
 
-/** Quantos pares faltam tirar. */
+/** Quantos pares faltam tirar, contando as peças do espaço. */
 export function paresQueFaltam(e: EstadoDoMahjong): number {
-  return depoisDe(ultimoDe(e.trechos)).reduce((a, b) => a + b, 0) / 2;
+  const { resta, espaco } = depoisDe(ultimoDe(e.trechos));
+  return (resta.reduce((a, b) => a + b, 0) + espaco.length) / 2;
 }
 
 /** O desenho de cada par já tirado, na ordem, contando todos os trechos: os carimbos do folheto. */
 export function carimbosDe(e: EstadoDoMahjong): number[] {
-  return e.trechos.flatMap(({ faces, jogadas }) => jogadas.map(([a]) => faces[a]));
+  return e.trechos.flatMap((t) => depoisDe(t).sairam);
 }
 
 const jogou = (trechos: readonly Trecho[]) => trechos.length > 1 || trechos[0].jogadas.length > 0;
@@ -115,34 +147,76 @@ const jogou = (trechos: readonly Trecho[]) => trechos.length > 1 || trechos[0].j
 /** Há o que o Desfazer traga de volta? */
 export const podeDesfazer = (e: EstadoDoMahjong) => jogou(e.trechos) || e.recomeco !== null;
 
-export interface SituacaoDaSaida extends Saida {
-  /** Quantas jogadas voltar para ter saída de novo. 0 se há saída, e também quando não se sabe: aí não há aviso. */
-  voltar: number;
-  /** Nenhum par livre, com peça na mesa. */
-  travou: boolean;
+/** 'par': sai com a igual do espaço. 'guarda': sobe para o espaço. 'cheio': não há lugar. 'presa': não está livre. */
+export type Toque = 'par' | 'guarda' | 'cheio' | 'presa';
+
+/** O que acontece ao tocar na peça do lugar `i` da mesa. */
+export function oQueFaz({ formacao, faces, resta, espaco }: MesaDeAgora, i: number): Toque {
+  if (!livre(formacao, resta, i)) return 'presa';
+  if (espaco.some((g) => faces[g] === faces[i])) return 'par';
+  return espaco.length < ESPACOS ? 'guarda' : 'cheio';
 }
 
-/** A conta é cara para o celular: a tela a pede depois de a peça começar a sair, não antes. */
-export function saidaDe(e: EstadoDoMahjong): SituacaoDaSaida {
-  const { formacao, faces, resta } = mesaDe(e);
-  const { tem, ordem } = temSaida(formacao, faces, resta);
-  if (tem !== false) return { tem, ordem, voltar: 0, travou: false };
-  const { resta: inicio, jogadas } = ultimoDe(e.trechos);
-  const voltar = jogadas.length - ateOndeDava(formacao, faces, lerResta(inicio), jogadas);
-  return { tem, ordem, voltar, travou: !pares(formacao, resta, faces).length };
+/* ------------------------------------------------------------------ Dica */
+
+export interface DicaDoMahjong {
+  /** De 0 a 2 lugares para pegar. */
+  mesa: readonly number[];
+  /** O lugar da peça guardada que forma o par ou, com `mesa` vazia, da que convém devolver. -1: nenhuma. */
+  espaco: number;
+}
+
+/** As peças da mesa e também as do espaço, como se todas tivessem sido devolvidas. */
+function comAsGuardadas({ resta, espaco }: MesaDeAgora): Resta {
+  const todas = Uint8Array.from(resta);
+  for (const i of espaco) todas[i] = 1;
+  return todas;
+}
+
+/** Os pares que dá para tirar agora: primeiro os que esvaziam o espaço, depois os que só estão na mesa. */
+function paresDeAgora({ formacao, faces, resta, espaco }: MesaDeAgora): DicaDoMahjong[] {
+  const soltas = livres(formacao, resta);
+  const comOEspaco = espaco.flatMap((g) => soltas.filter((i) => faces[i] === faces[g]).map((i) => ({ mesa: [i], espaco: g })));
+  if (espaco.length === ESPACOS) return comOEspaco;
+  const naMesa = pares(formacao, resta, faces).filter(([a]) => !espaco.some((g) => faces[g] === faces[a]));
+  return [...comOEspaco, ...naMesa.map((par) => ({ mesa: par, espaco: -1 }))];
 }
 
 /**
- * O par que a dica mostra. null: a saída já fechou, e a ajuda é voltar jogadas. Sem saber se há saída, vale um par
- * livre qualquer. Se a peça escolhida tem um par bom, a dica fica com ela.
+ * O que a dica mostra: um par ou, se nenhum dá agora, a peça que abre caminho para ele. Quem segue as dicas de uma
+ * mesa com saída sempre a limpa. null: só embaralhar ajuda, o que só pode acontecer em mesa com desenho repetido 4 vezes.
  */
-export function parDaDica(e: EstadoDoMahjong, { tem, ordem }: Saida, escolhida = -1): Readonly<Par> | null {
-  if (tem === false) return null;
-  const { formacao, faces, resta } = mesaDe(e);
-  // Com a ordem da saída, qualquer par dela que já esteja livre serve: tirar peça só solta as outras.
-  const bons = tem ? ordem.filter((par) => par.every((i) => livre(formacao, resta, i))) : pares(formacao, resta, faces);
-  return bons.find((par) => par.includes(escolhida)) ?? bons[0] ?? null;
+export function dicaDe(e: EstadoDoMahjong): DicaDoMahjong | null {
+  if (e.fim) return null;
+  const mesa = mesaDe(e);
+  const { formacao, faces, resta, espaco } = mesa;
+  const todas = comAsGuardadas(mesa);
+  const candidatos = paresDeAgora(mesa);
+  const { tem, ordem } = temSaida(formacao, faces, todas);
+  if (!tem) {
+    if (candidatos.length) return candidatos[0];
+    const jogada = rumoAoPar(formacao, faces, resta, espaco, ESPACOS);
+    if (jogada === null) return null;
+    return jogada < 0 ? { mesa: [], espaco: ~jogada } : { mesa: [jogada], espaco: -1 };
+  }
+
+  const mantemSaida = (d: DicaDoMahjong) => {
+    const [a, b = d.espaco] = d.mesa;
+    if (ordem.some((par) => par.includes(a) && par.includes(b))) return true;
+    const depois = Uint8Array.from(todas);
+    depois[a] = depois[b] = 0;
+    return temSaida(formacao, faces, depois).tem === true;
+  };
+  const bom = candidatos.find(mantemSaida);
+  if (bom) return bom;
+  // O primeiro par da ordem está na mesa, livre, e falta lugar para ele. Uma igual a ele no espaço atrapalha o par
+  // (só com desenho repetido 4 vezes); senão, volta a peça que mais demoraria a sair.
+  const quando = (i: number) => ordem.findIndex((par) => par.includes(i));
+  const igual = espaco.find((i) => faces[i] === faces[ordem[0][0]]);
+  return { mesa: [], espaco: igual ?? espaco.reduce((a, b) => (quando(b) > quando(a) ? b : a)) };
 }
+
+/* ------------------------------------------------------------------ Tempo */
 
 /** Tempo entre os dois instantes; relógio que voltou, ou que veio estragado do save, vale zero. */
 function passado(desde: number, agora: number): number {
@@ -185,10 +259,6 @@ function facesValidas(faces: unknown, resta: Resta): faces is number[] {
   return [...contarDesenhos(faces, resta).values()].every((q) => q === 2 || q === 4);
 }
 
-function podeTirar({ formacao, faces, resta }: MesaDeAgora, a: number, b: number): boolean {
-  return a !== b && livre(formacao, resta, a) && livre(formacao, resta, b) && faces[a] === faces[b];
-}
-
 /* ------------------------------------------------------------------ Partida nova */
 
 /** Uma partida nova, com o relógio correndo desde `agora`. Lança Error se a mesa não servir. */
@@ -214,7 +284,7 @@ export function novaPartida(m: MesaPronta, origem: Origem, agora: number): Estad
 /** Estado vazio do contrato: nunca é jogado (toda ação é recusada). */
 function estadoVazio(): EstadoDoMahjong {
   return {
-    v: 1,
+    v: VERSAO,
     id: '',
     origem: 'livre',
     data: null,
@@ -248,21 +318,33 @@ function comJogadas(trechos: readonly Trecho[], jogadas: Trecho['jogadas']): Tre
   return [...trechos.slice(0, -1), { ...ultimoDe(trechos), jogadas }];
 }
 
-function tirar(e: EstadoDoMahjong, a: number, b: number, agora: number): EstadoDoMahjong {
-  if (!podeTirar(mesaDe(e), a, b)) throw new AcaoInvalida('Esse par não dá.');
-  const trechos = comJogadas(e.trechos, [...ultimoDe(e.trechos).jogadas, [a, b]]);
-  const depois: EstadoDoMahjong = { ...e, trechos, recomeco: null, tempo: marcar(e.tempo, agora) };
+function comMais(e: EstadoDoMahjong, jogada: number, agora: number): EstadoDoMahjong {
+  const trechos = comJogadas(e.trechos, [...ultimoDe(e.trechos).jogadas, jogada]);
+  return { ...e, trechos, recomeco: null, tempo: marcar(e.tempo, agora) };
+}
+
+function pegar(e: EstadoDoMahjong, i: number, agora: number): EstadoDoMahjong {
+  const toque = oQueFaz(mesaDe(e), i);
+  if (toque === 'presa') throw new AcaoInvalida('Essa peça está presa.');
+  if (toque === 'cheio') throw new AcaoInvalida('O espaço está cheio.');
+  const depois = comMais(e, i, agora);
   if (paresQueFaltam(depois)) return depois;
   const tempo = parar(depois.tempo, agora);
   return { ...depois, tempo, fim: { em: agora, tempo: tempo.acumulado } };
 }
 
-function desfazer(e: EstadoDoMahjong, quantas: number, agora: number): EstadoDoMahjong {
+/** Sempre pode, em qualquer ordem, mesmo que as peças de baixo já tenham saído. */
+function devolver(e: EstadoDoMahjong, i: number, agora: number): EstadoDoMahjong {
+  if (!mesaDe(e).espaco.includes(i)) throw new AcaoInvalida('Essa peça não está no espaço.');
+  return comMais(e, ~i, agora);
+}
+
+function desfazer(e: EstadoDoMahjong, agora: number): EstadoDoMahjong {
+  if (!podeDesfazer(e)) throw new AcaoInvalida('Nada para desfazer.');
   const { trechos, recomeco } = e;
   const { jogadas } = ultimoDe(trechos);
   const tempo = marcar(e.tempo, agora);
-  if (quantas <= jogadas.length) return { ...e, tempo, trechos: comJogadas(trechos, jogadas.slice(0, jogadas.length - quantas)) };
-  if (quantas > 1 || !podeDesfazer(e)) throw new AcaoInvalida('Nada para desfazer.');
+  if (jogadas.length) return { ...e, tempo, trechos: comJogadas(trechos, jogadas.slice(0, -1)) };
   if (trechos.length > 1) return { ...e, tempo, trechos: trechos.slice(0, -1) };
   // Volta a partida de antes do Recomeçar. O que se gastou no meio soma: olhar a mesa também é jogar.
   const antes = recomeco!;
@@ -276,13 +358,14 @@ function desfazer(e: EstadoDoMahjong, quantas: number, agora: number): EstadoDoM
   };
 }
 
+/** Embaralhar: as do espaço voltam, e tudo o que falta tirar é arrumado de novo, com saída garantida. */
 function rearranjarAMesa(e: EstadoDoMahjong, semente: number, agora: number): EstadoDoMahjong {
-  const { formacao, faces, resta } = mesaDe(e);
-  if (pares(formacao, resta, faces).length) throw new AcaoInvalida('Ainda há par livre.');
-  const nova = rearranjar(formacao, faces, resta, mulberry32(semente));
+  const mesa = mesaDe(e);
+  const nova = rearranjar(mesa.formacao, mesa.faces, comAsGuardadas(mesa), mulberry32(semente));
   return {
     ...e,
     trechos: [...e.trechos, { faces: nova.faces, resta: escreverResta(nova.resta), jogadas: [] }],
+    recomeco: null,
     tempo: marcar(e.tempo, agora),
     rearranjos: e.rearranjos + 1,
     ajudada: true,
@@ -309,28 +392,26 @@ function aplicar(e: EstadoDoMahjong, acao: AcaoDoMahjong, { agora }: Pick<Contex
   if (acao.tipo === 'pausar') return pausada(e, agora);
   if (e.fim) throw new AcaoInvalida('A partida acabou.');
   switch (acao.tipo) {
-    case 'tirar':
-      return tirar(e, acao.a, acao.b, agora);
+    case 'pegar':
+      return pegar(e, acao.i, agora);
+    case 'devolver':
+      return devolver(e, acao.i, agora);
     case 'desfazer':
-      return desfazer(e, acao.quantas ?? 1, agora);
+      return desfazer(e, agora);
     case 'rearranjar':
       return rearranjarAMesa(e, acao.semente, agora);
     case 'recomecar':
       return recomecar(e, agora);
     case 'continuar':
       return e.tempo.desde === null ? { ...e, tempo: marcar(e.tempo, agora) } : e;
-    case 'dica': {
-      // A tela só manda quando mostrou um par; sem par livre não há o que mostrar.
-      const { formacao, faces, resta } = mesaDe(e);
-      if (!pares(formacao, resta, faces).length) throw new AcaoInvalida('Nenhum par livre.');
+    case 'dica':
       return { ...e, dicas: e.dicas + 1, ajudada: true };
-    }
   }
 }
 
 /* ------------------------------------------------------------------ Ações vindas da tela */
 
-const SEM_DADOS = ['recomecar', 'dica', 'pausar', 'continuar'] as const;
+const SEM_DADOS = ['desfazer', 'recomecar', 'dica', 'pausar', 'continuar'] as const;
 const MAIOR_SEMENTE = 0xffffffff;
 /** Maior que qualquer formação: o resto da conferência é na mesa. */
 const MUITAS_PECAS = 999;
@@ -340,14 +421,10 @@ const ehObjeto = (x: unknown): x is Record<string, unknown> => typeof x === 'obj
 function lerAcao(entrada: unknown): AcaoDoMahjong {
   if (!ehObjeto(entrada)) throw new AcaoInvalida('Ação inválida.');
   switch (entrada.tipo) {
-    case 'tirar':
-      if (!inteiro(entrada.a, 0, MUITAS_PECAS) || !inteiro(entrada.b, 0, MUITAS_PECAS)) throw new AcaoInvalida('Par inválido.');
-      return { tipo: 'tirar', a: entrada.a, b: entrada.b };
-    case 'desfazer': {
-      const quantas = entrada.quantas ?? 1;
-      if (!inteiro(quantas, 1, MUITAS_PECAS)) throw new AcaoInvalida('Quantidade inválida.');
-      return { tipo: 'desfazer', quantas };
-    }
+    case 'pegar':
+    case 'devolver':
+      if (!inteiro(entrada.i, 0, MUITAS_PECAS)) throw new AcaoInvalida('Peça inválida.');
+      return { tipo: entrada.tipo, i: entrada.i };
     case 'rearranjar':
       if (!inteiro(entrada.semente, 0, MAIOR_SEMENTE)) throw new AcaoInvalida('Semente inválida.');
       return { tipo: 'rearranjar', semente: entrada.semente };
@@ -368,7 +445,7 @@ export const regrasDoMahjong = definirRegras<EstadoDoMahjong, AcaoDoMahjong, Est
 /* ------------------------------------------------------------------ Save */
 
 export interface SaveDoMahjong {
-  v: 1;
+  v: typeof VERSAO;
   /** A última jogada: o "Continuar" e o resumo do catálogo. */
   ativa: Origem;
   livre?: EstadoDoMahjong;
@@ -391,7 +468,7 @@ const CONTAS_AO_LER = 2000;
 
 /**
  * Refaz a partida inteira pela regra. Devolve a mesa em que ela parou, ou null se algo não bate. Cada trecho novo
- * só existe porque o anterior travou, e tem os mesmos desenhos que sobraram dele.
+ * tem os mesmos desenhos que sobraram do anterior, na mesa e no espaço.
  */
 function refazer(f: Formacao, trechos: unknown): MesaDeAgora | null {
   if (!Array.isArray(trechos)) return null;
@@ -403,16 +480,18 @@ function refazer(f: Formacao, trechos: unknown): MesaDeAgora | null {
     if (!mesa) {
       if (resta.includes(0)) return null;
     } else {
-      if (pares(f, mesa.resta, mesa.faces).length) return null;
-      const sobraram = contarDesenhos(mesa.faces, mesa.resta);
+      const sobraram = contarDesenhos(mesa.faces, comAsGuardadas(mesa));
       const vieram = contarDesenhos(t.faces, resta);
       if (sobraram.size !== vieram.size || [...sobraram].some(([d, q]) => vieram.get(d) !== q)) return null;
     }
     if (temSaida(f, t.faces, resta, CONTAS_AO_LER).tem === false) return null;
-    mesa = { formacao: f, faces: t.faces, resta };
+    const espaco: number[] = [];
+    mesa = { formacao: f, faces: t.faces, resta, espaco };
     for (const j of t.jogadas as unknown[]) {
-      if (!Array.isArray(j) || j.length !== 2 || !j.every(Number.isInteger) || !podeTirar(mesa, j[0], j[1])) return null;
-      resta[j[0]] = resta[j[1]] = 0;
+      if (!inteiro(j, -f.n, f.n - 1)) return null;
+      const vale = j < 0 ? espaco.includes(~j) : ['par', 'guarda'].includes(oQueFaz(mesa, j));
+      if (!vale) return null;
+      jogar(t.faces, resta, espaco, j);
     }
   }
   return mesa;
@@ -431,14 +510,14 @@ function recomecoValido(f: Formacao, r: unknown, trechos: readonly Trecho[]): bo
 
 /** Quem é a partida: a origem, a data e o id precisam concordar. */
 function identidadeValida(e: Record<string, unknown>, origem: Origem): boolean {
-  if (e.v !== 1 || e.origem !== origem) return false;
+  if (e.v !== VERSAO || e.origem !== origem) return false;
   if (origem === 'diario') return ehData(e.data) && e.id === `d:${e.data}`;
   return e.data === null && typeof e.id === 'string' && e.id.startsWith('l:') && e.id.length <= 60;
 }
 
 /**
  * Confere tudo o que poderia quebrar a tela ou prender a pessoa. Outro ALGORITMO não é problema: a mesa inteira
- * está no save. Mesa limpa não volta: o folheto dela já foi feito. Mesa travada volta, e abre na folha Travou.
+ * está no save. Mesa limpa não volta: o folheto dela já foi feito.
  */
 function lerPartida(e: unknown, origem: Origem): EstadoDoMahjong | null {
   if (!ehObjeto(e) || !identidadeValida(e, origem)) return null;
@@ -456,18 +535,32 @@ function lerPartida(e: unknown, origem: Origem): EstadoDoMahjong | null {
   return e as unknown as EstadoDoMahjong;
 }
 
+/** Os trechos do formato 1: cada par [a, b] vira pegar a e pegar b. O que não estiver certo fica para a conferência recusar. */
+function trechosDoV1(trechos: unknown): unknown {
+  if (!Array.isArray(trechos)) return trechos;
+  const ehPar = (j: unknown) => Array.isArray(j) && j.length === 2 && j.every((i) => inteiro(i, 0, MUITAS_PECAS));
+  return trechos.map((t: unknown) => (ehObjeto(t) && Array.isArray(t.jogadas) ? { ...t, jogadas: t.jogadas.every(ehPar) ? t.jogadas.flat() : null } : t));
+}
+
+/** A partida guardada, no formato de agora. */
+function atualizar(e: unknown, v: unknown): unknown {
+  if (v !== 1 || !ehObjeto(e) || e.v !== 1) return e;
+  const recomeco = ehObjeto(e.recomeco) ? { ...e.recomeco, trechos: trechosDoV1(e.recomeco.trechos) } : e.recomeco;
+  return { ...e, v: VERSAO, trechos: trechosDoV1(e.trechos), recomeco };
+}
+
 /** Guardado por um app mais novo que este (uma aba aberta desde antes da atualização): não é para apagar nem gravar por cima. */
-export const deVersaoNova = (dados: unknown): boolean => ehObjeto(dados) && typeof dados.v === 'number' && dados.v > 1;
+export const deVersaoNova = (dados: unknown, esta: number = VERSAO): boolean => ehObjeto(dados) && typeof dados.v === 'number' && dados.v > esta;
 
 /** Lê o save e descarta só a partida estragada. Nunca lança erro. */
 export function lerSave(dados: unknown): { save: SaveDoMahjong | null; descartou: boolean } {
   if (dados === null || dados === undefined || deVersaoNova(dados)) return { save: null, descartou: false };
-  if (!ehObjeto(dados) || dados.v !== 1) return { save: null, descartou: true };
-  const save: SaveDoMahjong = { v: 1, ativa: 'livre' };
+  if (!ehObjeto(dados) || (dados.v !== 1 && dados.v !== VERSAO)) return { save: null, descartou: true };
+  const save: SaveDoMahjong = { v: VERSAO, ativa: 'livre' };
   let descartou = false;
   for (const origem of ORIGENS) {
     if (dados[origem] === undefined) continue;
-    const partida = lerPartida(dados[origem], origem);
+    const partida = lerPartida(atualizar(dados[origem], dados.v), origem);
     if (partida) save[origem] = partida;
     else descartou = true;
   }
@@ -493,7 +586,7 @@ export function compararComFora(deFora: SaveDoMahjong | null, minha: EstadoDoMah
 
 /** Guarda a partida no seu espaço e a torna a ativa. Só um relógio corre: a outra é pausada. */
 export function guardarPartida(s: SaveDoMahjong | null, e: EstadoDoMahjong, agora: number): SaveDoMahjong {
-  const novo: SaveDoMahjong = { v: 1, ativa: e.origem, [e.origem]: e };
+  const novo: SaveDoMahjong = { v: VERSAO, ativa: e.origem, [e.origem]: e };
   const outra = outraOrigem(e.origem);
   const guardada = s?.[outra];
   if (guardada) novo[outra] = pausada(guardada, agora);
@@ -508,7 +601,7 @@ export function tirarPartida(s: SaveDoMahjong, e: EstadoDoMahjong): SaveDoMahjon
   if (s[e.origem]?.id !== e.id) return s;
   const outra = outraOrigem(e.origem);
   const resto = s[outra];
-  return resto ? { v: 1, ativa: outra, [outra]: resto } : null;
+  return resto ? { v: VERSAO, ativa: outra, [outra]: resto } : null;
 }
 
 /**
@@ -538,5 +631,5 @@ export function pausarAoAbrir(s: SaveDoMahjong, salvoEm: number): SaveDoMahjong 
 /** A linha do catálogo. A do desafio diz a data: o save pode ser aberto em outro dia. */
 export function resumoDoSave(s: SaveDoMahjong): string {
   const partida = s[s.ativa]!;
-  return `Mahjong · ${partida.data ? `Desafio de ${diaEMes(partida.data)}` : medida(mesaDe(partida).formacao.n / 2, partida.nivel)}`;
+  return `Mahjong · ${partida.data ? `Desafio de ${diaEMes(partida.data)}` : medida(mesaDe(partida).formacao.n / 2)}`;
 }
