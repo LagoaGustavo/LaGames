@@ -185,35 +185,29 @@ export function temSaida(f: Formacao, faces: readonly number[], resta: Resta, li
 }
 
 /**
- * Numa mesa sem par à mão: o caminho mais curto, pegando peças soltas e devolvendo as do espaço, até uma peça livre
- * ter a igual no espaço. Dá a primeira jogada dele: um lugar, se é de pegar; ~lugar, se é de devolver. null: não há
- * caminho nenhum. Quem segue a resposta chega um passo mais perto, então nunca fica rodando.
+ * Sem par à mão: a primeira peça a pegar no caminho mais curto até uma livre ter a igual no espaço. null: o espaço
+ * enche antes. Só acontece em mesa com desenho repetido 4 vezes.
  */
 export function rumoAoPar(f: Formacao, faces: readonly number[], resta: Resta, espaco: readonly number[], lugares: number): number | null {
   const vistos = new Set<string>();
-  const fila: { resta: Resta; espaco: readonly number[]; primeira: number | null }[] = [];
-  const entra = (r: Resta, guardadas: readonly number[], primeira: number | null) => {
-    const chave = [...guardadas].sort((a, b) => a - b).join();
-    if (vistos.has(chave)) return;
-    vistos.add(chave);
-    fila.push({ resta: r, espaco: guardadas, primeira });
-  };
-  entra(resta, espaco, null);
+  const fila: { resta: Resta; espaco: readonly number[]; primeira: number | null }[] = [{ resta, espaco, primeira: null }];
   for (const { resta: r, espaco: guardadas, primeira } of fila) {
     const soltas = livres(f, r);
     if (soltas.some((i) => guardadas.some((g) => faces[g] === faces[i]))) return primeira;
-    const com = (i: number, tem: 0 | 1) => {
-      const nova = Uint8Array.from(r);
-      nova[i] = tem;
-      return nova;
-    };
-    if (guardadas.length < lugares) for (const i of soltas) entra(com(i, 0), [...guardadas, i], primeira ?? i);
-    for (const i of guardadas) entra(com(i, 1), guardadas.filter((g) => g !== i), primeira ?? ~i);
+    if (guardadas.length === lugares) continue;
+    for (const i of soltas) {
+      const depois = Uint8Array.from(r);
+      depois[i] = 0;
+      const chave = depois.join('');
+      if (vistos.has(chave)) continue;
+      vistos.add(chave);
+      fila.push({ resta: depois, espaco: [...guardadas, i], primeira: primeira ?? i });
+    }
   }
   return null;
 }
 
-/** Uma peça devolvida pode ter ficado sem as de baixo: desce para o lugar vazio que a segurava, até ter apoio. */
+/** A peça que o Embaralhar traz do espaço pode ter ficado sem as de baixo: desce para o lugar vazio que a segurava, até ter apoio. */
 function assentar(f: Formacao, resta: Resta): Resta {
   const r = Uint8Array.from(resta);
   for (let mudou = true; mudou; ) {

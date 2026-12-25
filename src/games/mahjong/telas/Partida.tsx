@@ -27,15 +27,15 @@ import {
   mesaDe,
   oQueFaz,
   paresQueFaltam,
-  podeDesfazer,
   regrasDoMahjong,
+  soEmbaralhando,
   tempoDe,
   type AcaoDoMahjong,
   type DicaDoMahjong,
   type EstadoDoMahjong,
 } from '../regras';
 import { som } from '../som';
-import { ESPACO_CHEIO, falaDaDica, falas, medida, nomeDaPartida, recadoDaDica, RECADO_DO_RECOMECO } from '../textos';
+import { ESPACO_CHEIO, falaDaDica, falas, medida, nomeDaPartida, recadoDaDica, RECADO_DO_RECOMECO, SO_EMBARALHANDO } from '../textos';
 
 interface Props {
   inicio: EstadoDoMahjong;
@@ -72,6 +72,7 @@ export function Partida(p: Props) {
   const { trechos } = estado;
   const mesa = useMemo(() => mesaDe(estado), [trechos]);
   const faltam = paresQueFaltam(estado);
+  const encalhada = useMemo(() => soEmbaralhando(mesa), [mesa]);
   const pronto = estado.fim !== null;
 
   const controle = useRef<ControleDaMesa>(null);
@@ -97,7 +98,7 @@ export function Partida(p: Props) {
     if (texto) relogioDoAviso.current = setTimeout(() => setAviso(''), RECADO_MS);
   };
   const nomeEm = (i: number) => DESENHOS[mesa.faces[i]].nome;
-  const recado = aviso || (dica && recadoDaDica(dica, nomeEm)) || (estado.recomeco && RECADO_DO_RECOMECO);
+  const recado = aviso || (dica && recadoDaDica(dica, nomeEm)) || (encalhada && SO_EMBARALHANDO) || (estado.recomeco && RECADO_DO_RECOMECO);
 
   /** A mesa mudou por outro caminho que não o da dica. */
   const semDica = () => {
@@ -152,8 +153,9 @@ export function Partida(p: Props) {
     if (toque === 'cheio') {
       som.cheio();
       controleDoEspaco.current!.negar();
-      avisar(ESPACO_CHEIO);
-      falar(ESPACO_CHEIO);
+      if (encalhada) chamar(botaoEmbaralhar.current!);
+      else avisar(ESPACO_CHEIO);
+      falar(encalhada ? SO_EMBARALHANDO : ESPACO_CHEIO);
       return;
     }
     enviar({ tipo: 'pegar', i });
@@ -168,23 +170,21 @@ export function Partida(p: Props) {
     const daDica = dica?.mesa.includes(i) ? dica.mesa.filter((j) => j !== i) : [];
     setDica(daDica.length ? { mesa: daDica, espaco: i } : null);
     som.pegar();
-    falar(falas.guardou(nomeEm(i), mesa.espaco.length + 1, ESPACOS));
+    const guardou = falas.guardou(nomeEm(i), mesa.espaco.length + 1, ESPACOS);
+    if (soEmbaralhando(mesaDe(agora()))) {
+      chamar(botaoEmbaralhar.current!);
+      falar(`${guardou} ${SO_EMBARALHANDO}`);
+    } else falar(guardou);
   };
-  const devolver = (i: number) => {
-    enviar({ tipo: 'devolver', i });
-    semDica();
-    som.devolver();
-    falar(falas.devolveu(nomeEm(i)));
-  };
+  /** Só há o que desfazer logo depois do Recomeçar. O botão some, e o segundo toque não pode cair na Dica. */
   const desfazer = () => {
     const tinhaFoco = document.activeElement === botaoDesfazer.current;
-    // Desfazer um Recomeçar ou um Embaralhar troca a mesa inteira.
-    if (!trechos[trechos.length - 1].jogadas.length) controle.current!.proxima('seca');
+    pe.trancar();
+    controle.current!.proxima('seca');
     enviar({ tipo: 'desfazer' });
     semDica();
-    som.devolver();
     falar(falas.desfez(paresQueFaltam(agora())));
-    if (tinhaFoco && !podeDesfazer(agora())) controle.current!.focar();
+    if (tinhaFoco) controle.current!.focar();
   };
   const pedirDica = () => {
     // Com a dica na tela, só mostra de novo: não conta outra.
@@ -283,7 +283,6 @@ export function Partida(p: Props) {
           dica={dica?.espaco ?? -1}
           inerte={atras}
           reduzido={reduzido}
-          aoDevolver={devolver}
         />
         <div className="mj-placar">
           <p>
@@ -311,10 +310,12 @@ export function Partida(p: Props) {
         aoTocarPresa={presa}
       />
       <footer className="mj-pe" inert={atras} {...pe.guarda}>
-        <button ref={botaoDesfazer} type="button" className="mj-bt" disabled={!podeDesfazer(estado)} onClick={desfazer}>
-          <Icone nome="desfazer" />
-          <span>Desfazer</span>
-        </button>
+        {estado.recomeco && (
+          <button ref={botaoDesfazer} type="button" className="mj-bt" onClick={desfazer}>
+            <Icone nome="desfazer" />
+            <span>Desfazer</span>
+          </button>
+        )}
         <button type="button" className="mj-bt" onClick={pedirDica}>
           <Icone nome="dica" />
           <span>Dica</span>

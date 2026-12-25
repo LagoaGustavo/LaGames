@@ -9,7 +9,7 @@ import { livrePelaRegra } from './provas/mesa';
 import { T0, agir, copia, jogarAoAcaso, jogarPelaSaida, mesaPronta, paresDe, partidaAoAcaso, seguirDica, tirarPar, travada } from './provas/partida';
 import {
   ESPACOS, antesDeComecar, carimbosDe, compararComFora, deVersaoNova, dicaDe, formatarTempo, guardarPartida, lerSave, mesaDe, novaPartida, oQueFaz, paresQueFaltam,
-  pausarAoAbrir, podeDesfazer, regrasDoMahjong, resumoDoSave, tempoDe, tirarPartida, type EstadoDoMahjong, type SaveDoMahjong,
+  pausarAoAbrir, regrasDoMahjong, resumoDoSave, soEmbaralhando, tempoDe, tirarPartida, type EstadoDoMahjong, type SaveDoMahjong,
 } from './regras';
 
 const MESA = mesaPronta('curta-janela', 'medio', 7);
@@ -19,7 +19,8 @@ const lido = (e: EstadoDoMahjong) => lerSave(copia(guardarPartida(null, e, T0)))
 /** O que se vê na mesa, sem o relógio. */
 const vista = (e: EstadoDoMahjong) => ({ faces: [...mesaDe(e).faces], resta: [...mesaDe(e).resta], espaco: [...mesaDe(e).espaco], carimbos: carimbosDe(e) });
 const pegar = (e: EstadoDoMahjong, ...lugares: number[]) => lugares.reduce((x, i) => agir(x, { tipo: 'pegar', i }), e);
-const devolver = (e: EstadoDoMahjong, ...lugares: number[]) => lugares.reduce((x, i) => agir(x, { tipo: 'devolver', i }), e);
+/** Como nas partidas de 24/12/2026, quando dava para devolver a peça do espaço. */
+const devolvida = (e: EstadoDoMahjong, i: number): EstadoDoMahjong => ({ ...e, trechos: e.trechos.map((t, k) => (k < e.trechos.length - 1 ? t : { ...t, jogadas: [...t.jogadas, ~i] })) });
 /** Na mesa e no espaço, por desenho. */
 const desenhosDe = (e: EstadoDoMahjong) => {
   const { faces, resta, espaco } = mesaDe(e);
@@ -57,7 +58,7 @@ describe('novaPartida', () => {
   });
 });
 
-describe('pegar e devolver', () => {
+describe('pegar', () => {
   it('o que cada toque faz, conferido com a regra escrita de outro jeito', () => {
     const vezes = { par: 0, guarda: 0, cheio: 0, presa: 0 };
     for (const quantas of [0, 1, 4]) {
@@ -91,9 +92,14 @@ describe('pegar e devolver', () => {
     expect(carimbosDe(depois)).toEqual([mesaDe(cheia).faces[a]]);
   });
 
-  it('devolve em qualquer ordem, mesmo sem as peças de baixo; o que não está no espaço, não', () => {
+  it('quem subiu não volta: nem devolvendo, nem desfazendo', () => {
+    const e = pegar(nova(), paresDe(nova())[0][0]);
+    for (const acao of [{ tipo: 'devolver', i: mesaDe(e).espaco[0] }, { tipo: 'desfazer' }]) expect(() => agir(e, acao as never)).toThrow();
+  });
+
+  it('partida guardada com peça devolvida ainda abre, até com ela em cima de um buraco', () => {
     // Pega uma de cima, tira o par de baixo e só então a devolve.
-    const { formacao, faces } = mesaDe(nova());
+    const { formacao } = mesaDe(nova());
     const s = mulberry32(6);
     let noAr = 0;
     for (let k = 0; k < 200 && !noAr; k++) {
@@ -107,19 +113,16 @@ describe('pegar e devolver', () => {
       const solta = antes.espaco.find((i) => formacao.abaixo[i].some((b) => !antes.resta[b] && !antes.espaco.includes(b)));
       if (solta === undefined) continue;
       noAr++;
-      const depois = mesaDe(devolver(e, solta));
-      expect(depois.resta[solta]).toBe(1);
-      expect(depois.espaco).toEqual(antes.espaco.filter((i) => i !== solta));
-      // Ela volta livre, ou presa pelos vizinhos, e embaralhar não deixa nada no ar.
-      const nova_ = mesaDe(agir(devolver(e, solta), { tipo: 'rearranjar', semente: 3 }));
+      const guardada = devolvida(e, solta);
+      const aberta = lido(guardada)!;
+      expect(aberta).toEqual(guardada);
+      expect(mesaDe(aberta).resta[solta]).toBe(1);
+      expect(mesaDe(aberta).espaco).toEqual(antes.espaco.filter((i) => i !== solta));
+      // Embaralhar não deixa nada no ar.
+      const nova_ = mesaDe(agir(aberta, { tipo: 'rearranjar', semente: 3 }));
       nova_.resta.forEach((tem, i) => tem && formacao.abaixo[i].forEach((b) => expect(nova_.resta[b]).toBe(1)));
     }
     expect(noAr).toBe(1);
-    const [a] = paresDe(nova())[0];
-    expect(() => devolver(nova(), a)).toThrow('Essa peça não está no espaço.');
-    expect(() => devolver(pegar(nova(), a), a, a)).toThrow('Essa peça não está no espaço.');
-    expect(vista(devolver(pegar(nova(), a), a))).toEqual(vista(nova()));
-    expect(faces).toEqual(MESA.faces);
   });
 
   it('o último par termina a partida, para o relógio e nada mais muda', () => {
@@ -128,35 +131,17 @@ describe('pegar e devolver', () => {
     expect(tempoDe(e, T0 + 999_000)).toBe(30_000);
     expect(carimbosDe(e)).toHaveLength(24);
     expect(dicaDe(e)).toBeNull();
-    const acoes = [{ tipo: 'pegar', i: 0 }, { tipo: 'devolver', i: 0 }, { tipo: 'desfazer' }, { tipo: 'rearranjar', semente: 1 }, { tipo: 'recomecar' }, { tipo: 'dica' }, { tipo: 'continuar' }] as const;
+    const acoes = [{ tipo: 'pegar', i: 0 }, { tipo: 'desfazer' }, { tipo: 'rearranjar', semente: 1 }, { tipo: 'recomecar' }, { tipo: 'dica' }, { tipo: 'continuar' }] as const;
     for (const acao of acoes) expect(() => agir(e, acao), acao.tipo).toThrow('A partida acabou.');
     expect(agir(e, { tipo: 'pausar' })).toBe(e);
   });
 });
 
 describe('desfazer', () => {
-  it('uma jogada por vez: pegar, formar o par e devolver', () => {
+  it('só depois de Recomeçar: jogada e embaralhar não voltam', () => {
     const [a, b] = paresDe(nova())[0];
-    const passos = [nova()];
-    passos.push(pegar(passos[0], a));
-    passos.push(devolver(passos[1], a));
-    passos.push(pegar(passos[2], b));
-    passos.push(pegar(passos[3], a));
-    let e = passos.at(-1)!;
-    expect(carimbosDe(e)).toHaveLength(1);
-    for (const antes of passos.slice(0, -1).reverse()) {
-      e = agir(e, { tipo: 'desfazer' });
-      expect(vista(e)).toEqual(vista(antes));
-    }
-    expect(podeDesfazer(e)).toBe(false);
-    expect(() => agir(e, { tipo: 'desfazer' })).toThrow('Nada para desfazer.');
-  });
-
-  it('desfaz também um embaralhar, que continua contado, e as do espaço voltam para lá', () => {
-    const e = encher(jogarPelaSaida(nova(), 5), 3);
-    const volta = agir(agir(e, { tipo: 'rearranjar', semente: 5 }), { tipo: 'desfazer' });
-    expect(vista(volta)).toEqual(vista(e));
-    expect(volta).toMatchObject({ rearranjos: 1, ajudada: true });
+    const jogadas = [nova(), pegar(nova(), a), pegar(nova(), a, b), agir(nova(), { tipo: 'rearranjar', semente: 5 })];
+    for (const e of jogadas) expect(() => agir(e, { tipo: 'desfazer' })).toThrow('Nada para desfazer.');
   });
 });
 
@@ -247,37 +232,35 @@ describe('a dica', () => {
     expect(dicaDe(encher(pegar(nova(), a)))).toMatchObject({ espaco: a });
   });
 
-  it('com o espaço cheio e sem par, manda devolver uma, e a dica seguinte já é um par', () => {
+  it('com o espaço cheio e sem par, só embaralhar continua', () => {
     let achou = 0;
     for (let semente = 1; semente <= 200; semente++) {
       const e = encherSemPar(novaPartida(mesaPronta(FORMACOES[semente % FORMACOES.length].id, 'facil', semente), 'livre', T0), mulberry32(semente));
       if (!e) continue;
       achou++;
-      const dica = dicaDe(e)!;
-      expect(dica.mesa).toEqual([]);
-      expect(mesaDe(e).espaco).toContain(dica.espaco);
-      expect(dicaDe(seguirDica(e))).toMatchObject({ mesa: { length: 2 }, espaco: -1 });
+      expect(soEmbaralhando(mesaDe(e))).toBe(true);
+      expect(dicaDe(e)).toBeNull();
+      const arrumada = agir(e, { tipo: 'rearranjar', semente });
+      expect(soEmbaralhando(mesaDe(arrumada))).toBe(false);
+      expect(dicaDe(arrumada)).toMatchObject({ mesa: { length: 2 } });
     }
     expect(achou).toBeGreaterThan(20);
+    // Cheio, mas com a igual solta: ainda se joga.
+    expect(soEmbaralhando(mesaDe(encher(pegar(nova(), paresDe(nova())[0][0]))))).toBe(false);
   });
 
-  it('com desenho repetido 4 vezes, prefere o par que mantém a saída; com saída, seguir a dica limpa a mesa', PESADO, () => {
-    const vezes = { partidas: 0, devolver: 0 };
+  it('com desenho repetido 4 vezes e saída, seguir a dica limpa a mesa sem embaralhar', PESADO, () => {
+    let partidas = 0;
     for (let semente = 1; semente <= (LONGO ? 600 : 25); semente++) {
       const s = mulberry32(semente);
       let e = novaPartida(mesaPronta(FORMACOES[semente % FORMACOES.length].id, semente % 2 ? 'medio' : 'dificil', semente), 'livre', T0);
-      for (let k = Math.floor(s() * 30); k > 0; k--) e = mexer(e, s);
-      const { formacao, faces, resta, espaco } = mesaDe(e);
-      if (e.fim || !temSaida(formacao, faces, comEspaco(resta, espaco)).tem) continue;
-      vezes.partidas++;
-      for (let passos = 0; !e.fim; passos++) {
-        expect(passos).toBeLessThan(formacao.n * 2);
-        if (!dicaDe(e)!.mesa.length) vezes.devolver++;
-        e = seguirDica(e);
-      }
+      for (let k = Math.floor(s() * 10); k > 0; k--) if (paresDe(e).length) e = tirarPar(e, um(paresDe(e), s));
+      const { formacao, faces, resta } = mesaDe(e);
+      if (!temSaida(formacao, faces, resta).tem) continue;
+      partidas++;
+      while (!e.fim) e = seguirDica(e);
     }
-    expect(vezes.partidas).toBeGreaterThan(5);
-    if (LONGO) console.log('Quartetos com saída:', vezes);
+    expect(partidas).toBeGreaterThan(5);
   });
 
   it('em mesa antiga sem saída, abre caminho com peças soltas até um par, e só desiste quando não há nenhum', PESADO, () => {
@@ -306,7 +289,7 @@ describe('a dica', () => {
   });
 });
 
-const comEspaco = (resta: Resta, espaco: readonly number[]) => resta.map((tem, i) => (tem || espaco.includes(i) ? 1 : 0));
+const um = <T>(lista: readonly T[], s: Sorteio): T => lista[Math.floor(s() * lista.length)];
 
 /** Enche o espaço, fugindo das que têm a igual à mão. null: não calhou de ficar cheio e sem par. */
 function encherSemPar(e: EstadoDoMahjong, s: Sorteio): EstadoDoMahjong | null {
@@ -320,16 +303,13 @@ function encherSemPar(e: EstadoDoMahjong, s: Sorteio): EstadoDoMahjong | null {
   return m.espaco.length === ESPACOS && !livres(m.formacao, m.resta).some((i) => oQueFaz(m, i) === 'par') ? e : null;
 }
 
-/** Uma jogada ao acaso, das que a regra aceita: pegar, devolver, desfazer ou embaralhar (`embaralha`: a chance). */
+/** Uma jogada ao acaso, das que a regra aceita. `embaralha`: a chance de embaralhar; sem peça que caiba, sempre. */
 function mexer(e: EstadoDoMahjong, s: Sorteio, embaralha = 0): EstadoDoMahjong {
   if (e.fim) return e;
   const m = mesaDe(e);
   const vale = livres(m.formacao, m.resta).filter((i) => oQueFaz(m, i) !== 'cheio');
-  const sorte = s();
-  if (sorte < embaralha) return agir(e, { tipo: 'rearranjar', semente: Math.floor(s() * 2 ** 32) });
-  if (sorte < 0.12 && podeDesfazer(e)) return agir(e, { tipo: 'desfazer' });
-  if (m.espaco.length && (sorte < 0.3 || !vale.length)) return devolver(e, m.espaco[Math.floor(s() * m.espaco.length)]);
-  return pegar(e, vale[Math.floor(s() * vale.length)]);
+  if (!vale.length || s() < embaralha) return agir(e, { tipo: 'rearranjar', semente: Math.floor(s() * 2 ** 32) });
+  return pegar(e, um(vale, s));
 }
 
 describe('o relógio', () => {
@@ -346,7 +326,8 @@ describe('o relógio', () => {
     const parada = agir(jogarPelaSaida(nova(), 2), { tipo: 'pausar' }, T0 + 1000);
     const [a] = paresDe(parada)[0];
     expect(tempoDe(agir(parada, { tipo: 'pegar', i: a }, T0 + 60_000), T0 + 62_000)).toBe(3000);
-    expect(tempoDe(agir(parada, { tipo: 'desfazer' }, T0 + 60_000), T0 + 62_000)).toBe(3000);
+    const recomecada = agir(agir(jogarPelaSaida(nova(), 2), { tipo: 'recomecar' }, T0 + 500), { tipo: 'pausar' }, T0 + 1000);
+    expect(tempoDe(agir(recomecada, { tipo: 'desfazer' }, T0 + 60_000), T0 + 62_000)).toBe(3000);
     expect(tempoDe(agir(parada, { tipo: 'recomecar' }, T0 + 60_000), T0 + 62_000)).toBe(2000);
     expect(tempoDe(agir(parada, { tipo: 'rearranjar', semente: 1 }, T0 + 60_000), T0 + 62_000)).toBe(3000);
   });
@@ -390,7 +371,7 @@ describe('em criarPartidaLocal', () => {
     }
     const ruins = [
       null, 'dica', [], {}, { tipo: 'voar' }, { tipo: 'pegar', i: '0' }, { tipo: 'pegar' }, { tipo: 'pegar', i: -1 },
-      { tipo: 'devolver', i: 1.5 }, { tipo: 'tirar', a: 0, b: 1 }, { tipo: 'rearranjar' }, { tipo: 'rearranjar', semente: -1 },
+      { tipo: 'pegar', i: 1.5 }, { tipo: 'devolver', i: 0 }, { tipo: 'tirar', a: 0, b: 1 }, { tipo: 'rearranjar' }, { tipo: 'rearranjar', semente: -1 },
     ];
     for (const acao of ruins) {
       partida.enviar(acao);
@@ -465,7 +446,7 @@ describe('o save', () => {
     expect(deFora(minha)).toBe('segue');
     expect(deFora(diaria(), minha)).toBe('segue'); // pausada lá: só o relógio mudou
     expect(deFora(agir(minha, { tipo: 'pausar' }, T0 + 9000))).toBe('segue');
-    for (const acao of [{ tipo: 'desfazer' }, { tipo: 'dica' }, { tipo: 'recomecar' }] as const) expect(deFora(agir(minha, acao))).toBe('mudou');
+    for (const acao of [{ tipo: 'dica' }, { tipo: 'recomecar' }] as const) expect(deFora(agir(minha, acao))).toBe('mudou');
     expect(deFora(jogarPelaSaida(minha, 1))).toBe('mudou');
     expect(deFora(nova(T0 + 9))).toBe('saiu');
     expect(deFora(diaria())).toBe('saiu');
@@ -640,31 +621,42 @@ describe('o save do formato 1, com as jogadas em pares', () => {
 /* ------------------------------------------------------------------ Em volume */
 
 describe('a dica, de qualquer estado', () => {
-  it('em mesa de desenhos únicos, nunca falta e sempre limpa a mesa', PESADO, () => {
-    const vezes = { limpas: 0, devolver: 0, embaralhadas: 0 };
-    for (let semente = 1; semente <= (LONGO ? 3_000 : 60); semente++) {
+  it('em mesa de desenhos únicos: havendo lugar no espaço há sempre um par, e seguir a dica limpa a mesa', PESADO, () => {
+    const vezes = { limpas: 0, encalhadas: 0 };
+    for (let semente = 1; semente <= (LONGO ? 3_000 : 120); semente++) {
       const s = mulberry32(semente);
       let e = novaPartida(mesaPronta(FORMACOES[semente % FORMACOES.length].id, 'facil', semente), 'livre', T0);
-      for (let k = Math.floor(s() * 160); k > 0; k--) e = mexer(e, s, semente % 3 ? 0 : 0.03);
-      if (semente % 2) e = encherSemPar(e, s) ?? e;
-      if (e.trechos.length > 1) vezes.embaralhadas++;
-      const { n } = mesaDe(e).formacao;
-      for (let passos = 0; !e.fim; passos++) {
-        // Um par sai a cada 2 passos, no máximo: a que devolve e a que tira.
-        expect(passos).toBeLessThan(n);
-        const dica = dicaDe(e);
-        expect(dica).not.toBeNull();
-        if (!dica!.mesa.length) vezes.devolver++;
+      // Quem joga de verdade fecha o par quando o vê; de vez em quando guarda uma à toa.
+      for (let k = Math.floor(s() * 60); k > 0 && !e.fim; k--) e = s() < 0.6 ? tirarUmPar(e, s) : mexer(e, s);
+      if (!e.fim && semente % 3 === 0) e = encherSemPar(e, s) ?? e;
+      if (e.fim) continue;
+      const { rearranjos } = e;
+      if (soEmbaralhando(mesaDe(e))) {
+        vezes.encalhadas++;
+        expect(dicaDe(e)).toBeNull();
+        continue;
+      }
+      while (!e.fim) {
+        const { mesa, espaco } = dicaDe(e)!;
+        expect(mesa.length + (espaco < 0 ? 0 : 1)).toBe(2);
         e = seguirDica(e);
       }
-      expect(carimbosDe(e)).toHaveLength(n / 2);
+      expect(e.rearranjos).toBe(rearranjos);
       vezes.limpas++;
     }
-    expect(vezes.devolver).toBeGreaterThan(5);
-    expect(vezes.embaralhadas).toBeGreaterThan(5);
+    expect(vezes.limpas).toBeGreaterThan(20);
+    expect(vezes.encalhadas).toBeGreaterThan(2);
     if (LONGO) console.log('Desenhos únicos:', vezes);
   });
 });
+
+/** Fecha um par à vista. */
+function tirarUmPar(e: EstadoDoMahjong, s: Sorteio): EstadoDoMahjong {
+  const m = mesaDe(e);
+  const fecham = livres(m.formacao, m.resta).filter((i) => oQueFaz(m, i) === 'par');
+  if (fecham.length) return pegar(e, um(fecham, s));
+  return m.espaco.length < ESPACOS && paresDe(e).length ? tirarPar(e, um(paresDe(e), s)) : mexer(e, s);
+}
 
 /** A mesma partida contada de outro jeito: uma foto inteira da mesa a cada passo. */
 class Espelho {
@@ -678,8 +670,8 @@ class Espelho {
   get foto() {
     return this.fotos.at(-1)!;
   }
-  get passos() {
-    return this.fotos.length - 1 + (this.antes ? 1 : 0);
+  get voltaAtras() {
+    return this.antes !== null;
   }
   pegar(i: number) {
     const { faces, resta, espaco, carimbos } = this.foto;
@@ -691,10 +683,6 @@ class Espelho {
       carimbos: par === undefined ? carimbos : [...carimbos, faces[i]],
     });
     this.antes = null;
-  }
-  devolver(i: number) {
-    const { resta, espaco } = this.foto;
-    this.fotos.push({ ...this.foto, resta: resta.map((v, k) => (k === i ? 1 : v)), espaco: espaco.filter((g) => g !== i) });
   }
   rearranjar(e: EstadoDoMahjong) {
     this.fotos.push({ ...vista(e), carimbos: this.foto.carimbos });
@@ -708,13 +696,11 @@ class Espelho {
     this.dicas = this.rearranjos = 0;
   }
   desfazer() {
-    if (this.fotos.length > 1) this.fotos.pop();
-    else {
-      this.fotos = this.antes!.fotos;
-      this.dicas += this.antes!.dicas;
-      this.rearranjos += this.antes!.rearranjos;
-      this.antes = null;
-    }
+    const { fotos, dicas, rearranjos } = this.antes!;
+    this.fotos = fotos;
+    this.dicas += dicas;
+    this.rearranjos += rearranjos;
+    this.antes = null;
   }
 }
 
@@ -728,20 +714,15 @@ function acaoAoAcaso(e: EstadoDoMahjong, espelho: Espelho, s: Sorteio, agora: nu
     espelho.dicas++;
     return agir(e, { tipo: 'dica' }, agora);
   }
-  if (sorte < 0.14) {
+  if (sorte < 0.13) {
     espelho.recomecar();
     return agir(e, { tipo: 'recomecar' }, agora);
   }
-  if (sorte < 0.24 && podeDesfazer(e)) {
+  if (sorte < 0.5 && e.recomeco) {
     espelho.desfazer();
     return agir(e, { tipo: 'desfazer' }, agora);
   }
   const vale = livres(m.formacao, m.resta).filter((i) => oQueFaz(m, i) !== 'cheio');
-  if (m.espaco.length && (sorte < 0.32 || !vale.length)) {
-    const i = m.espaco[Math.floor(s() * m.espaco.length)];
-    espelho.devolver(i);
-    return agir(e, { tipo: 'devolver', i }, agora);
-  }
   if (sorte > 0.98 || !vale.length) {
     const depois = agir(e, { tipo: 'rearranjar', semente: Math.floor(s() * 2 ** 32) }, agora);
     espelho.rearranjar(depois);
@@ -759,7 +740,7 @@ function acaoAoAcaso(e: EstadoDoMahjong, espelho: Espelho, s: Sorteio, agora: nu
 const iguais = (a: unknown, b: unknown) => expect(JSON.stringify(a) === JSON.stringify(b) || a).toEqual(true);
 
 describe('em volume', () => {
-  it('ações ao acaso: a mesa é sempre a do espelho, o save volta igual, e desfazer tudo leva ao começo', PESADO, () => {
+  it('ações ao acaso: a mesa é sempre a do espelho, o save volta igual, e só o Recomeçar se desfaz', PESADO, () => {
     let rearranjos = 0;
     let fins = 0;
     for (let semente = 1; semente <= (LONGO ? 4_000 : 60); semente++) {
@@ -776,7 +757,7 @@ describe('em volume', () => {
         e = acaoAoAcaso(e, espelho, s, agora);
         iguais(vista(e), espelho.foto);
         iguais([e.dicas, e.rearranjos], [espelho.dicas, espelho.rearranjos]);
-        expect(podeDesfazer(e)).toBe(espelho.passos > 0);
+        expect(e.recomeco !== null).toBe(espelho.voltaAtras);
         if (e.recomeco === anterior.recomeco) expect(tempoDe(e, agora)).toBe(tempo);
         expect(e.ajudada).toBe(eraAjudada || e.dicas > 0 || e.rearranjos > 0);
         if (!e.fim && s() < 0.15) iguais(lido(e), e);
@@ -790,8 +771,7 @@ describe('em volume', () => {
         continue;
       }
       expect(lido(e)).toEqual(e);
-      for (; podeDesfazer(e); e = agir(e, { tipo: 'desfazer' }, agora));
-      expect(vista(e)).toEqual(vista(inicio));
+      expect(vista(agir(e, { tipo: 'recomecar' }, agora))).toEqual(vista(inicio));
     }
     expect(rearranjos).toBeGreaterThan(5);
     expect(fins).toBeGreaterThan(5);

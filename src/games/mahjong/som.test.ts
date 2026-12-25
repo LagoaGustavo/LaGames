@@ -80,14 +80,14 @@ describe('som', () => {
     expect(notas).toEqual([]);
   });
 
-  it('pegar, devolver, presa, cheio e rearranjar têm som, um diferente do outro; só o par vibra', () => {
+  it('pegar, presa, cheio e rearranjar têm som, um diferente do outro; só o par vibra', () => {
     som.destravar();
-    const tocadas = [som.pegar, som.devolver, som.presa, som.cheio, som.rearranjar].map((tocar) => {
+    const tocadas = [som.pegar, som.presa, som.cheio, som.rearranjar].map((tocar) => {
       tocar();
       return ouvir();
     });
-    expect(tocadas.map((n) => n.length)).toEqual([2, 2, 2, 4, 28]);
-    expect(new Set(tocadas.map(([primeira]) => primeira.freq)).size).toBe(5);
+    expect(tocadas.map((n) => n.length)).toEqual([2, 2, 4, 28]);
+    expect(new Set(tocadas.map(([primeira]) => primeira.freq)).size).toBe(4);
     expect(vibracoes).toEqual([]);
   });
 

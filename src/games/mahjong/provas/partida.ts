@@ -33,19 +33,16 @@ export function tirarPar(e: EstadoDoMahjong, [a, b]: readonly [number, number], 
   return agir(agir(e, { tipo: 'pegar', i: a }, agora), { tipo: 'pegar', i: b }, agora);
 }
 
-/** Devolve o que estiver no espaço e tira pares pela ordem que limpa a mesa: até o fim ou só alguns. Precisa haver saída. */
+/** Com o espaço vazio, tira pares pela ordem que limpa a mesa: até o fim ou só alguns. Precisa haver saída. */
 export function jogarPelaSaida(e: EstadoDoMahjong, quantos = Infinity, agora = T0): EstadoDoMahjong {
-  for (const i of mesaDe(e).espaco) e = agir(e, { tipo: 'devolver', i }, agora);
   const { formacao, faces, resta } = mesaDe(e);
   for (const par of temSaida(formacao, faces, resta).ordem.slice(0, quantos)) e = tirarPar(e, par, agora);
   return e;
 }
 
-/** Faz o que a dica manda: pega as peças dela ou devolve a que ela aponta. */
+/** Pega as peças da dica. */
 export function seguirDica(e: EstadoDoMahjong, agora = T0): EstadoDoMahjong {
-  const { mesa, espaco } = dicaDe(e)!;
-  if (!mesa.length) return agir(e, { tipo: 'devolver', i: espaco }, agora);
-  return mesa.reduce((x, i) => agir(x, { tipo: 'pegar', i }, agora), e);
+  return dicaDe(e)!.mesa.reduce((x, i) => agir(x, { tipo: 'pegar', i }, agora), e);
 }
 
 /** Tira pares ao acaso, sem deixar nada no espaço, até acabar ou não haver mais par livre. */

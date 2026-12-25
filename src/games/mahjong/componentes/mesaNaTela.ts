@@ -3,7 +3,7 @@
  * Quem joga nunca espera uma animação: a peça que sai já não conta, e as outras respondem.
  */
 import { DESENHOS } from '../desenhos';
-import { focoPerdido, livrePerto, pelaSeta } from '../foco';
+import { livrePerto, pelaSeta } from '../foco';
 import { livre, type Formacao, type Resta } from '../motor/geometria';
 import { nomeDaPeca } from '../textos';
 import { antesNaTela, encaixar, quemPrende, type Encaixe } from '../toque';
@@ -112,29 +112,21 @@ export class MesaNaTela {
     const mudaram = (tem: 0 | 1) => (antes ? this.f.pos.flatMap((_, i) => (antes.resta[i] !== nova.resta[i] && nova.resta[i] === tem ? [i] : [])) : []);
     const sairam = mudaram(0);
     const voltaram = mudaram(1);
-    const noFoco = document.activeElement;
-    const tinhaFoco = this.pecas.some((peca) => peca === noFoco);
+    const tinhaFoco = this.pecas.some((peca) => peca === document.activeElement);
     const voa = antes !== null && jeito !== 'seca';
     if (!voa) for (const i of [...this.voando.keys()]) this.pousar(i);
 
     // Quem pediu a dica pelo teclado chega à mesa por uma das dela.
     if (nova.dica?.length && nova.dica !== antes?.dica) this.foco = nova.dica[0];
-    // A que voltou do espaço pelo teclado leva o foco com ela.
-    const recolhe = voltaram.length === 1 && focoPerdido(noFoco);
-    if (recolhe) this.foco = voltaram[0];
     if (this.foco < 0 || !livre(this.f, nova.resta, this.foco)) this.foco = livrePerto(this.f, this.encaixe, nova.resta, this.foco);
     if (jeito === 'onda' && !calmo) this.pintadas.forEach((p, i) => p.face !== undefined && nova.resta[i] && this.porVirar.add(i));
 
-    const voltas = voa ? voltaram.map((i) => [i, this.deOnde(i, antes, nova)] as const) : [];
-    if (voa) {
-      for (const i of sairam) this.sair(i, antes, nova, calmo);
-      // Desfeito o par, a que estava guardada já está de volta no espaço.
-      for (const j of nova.espaco) if (!antes.espaco.includes(j) && !sairam.includes(j)) this.pousar(j);
-    }
+    const voltas = voa ? voltaram.map((i) => [i, this.deOnde(i, antes)] as const) : [];
+    if (voa) for (const i of sairam) this.sair(i, antes, nova, calmo);
     for (let i = 0; i < this.f.n; i++) this.pintar(i);
     for (const [i, de] of voltas) this.voltar(i, de, calmo);
     if (this.porVirar.size) this.virarEmOnda(voltaram);
-    if ((tinhaFoco || recolhe) && this.pecas[this.foco] !== noFoco) this.focar();
+    if (tinhaFoco && this.pecas[this.foco] !== document.activeElement) this.focar();
   }
 
   private pintar(i: number): void {
@@ -194,12 +186,10 @@ export class MesaNaTela {
     return `translate(${x}px,${y}px) scale(${vaga.width / w})`;
   }
 
-  /** De onde parte a peça que volta: do meio do voo, do lugar dela no espaço ou, no par desfeito, do lugar da igual. */
-  private deOnde(i: number, antes: Vista, nova: Vista): string | null {
+  /** De onde parte a peça que o Embaralhar traz de volta: do meio do voo ou do lugar dela no espaço. */
+  private deOnde(i: number, antes: Vista): string | null {
     if (this.voando.has(i)) return this.aVista(i);
-    const seu = antes.espaco.indexOf(i);
-    const daIgual = nova.espaco.findIndex((j) => !antes.espaco.includes(j) && nova.faces[j] === nova.faces[i]);
-    const k = seu >= 0 ? seu : daIgual;
+    const k = antes.espaco.indexOf(i);
     return k >= 0 ? this.ateOEspaco(i, k) : null;
   }
 
@@ -262,7 +252,7 @@ export class MesaNaTela {
     this.golpear(igual, la);
   }
 
-  /** O golpe do carimbo, onde a peça i está. Some com o voo dela: par desfeito não bate. */
+  /** O golpe do carimbo, onde a peça i está. Some com o voo dela. */
   private golpear(i: number, onde: string): void {
     const { caixas, w, h } = this.encaixe;
     const golpe = document.createElement('i');

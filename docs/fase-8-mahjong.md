@@ -4,6 +4,7 @@
 > [design](jogos/mahjong-design.md).
 >
 > **Status (24/12/2026):** a **versão 2** está no ar. Ela responde ao que o dono pediu depois de jogar a 1, listado na seção 10 do design.
+> No mesmo dia ele pediu, e também está no ar: peça que subiu para o espaço não volta, e espaço cheio sem par só sai com Embaralhar.
 > **Feito na 2:** espaço de 4 lugares, sem níveis e sem aviso de sem saída, 24 formações, próxima mesa na hora, montagem com som, relevo, save v2.
 > **Conferido na 2:** 2604 testes do projeto passando, com 100% de cobertura no que ela mede; 261 partidas do formato antigo convertidas sem
 > diferença; no app compilado, com toque simulado, partidas até o folheto, espaço cheio, save e desafios antigos, em 320 × 568 e 360 × 780.
@@ -14,7 +15,7 @@
 ## 1. O que entra
 
 Paciência de peças, sozinho, num celular, sem internet: 24 formações em 2 tamanhos, espaço de 4 lugares, jogo livre, desafio do dia (e os
-passados), dica, desfazer, embaralhar, próxima mesa na hora, folhetos e estatísticas.
+passados), dica, embaralhar, próxima mesa na hora, folhetos e estatísticas.
 
 **Fora desta fase:** salas, compartilhar o folheto, mesas de 104 peças, sequência de dias.
 
@@ -32,7 +33,7 @@ passados), dica, desfazer, embaralhar, próxima mesa na hora, folhetos e estatí
 | 8 | A cada jogada, o SVG muda só as peças que mudaram, fora do React | O dedo não espera |
 | 9 | O folheto guarda os ids dos desenhos, na ordem | A lista de 36 nunca muda de ordem. Desenho trocado vai para uma lista de aposentados, que continua no código. Id desconhecido vira um carimbo liso |
 | 10 | O som usa `src/core/som`, sem mudar nada nele | Já testado |
-| 11 | Sem derrota: o espaço devolve a peça sempre, e mesa nova tem cada desenho 2 vezes | A ordem com que a mesa foi feita continua valendo para o que restou |
+| 11 | Sem derrota, mas com custo: peça que subiu não volta, e espaço cheio sem par só sai com Embaralhar | Pedido do dono. Mesa nova tem cada desenho 2 vezes: havendo lugar no espaço, há sempre um par |
 | 12 | `medio` e `dificil` continuam nos dados, mas não na tela nem no sorteio novo | Folhetos, saves e os desafios de 24 e 25/12/2026 ainda os usam |
 | 13 | O save passa a `v: 2`, com uma peça por jogada; o `v: 1` é convertido ao ler. A história continua `v: 1` | O dono já tem progresso |
 | 14 | A versão 2 do sorteio vale desde 2026-12-26, 2 dias depois do lançamento | O jogo acabou de sair e o pedido é do dono. Esperar 30 dias daria um mês de desafios com níveis |
@@ -45,7 +46,7 @@ passados), dica, desfazer, embaralhar, próxima mesa na hora, folhetos e estatí
 // motor/geometria.ts (de base.mjs)
 export interface Lugar { x: number; y: number; z: number }                 // em meias peças
 export interface Formacao { id: string; nome: string; tamanho: Tamanho; n: number; pos: readonly Lugar[]; /* vizinhos já calculados */ }
-//   `acima` e `cobertos` olham todas as camadas: a peça devolvida pode ficar sobre um buraco. `abaixo`, só a camada que a apoia
+//   `acima` e `cobertos` olham todas as camadas: a peça devolvida, em save de 24/12/2026, pode ficar sobre um buraco. `abaixo`, só a camada que a apoia
 export type Tamanho = 'curta' | 'media';
 export type Resta = Uint8Array;                                            // 1 = ainda na mesa
 export function livre(f: Formacao, resta: Resta, i: number): boolean;
@@ -76,14 +77,14 @@ export interface EstadoDoMahjong {
   v: 2; id: string; origem: Origem; data: string | null; formacao: string; nivel: Nivel; semente: number; algoritmo: number;
   /** Um trecho por arrumação. O primeiro é a mesa nova; Embaralhar acrescenta outro. O último é o que está em jogo. */
   trechos: readonly { faces: readonly number[]; resta: string; jogadas: readonly number[] }[];
-  //   jogadas: i pegou a peça do lugar i; ~i (negativo) devolveu a do lugar i
+  //   jogadas: i pegou a peça do lugar i; ~i (negativo) devolveu a do lugar i, só em partidas de 24/12/2026
   recomeco: { trechos: EstadoDoMahjong['trechos']; dicas: number; rearranjos: number; tempo: number } | null;
   tempo: { acumulado: number; desde: number | null };
   dicas: number; rearranjos: number; ajudada: boolean;
   fim: { em: number; tempo: number } | null;
 }
 export type AcaoDoMahjong =
-  | { tipo: 'pegar'; i: number } | { tipo: 'devolver'; i: number }
+  | { tipo: 'pegar'; i: number }
   | { tipo: 'rearranjar'; semente: number }                  // Embaralhar, a qualquer hora
   | { tipo: 'desfazer' | 'recomecar' | 'dica' | 'pausar' | 'continuar' };
 export interface MesaDeAgora { formacao: Formacao; faces: readonly number[]; resta: Resta; espaco: readonly number[] }  // mesaDe(estado)
@@ -106,19 +107,19 @@ export interface SaveDoMahjong { v: 2; ativa: Origem; livre?: EstadoDoMahjong; d
 //   A reserva do dia só serve se a versão for versaoDe(data); a do livre, se for a mais nova
 // componentes/Mesa.tsx: avisa aoPegar(i) e aoTocarPresa(i). Não decide se a peça cabe: quem pergunta a oQueFaz é a Partida
 //   controle: focar(), balancar(lugares), proxima('jogada' | 'onda' | 'seca' | 'montar')
-// componentes/Espaco.tsx: avisa aoDevolver(i); controle: negar(), caixa(k) e o que a Mesa usa para animar o voo
+// componentes/Espaco.tsx: só mostra; controle: negar(), caixa(k) e o que a Mesa usa para animar o voo
 // componentes/tempos.ts: TEMPOS, a duração de cada movimento. O som se acerta por ele. som.montar(quantas, duracaoMs) é o teclado
 ```
 
 **Regras do estado:**
 
 - `faces` tem -1 nos lugares vazios. A mesa e o espaço de agora não são guardados: saem da conta das jogadas. No espaço nunca há duas iguais.
-- Desfazer tira a última jogada do último trecho; se ele não tem jogada e não é o primeiro, sai o trecho inteiro. Os rearranjos contados não
-  diminuem. O folheto junta os desenhos de todos os trechos.
+- Desfazer só traz de volta a partida de antes do Recomeçar. O folheto junta os desenhos de todos os trechos.
 - Embaralhar devolve as do espaço e abre um trecho novo, com saída. Peça que ficaria no ar desce até ter apoio. Conta como ajuda.
 - Recomeçar sem nenhuma jogada e com um só trecho não faz nada. A primeira jogada depois põe `recomeco` em null; a dica, não. Ao desfazer o
   Recomeçar, as dicas do meio somam às de antes. `ajudada` nunca volta a false.
-- `dicaDe` tenta primeiro o par que esvazia o espaço e, em mesa antiga, só o que mantém a saída. Sem par à mão, diz qual devolver ou pegar.
+- `dicaDe` tenta primeiro o par que esvazia o espaço e, em mesa antiga, só o que mantém a saída. Sem par à mão, diz qual pegar; se só
+  embaralhar ajuda, null.
 - O tempo corre só com a partida à vista: para com pausa, Config, Como jogar, fim ou app escondido.
 - `lerSave` converte o `v: 1` (cada par [a, b] vira pegar a e pegar b) e confere: formação conhecida; `faces` do tamanho certo, de 0 a 35 (ou -1 onde não há peça); `resta` só com 0 e 1; cada desenho com 2
   ou 4 peças em cada trecho; primeiro trecho com a mesa cheia; cada jogada refeita pela regra; cada trecho novo com os desenhos que sobraram do

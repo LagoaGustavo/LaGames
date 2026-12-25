@@ -142,13 +142,9 @@ describe('rumoAoPar', () => {
     }
   });
 
-  it('com o espaço cheio, devolve uma', () => {
-    // Quatro soltas guardadas; na mesa, as iguais a elas estão embaixo de um par que pede um lugar.
-    const f = formacaoDeMentira('quatro pilhas', [[0, 0, 0], [4, 0, 0], [8, 0, 0], [12, 0, 0], [0, 0, 1], [4, 0, 1], [8, 0, 1], [12, 0, 1], [16, 0, 0], [20, 0, 0], [24, 0, 0], [28, 0, 0]]);
-    const faces = [0, 1, 2, 3, 4, 4, 5, 5, 0, 1, 2, 3];
-    const resta = Uint8Array.from([1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0]);
-    expect(rumoAoPar(f, faces, resta, [8, 9, 10, 11], 4)).toBe(~8);
-    expect(resta).toEqual(Uint8Array.from([1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0]));
+  it('com o espaço cheio, não há caminho', () => {
+    const f = formacaoDeMentira('soltas', [0, 4, 8, 12, 16].map((x) => [x, 0, 0] as const));
+    expect(rumoAoPar(f, [0, 1, 2, 3, 4], Uint8Array.from([1, 0, 0, 0, 0]), [1, 2, 3, 4], 4)).toBeNull();
   });
 
   it('em mesas travadas de verdade, seguir o rumo sempre chega a um par', PESADO, () => {
@@ -156,7 +152,7 @@ describe('rumoAoPar', () => {
     for (const { f, faces, resta, limpou } of partidas(LONGO ? 500 : 15, 41)) {
       if (limpou) continue;
       const r = Uint8Array.from(resta);
-      let espaco: number[] = [];
+      const espaco: number[] = [];
       const temPar = () => faces.some((d, i) => livre(f, r, i) && espaco.some((g) => faces[g] === d));
       for (let passos = 0; !temPar(); passos++) {
         const j = rumoAoPar(f, faces, r, espaco, 4);
@@ -166,14 +162,9 @@ describe('rumoAoPar', () => {
           break;
         }
         expect(passos).toBeLessThan(8);
-        if (j < 0) {
-          r[~j] = 1;
-          espaco = espaco.filter((g) => g !== ~j);
-        } else {
-          expect(livre(f, r, j) && espaco.length < 4).toBe(true);
-          r[j] = 0;
-          espaco.push(j);
-        }
+        expect(livre(f, r, j) && espaco.length < 4).toBe(true);
+        r[j] = 0;
+        espaco.push(j);
       }
       if (temPar()) vezes.chegou++;
     }

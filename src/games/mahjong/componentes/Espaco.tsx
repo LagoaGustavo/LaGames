@@ -1,8 +1,7 @@
-/** O espaço: 4 lugares no alto da tela, para onde sobem as peças pegas da mesa. Tocar numa a devolve. */
-import { useImperativeHandle, useLayoutEffect, useRef, type MouseEvent, type PointerEvent, type Ref } from 'react';
+/** O espaço: 4 lugares no alto da tela, para onde sobem as peças pegas da mesa. Só mostra: quem subiu não volta. */
+import { useImperativeHandle, useLayoutEffect, useRef, type Ref } from 'react';
 import type { Formacao } from '../motor/geometria';
 import { ESPACOS } from '../regras';
-import { DUPLO_NO_ESPACO, repetido, type Encosto } from '../toque';
 import { EspacoNaTela } from './espacoNaTela';
 
 export interface ControleDoEspaco {
@@ -26,10 +25,9 @@ interface Props {
   dica: number;
   inerte: boolean;
   reduzido: boolean;
-  aoDevolver(i: number): void;
 }
 
-export function Espaco({ ref, faces, formacao, espaco, dica, inerte, reduzido, aoDevolver }: Props) {
+export function Espaco({ ref, faces, formacao, espaco, dica, inerte, reduzido }: Props) {
   const raiz = useRef<HTMLDivElement>(null);
   const naTela = useRef<EspacoNaTela>(null);
   const agora = useRef({ reduzido, dica });
@@ -58,26 +56,6 @@ export function Espaco({ ref, faces, formacao, espaco, dica, inerte, reduzido, a
     [],
   );
 
-  const pecaDe = (alvo: EventTarget) => Number((alvo as Element).closest<HTMLElement>('.mj-peca')?.dataset.i ?? -1);
-  /** Quem encosta já foi atendido: o clique do fim do toque não vale de novo. */
-  const encosta = useRef(false);
-  const ultimo = useRef<Encosto>({ x: 0, y: 0, quando: -Infinity });
-  const encostar = (ev: PointerEvent) => {
-    encosta.current = true;
-    const i = pecaDe(ev.target);
-    if (ev.button || i < 0) return;
-    const este = { x: ev.clientX, y: ev.clientY, quando: ev.timeStamp };
-    if (repetido(ultimo.current, este, DUPLO_NO_ESPACO)) return;
-    // Só o que valeu conta: quem esvazia o espaço batendo no mesmo lugar segue devolvendo.
-    ultimo.current = este;
-    aoDevolver(i);
-  };
-  /** O teclado, e o leitor de tela que só clica. */
-  const clicar = (ev: MouseEvent) => {
-    const i = pecaDe(ev.target);
-    if (i >= 0 && !(ev.detail && encosta.current)) aoDevolver(i);
-  };
-
   return (
     <div
       ref={raiz}
@@ -85,12 +63,6 @@ export function Espaco({ ref, faces, formacao, espaco, dica, inerte, reduzido, a
       role="group"
       aria-label={`Espaço, ${espaco.length} de ${ESPACOS} lugares ocupados`}
       inert={inerte}
-      onPointerDown={encostar}
-      onMouseDown={(ev) => ev.preventDefault()}
-      onClick={clicar}
-      onKeyDown={(ev) => {
-        if (ev.repeat && ev.key === 'Enter') ev.preventDefault(); // Enter segurado devolve uma vez só
-      }}
     />
   );
 }

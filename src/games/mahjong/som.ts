@@ -45,7 +45,6 @@ const TECLAS = [205, 188, 221, 196, 178, 212, 191, 226];
 
 const VOZES: Record<string, Voz> = {
   pegar: (s, t) => bater(s, t, { nota: 620, dur: 0.045, forca: 0.1, estalo: 0.1, brilho: 2600 }),
-  devolver: (s, t) => bater(s, t, { nota: 350, dur: 0.055, forca: 0.13, estalo: 0.1, brilho: 1500 }),
   presa: (s, t) => bater(s, t, { nota: 120, dur: 0.06, forca: 0.15, estalo: 0.06, brilho: 500 }),
   // Dois toques numa caixa cheia.
   cheio(s, t) {
@@ -81,7 +80,7 @@ const motor = criarMotorDeSom<string>({
   sessao: 'ambient',
   volume: 0.8,
   tetoDeVozes: 24,
-  frequentes: new Set(Object.keys(VOZES).filter((nome) => /^(pegar|devolver|presa|tecla|carimbo)/.test(nome))),
+  frequentes: new Set(Object.keys(VOZES).filter((nome) => /^(pegar|presa|tecla|carimbo)/.test(nome))),
   vozes: VOZES,
 });
 
@@ -124,10 +123,6 @@ export const som = {
   /** Uma peça sobe para o espaço. */
   pegar(): void {
     motor.tocar('pegar');
-  },
-  /** Uma peça volta à mesa. */
-  devolver(): void {
-    motor.tocar('devolver');
   },
   /** Uma vibração curta, para quem acabou de ligá-la. */
   vibrar(): void {

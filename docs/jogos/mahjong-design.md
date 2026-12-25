@@ -16,7 +16,8 @@
 1. **É passatempo, não prova.** A dificuldade é achar o símbolo. Não há derrota, nível nem aviso de erro.
 2. **A mesa manda.** Durante a partida só existem a pausa, o espaço, quantos pares faltam, a mesa e 3 ferramentas.
 3. **O dedo nunca espera.** Dá para pegar a próxima peça enquanto a anterior ainda voa.
-4. **Sempre dá para terminar.** E nada fica escondido: toda peça aparece desde o começo.
+4. **Ninguém perde a mesa, mas o erro custa.** Peça que subiu não volta; quem enche o espaço à toa precisa embaralhar. E nada fica escondido:
+   toda peça aparece desde o começo.
 5. **Nunca só cor.** Cada peça se distingue pela forma; todo aviso tem texto.
 6. **Acabou, já vem outra.** O prêmio é o folheto, e a próxima mesa está a um toque. Sem estrela, sem sequência de dias, sem bronca.
 
@@ -65,14 +66,16 @@ O dono teve dificuldade de ver o que estava na mesma camada. O que mostra a altu
 
 - **Pegar.** Toque numa peça livre e ela sobe para o **espaço**, de 4 lugares. Se a igual já está lá, as duas somem e o lugar se libera.
 - **Livre** é a peça sem nada em cima e com um dos lados, esquerdo ou direito, vazio.
-- **Espaço cheio.** Só entra a peça que faz par com uma de lá. Outra é recusada: o espaço treme e o recado diz "Espaço cheio. Toque numa para
-  devolver."
-- **Devolver.** Tocar numa peça do espaço a devolve ao lugar dela na mesa. Pode sempre, em qualquer ordem, mesmo que as de baixo já tenham saído.
+- **Espaço cheio.** Só entra a peça que faz par com uma de lá. Outra é recusada: o espaço treme e o recado diz "Espaço cheio. Ache a igual
+  de uma delas.".
+- **Cheio e sem par à vista.** Só Embaralhar continua: o recado "Espaço cheio. Embaralhe para continuar." fica na tela e o botão dá um pulo.
+- **Quem subiu não volta.** Tocar numa peça do espaço não faz nada, e não há desfazer de jogada: a escolha é de quem joga.
 - **Mesa limpa:** acabou, e sai o folheto.
 
-**Por que sempre dá para terminar.** Numa mesa nova cada desenho aparece exatamente 2 vezes, então não existe par errado. A mesa é feita a partir
-de uma ordem que a limpa, e essa ordem continua valendo para o que restou: devolvendo as do espaço, chega-se ao fim. Por isso não há mais
-aviso de sem saída, folha Travou nem "voltar N jogadas".
+**Por que o erro é da pessoa, e não da mesa.** Numa mesa nova cada desenho aparece exatamente 2 vezes, então não existe par errado. A mesa é feita a partir
+de uma ordem que a limpa, e essa ordem continua valendo para o que restou: enquanto sobra lugar no espaço, há sempre um par à vista. Só encalha
+quem guarda 4 sem par. Medido com jogador simulado, em 300 mesas de cada: guardando sem olhar em 1 de cada 5 toques, 9% das mesas pediram
+para embaralhar; em metade dos toques, 48%.
 
 **Mesa antiga** (desafios de 24 e 25/12/2026 e partidas salvas da primeira versão) pode ter o mesmo desenho 4 vezes, e nela dá para formar o par
 errado. Aí a dica mostra o caminho e, se nem ela achar, chama para o Embaralhar, que sempre resolve.
@@ -99,7 +102,7 @@ tamanho, a não ser que a pessoa escolha a mesa. O tamanho diz quanto dura, não
 |---|---|---|
 | **1. Abertura** | Continuar (só com partida salva), Desafio do dia, Jogo livre; embaixo: Meus folhetos, Estatísticas, Config, Como jogar | Sai para o catálogo |
 | **2. Jogo livre** | Sortida, Curta ou Média (lembra a última), Jogar e, embaixo, "Ou escolha a mesa": as 24, com desenho, nome e pares | Abertura |
-| **3. Partida** | No alto: pausa, o espaço e os pares que faltam, com o tempo se a pessoa ligar. Uma linha de recado, a mesa, e no pé Desfazer, Dica e Embaralhar | Pausa |
+| **3. Partida** | No alto: pausa, o espaço e os pares que faltam, com o tempo se a pessoa ligar. Uma linha de recado, a mesa, e no pé Dica e Embaralhar. O Desfazer aparece só depois de Recomeçar | Pausa |
 | **4. Pausa** | Continuar, Recomeçar, Config, Como jogar, Sair e guardar | Sai, com a partida salva |
 | **5. Folheto pronto** | O folheto, tempo, dicas e, se houve, quantas vezes embaralhou. "Próxima mesa" grande e "Meus folhetos" menor. Seta de voltar no alto | Durante a festa, pula; depois, Abertura |
 | **6. Meus folhetos** | O mês, com a miniatura de cada desafio feito; dias passados podem ser jogados. Embaixo, os 12 últimos do jogo livre. Vindo de um desafio, abre no mês dele | Abertura |
@@ -112,7 +115,7 @@ tamanho, a não ser que a pessoa escolha a mesa. O tamanho diz quanto dura, não
 
 1. **Ache o par.** Toque numa peça livre e ela sobe para o espaço. Achou a igual, as duas somem.
 2. **Só as livres.** Uma peça está livre quando não tem nada em cima e um dos lados, esquerdo ou direito, está vazio.
-3. **Cabem 4 no espaço.** Encheu? Toque numa delas para devolver. Sempre dá para terminar.
+3. **Cabem 4 no espaço.** Peça que subiu não volta. Encheu? Só entra a igual a uma delas. Se não houver, embaralhe.
 
 **Próxima na hora:**
 
@@ -161,10 +164,10 @@ tamanho, a não ser que a pessoa escolha a mesa. O tamanho diz quanto dura, não
 
 ## 7. Dica, desfazer e embaralhar
 
-- **Dica:** marca as duas peças do par, na mesa ou no espaço. Se o espaço está cheio e nenhum par cabe, marca a que convém devolver: "Devolva
-  esta.". Quem só segue a dica limpa qualquer mesa nova (medido em 4.000).
+- **Dica:** marca as duas peças do par, na mesa ou no espaço. Com o espaço cheio e sem par, mostra o Embaralhar.
+  Havendo lugar no espaço, quem só segue a dica limpa qualquer mesa nova.
 - **A dica fica** enquanto a pessoa pega as peças dela; outra jogada a apaga. Pedir de novo com ela na tela não conta outra.
-- **Desfazer** tira a última jogada, uma por vez: pegar, formar par ou devolver. Também desfaz um Embaralhar, que continua contado.
+- **Desfazer** só existe logo depois de Recomeçar, até a primeira jogada, e traz a partida de volta.
 - **Embaralhar** está sempre à mão. Devolve as do espaço e troca os desenhos de tudo o que falta, sempre para uma mesa com saída.
 - **Melhor tempo** só vale se aquela mesa nunca teve dica nem embaralhada, mesmo depois de recomeçar.
 - **O tempo para** na pausa, com a Config ou o Como jogar abertos e quando o app sai da tela.
@@ -178,7 +181,6 @@ tamanho, a não ser que a pessoa escolha a mesa. O tamanho diz quanto dura, não
 | **Mesa nova** | As peças caem no lugar em onda, camada por camada, 850 ms | Teclado mecânico: uma tecla a cada 35 ms e a barra de espaço no fim | Nenhuma |
 | Pegar | A peça voa para o espaço, 180 ms | Toque de madeira | Nenhuma |
 | **Par** | A peça chega ao lado da igual, as duas batem como carimbo e somem, 370 ms | Batida de carimbo, uma nota acima da anterior | 12 ms |
-| Devolver, desfazer | O caminho de volta, 150 ms | Toque de madeira mais grave | Nenhuma |
 | Peça que fica livre | Acende | Nenhum | Nenhuma |
 | Peça presa | Treme de leve | Toque abafado | Nenhuma |
 | Espaço cheio | O espaço treme e a moldura em volta acende. Ela fica à vista, mais fraca, enquanto houver 4 | Dois toques graves | Nenhuma |
@@ -197,7 +199,7 @@ tamanho, a não ser que a pessoa escolha a mesa. O tamanho diz quanto dura, não
 
 - Peças de 39,5 px ou mais de largura no celular de 320 × 568, na mesa (medido).
 - O leitor de tela anuncia desenho, livre ou presa, e a posição: "Galo, livre, linha 3, coluna 5, camada 2". Peça no meio de duas: "entre as
-  colunas 4 e 5". No espaço: "Galo, no espaço. Devolver.".
+  colunas 4 e 5". No espaço: "Galo, no espaço".
 - Letra aumentada em 130% sem corte em nenhuma tela (medido em 320 px): no Jogo livre, a grade de mesas passa de 3 para 2 colunas. No desenho da
   peça presa, contraste de 3 ou mais nas camadas em que ela aparece, nos dois temas.
 - Pelo teclado, as setas andam entre as peças livres e Enter pega. O foco não se perde quando a peça muda de lugar.
@@ -225,6 +227,10 @@ tamanho, a não ser que a pessoa escolha a mesa. O tamanho diz quanto dura, não
 | Quer mais formatos | De 8 para 24, e dá para escolher a mesa |
 | Quer jogar de novo muito rápido, com a mesa se montando e barulhinho de tecla | "Próxima mesa" na hora, a montagem e o teclado |
 | Teve dificuldade de ver o que é 3D | O relevo da seção 2.1 |
+
+**Depois de jogar a versão 2 (24/12/2026):** ele achou bem melhor e pediu uma mudança: peça recolhida não pode ser devolvida, "foi opção do
+jogador e ele deve de certa forma ser punido por errar". Saíram o devolver e o Desfazer das jogadas, que dava no mesmo. Vidas e um modo corrida
+ele pediu para pensar: não estão no jogo.
 
 **Primeira versão (23/12/2026),** decidida pelo chat coordenador por delegação do dono, e ainda valendo:
 

@@ -5,7 +5,7 @@ import { livres, mesaCheia, type Formacao } from './motor/geometria';
 import { gerar } from './motor/gerador';
 import { VERSOES, jogar } from './motor/niveis';
 import { formacaoDeMentira, livrePelaRegra, mesaDepois } from './provas/mesa';
-import { DEGRAU, DUPLO, DUPLO_NO_ESPACO, FOLGA, FOLGA_NA_PRESA, encaixar, escolher, quemPrende, repetido, sob, type Encaixe } from './toque';
+import { DEGRAU, DUPLO, FOLGA, FOLGA_NA_PRESA, encaixar, escolher, quemPrende, repetido, sob, type Encaixe } from './toque';
 
 /** A mesa num celular de 320 × 568, descontados as margens, o espaço, o recado e os botões. */
 const PEQUENO = { w: 308, h: 408 };
@@ -132,11 +132,9 @@ describe('toque repetido', () => {
   const antes = { x: 100, y: 50, quando: 1000 };
 
   it('só no mesmo ponto e logo em seguida', () => {
-    for (const limite of [DUPLO, DUPLO_NO_ESPACO]) {
-      expect(repetido(antes, { x: 104, y: 47, quando: 1000 + limite.ms - 1 }, limite)).toBe(true);
-      expect(repetido(antes, { x: 104, y: 47, quando: 1000 + limite.ms }, limite)).toBe(false);
-      expect(repetido(antes, { x: 100 + limite.px, y: 50, quando: 1001 }, limite)).toBe(false);
-    }
+    expect(repetido(antes, { x: 104, y: 47, quando: 1000 + DUPLO.ms - 1 }, DUPLO)).toBe(true);
+    expect(repetido(antes, { x: 104, y: 47, quando: 1000 + DUPLO.ms }, DUPLO)).toBe(false);
+    expect(repetido(antes, { x: 100 + DUPLO.px, y: 50, quando: 1001 }, DUPLO)).toBe(false);
   });
 
   it('o primeiro toque da partida vale', () => {

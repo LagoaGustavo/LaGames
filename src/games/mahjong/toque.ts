@@ -74,10 +74,8 @@ export interface Encosto {
   /** ms. */
   quando: number;
 }
-/** Na mesa: o segundo toque levaria a peça que estava embaixo, sem dar tempo de vê-la. */
+/** O segundo toque levaria a peça que estava embaixo, sem dar tempo de vê-la. */
 export const DUPLO = { ms: 200, px: 9 } as const;
-/** No espaço: a vizinha escorrega para baixo do dedo. A folga é menor que meia peça: tocar em duas seguidas vale. */
-export const DUPLO_NO_ESPACO = { ms: 300, px: 15 } as const;
 
 /** O segundo toque de quem bate duas vezes no mesmo ponto. */
 export function repetido(antes: Encosto, agora: Encosto, limite: { ms: number; px: number }): boolean {

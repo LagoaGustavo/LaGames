@@ -191,8 +191,6 @@
 .mj-espaco .mj-dica > .mj-corpo { transform: translate(-1px, -2px); }
 /* Acima da que ainda vem voando para o mesmo lugar. */
 .mj-espaco .mj-peca { z-index: 1; }
-/* Vai até a vizinha: o dedo não procura a peça. */
-.mj-espaco .mj-peca::before { content: ''; position: absolute; inset: -5px calc(var(--w) * -0.2 - 2px) calc(var(--h) * -0.15 - 5px) -1px; }
 .mj-aro { position: absolute; inset: -4px; border: 3px solid var(--tinta2); border-radius: 10px; opacity: 0; pointer-events: none; }
 @container mj (min-height: 640px) {
   .mj-espaco { --w: min(51px, calc((100cqw - 130px) / 4.8)); }
@@ -330,9 +328,9 @@
 }
 .mj-guardada,
 .mj-primeira,
-.mj-desce { transform: var(--em-cima); }
+.mj-sai { transform: var(--em-cima); }
 .mj-segunda .mj-anel,
-.mj-desce .mj-anel { opacity: 1; }
+.mj-entra .mj-anel { opacity: 1; }
 .mj-fig-par .mj-golpe { left: calc(var(--w) * 0.5); top: calc(var(--h) * 0.5); z-index: 1; }
 .mj-palco,
 .mj-palco * { animation-duration: 4.8s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
@@ -348,15 +346,14 @@
 @keyframes mj-golpeia { 0%, 50% { opacity: 0; transform: scale(0.4); } 53% { opacity: 1; transform: scale(0.95); } 62%, 100% { opacity: 0; transform: scale(1.15); } }
 /* Cheio: a de baixo não sobe; volta uma, e aí ela sobe. */
 .mj-fig-cheio { animation-name: mj-treme; }
-.mj-desce { animation-name: mj-desce; }
-.mj-sobe { animation-name: mj-sobe-ela; }
-.mj-sobe .mj-anel { animation-name: mj-toques-de-baixo; }
-.mj-desce .mj-anel { animation-name: mj-toque-de-cima; }
+.mj-sai { animation-name: mj-sai; }
+.mj-entra { animation-name: mj-entra; }
+.mj-nao-cabe .mj-anel { animation-name: mj-toque-1; }
+.mj-entra .mj-anel { animation-name: mj-toque-3; }
 @keyframes mj-treme { 0%, 10%, 20%, 100% { transform: none; } 12%, 16% { transform: translateX(-4px); } 14%, 18% { transform: translateX(4px); } }
-@keyframes mj-toques-de-baixo { 0%, 5% { opacity: 0; } 8%, 12% { opacity: 1; } 16%, 58% { opacity: 0; } 61%, 65% { opacity: 1; } 69%, 100% { opacity: 0; } }
-@keyframes mj-toque-de-cima { 0%, 31% { opacity: 0; } 34%, 38% { opacity: 1; } 42%, 100% { opacity: 0; } }
-@keyframes mj-desce { 0%, 36% { transform: var(--em-cima); opacity: 1; } 44%, 91% { transform: var(--em-baixo); opacity: 1; } 94%, 94.9% { transform: var(--em-baixo); opacity: 0; } 95%, 95.1% { transform: var(--em-cima); opacity: 0; } 100% { transform: var(--em-cima); opacity: 1; } }
-@keyframes mj-sobe-ela { 0%, 63% { transform: var(--em-baixo); opacity: 1; } 71%, 91% { transform: var(--em-cima); opacity: 1; } 94%, 94.9% { transform: var(--em-cima); opacity: 0; } 95%, 95.1% { transform: var(--em-baixo); opacity: 0; } 100% { transform: var(--em-baixo); opacity: 1; } }
+@keyframes mj-toque-3 { 0%, 38% { opacity: 0; } 41%, 45% { opacity: 1; } 49%, 100% { opacity: 0; } }
+@keyframes mj-sai { 0%, 55% { transform: var(--em-cima); opacity: 1; } 60%, 95% { transform: var(--em-cima) scale(1.1); opacity: 0; } 95.1% { transform: var(--em-cima); opacity: 0; } 100% { transform: var(--em-cima); opacity: 1; } }
+@keyframes mj-entra { 0%, 43% { transform: var(--em-baixo); opacity: 1; } 51%, 55% { transform: var(--em-cima); opacity: 1; } 60%, 94.9% { transform: var(--em-cima) scale(1.1); opacity: 0; } 95% { transform: var(--em-baixo); opacity: 0; } 100% { transform: var(--em-baixo); opacity: 1; } }
 .mj-fig-livres { --w: clamp(58px, 19.5cqw, 80px); --h: calc(var(--w) * 1.25); display: block; flex: none; width: calc(var(--w) * 4.1); height: calc(var(--h) * 1.9); margin: auto; }
 .mj-fig-livres .mj-solta { margin-top: calc(var(--h) * 0.6); }
 /* As livres se levantam, uma de cada vez. */

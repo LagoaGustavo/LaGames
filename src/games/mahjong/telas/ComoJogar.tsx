@@ -25,9 +25,10 @@ const PAR: readonly Atriz[] = [
 const CHEIO: readonly Atriz[] = [
   { id: 'sol', mesa: -1, vaga: 0 },
   { id: 'caju', mesa: -1, vaga: 1 },
-  { id: 'viola', mesa: -1, vaga: 3 },
-  { id: 'lua', mesa: 2, vaga: 2, cena: 'desce' },
-  { id: 'peixe', mesa: 1, vaga: 2, cena: 'sobe' },
+  { id: 'galo', mesa: -1, vaga: 3 },
+  { id: 'lua', mesa: -1, vaga: 2, cena: 'sai' },
+  { id: 'peixe', mesa: 1, vaga: -1, cena: 'nao-cabe' },
+  { id: 'lua', mesa: 2, vaga: 2, cena: 'entra' },
 ];
 
 /** O espaço em cima, a mesa embaixo, e as peças que vão de um para a outra. */

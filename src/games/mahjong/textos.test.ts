@@ -53,7 +53,6 @@ describe('textos', () => {
       [{ mesa: [0, 1], espaco: -1 }, 'Par de Galo', 'Par de Galo.'],
       [{ mesa: [0], espaco: 1 }, 'Par de Galo', 'Par de Galo. Uma está no espaço.'],
       [{ mesa: [2], espaco: -1 }, 'Pegue esta.', 'Pegue Lua.'],
-      [{ mesa: [], espaco: 2 }, 'Devolva esta.', 'Devolva Lua, que está no espaço.'],
     ] as const;
     for (const [dica, recado, fala] of casos) {
       expect(recadoDaDica(dica, nome)).toBe(recado);
@@ -72,8 +71,7 @@ describe('textos', () => {
     expect(falas.par('Galo', 12)).toBe('Par de Galo. 12 pares.');
     expect(falas.par('Galo', 0)).toBe('Par de Galo. Mesa limpa.');
     expect(falas.guardou('Galo', 3, 4)).toBe('Galo no espaço, 3 de 4.');
-    expect(falas.devolveu('Galo')).toBe('Galo de volta à mesa.');
-    expect(falas.desfez(13)).toBe('Jogada desfeita. 13 pares.');
+    expect(falas.desfez(13)).toBe('A partida voltou. 13 pares.');
     expect(falas.presa('Galo')).toBe('Galo: peça presa.');
   });
 });

@@ -47,19 +47,19 @@ export function nomeDaPartida(data: string | null, hoje: string): string {
 
 /** Na linha de recado, embaixo do espaço. */
 export const RECADO_DO_RECOMECO = 'Desfazer traz a partida de volta.';
-export const ESPACO_CHEIO = 'Espaço cheio. Toque numa para devolver.';
+export const ESPACO_CHEIO = 'Espaço cheio. Ache a igual de uma delas.';
+/** Cheio, e nenhuma livre é igual a uma guardada. */
+export const SO_EMBARALHANDO = 'Espaço cheio. Embaralhe para continuar.';
 
 export const parDe = (desenho: string) => `Par de ${desenho}`;
 
 /** A dica marca as peças na tela; a frase só diz o que fazer com elas. */
 export function recadoDaDica({ mesa, espaco }: DicaDoMahjong, nome: (i: number) => string): string {
-  if (!mesa.length) return 'Devolva esta.';
   return mesa.length + (espaco < 0 ? 0 : 1) === 2 ? parDe(nome(mesa[0])) : 'Pegue esta.';
 }
 /** O mesmo, para quem não vê a marca. */
 export function falaDaDica(dica: DicaDoMahjong, nome: (i: number) => string): string {
   const { mesa, espaco } = dica;
-  if (!mesa.length) return `Devolva ${nome(espaco)}, que está no espaço.`;
   if (espaco >= 0) return `${recadoDaDica(dica, nome)}. Uma está no espaço.`;
   return mesa.length === 2 ? `${recadoDaDica(dica, nome)}.` : `Pegue ${nome(mesa[0])}.`;
 }
@@ -76,7 +76,7 @@ export const PARTIDA_PERDIDA = 'A partida guardada se perdeu.';
 export const COMO_JOGAR = [
   { titulo: 'Ache o par.', texto: 'Toque numa peça livre e ela sobe para o espaço. Achou a igual, as duas somem.' },
   { titulo: 'Só as livres.', texto: 'Uma peça está livre quando não tem nada em cima e um dos lados, esquerdo ou direito, está vazio.' },
-  { titulo: 'Cabem 4 no espaço.', texto: 'Encheu? Toque numa delas para devolver. Sempre dá para terminar.' },
+  { titulo: 'Cabem 4 no espaço.', texto: 'Peça que subiu não volta. Encheu? Só entra a igual a uma delas. Se não houver, embaralhe.' },
 ] as const;
 
 /* ------------------------------------------------------------------ Folheto */
@@ -117,16 +117,15 @@ export function nomeDaPeca(desenho: string, estaLivre: boolean, { x, y, z }: Lug
   return `${desenho}, ${estaLivre ? 'livre' : 'presa'}, ${naDica ? 'dica, ' : ''}${onde(y, 'linha', 'linhas')}, ${onde(x, 'coluna', 'colunas')}, camada ${z + 1}`;
 }
 
-/** O botão de uma peça guardada no espaço. */
-export const nomeNoEspaco = (desenho: string, naDica = false) => `${desenho}, no espaço${naDica ? ', dica' : ''}. Devolver.`;
+/** Uma peça guardada no espaço. */
+export const nomeNoEspaco = (desenho: string, naDica = false) => `${desenho}, no espaço${naDica ? ', dica' : ''}`;
 
 export const falas = {
   par: (desenho: string, faltam: number) => `${parDe(desenho)}. ${faltam ? textoDosPares(faltam) : 'Mesa limpa'}.`,
   guardou: (desenho: string, noEspaco: number, cabem: number) => `${desenho} no espaço, ${noEspaco} de ${cabem}.`,
-  devolveu: (desenho: string) => `${desenho} de volta à mesa.`,
   presa: (desenho: string) => `${desenho}: peça presa.`,
   embaralhe: 'Embaralhe as peças para continuar.',
-  desfez: (faltam: number) => `Jogada desfeita. ${textoDosPares(faltam)}.`,
+  desfez: (faltam: number) => `A partida voltou. ${textoDosPares(faltam)}.`,
   recomecou: `Mesa recomeçada. ${RECADO_DO_RECOMECO}`,
   embaralhou: 'Peças embaralhadas.',
 } as const;
